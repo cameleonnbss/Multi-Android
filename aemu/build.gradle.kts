@@ -53,7 +53,7 @@ android {
 
     sourceSets["main"].apply {
         manifest.srcFile(generated.resolve("AndroidManifest.xml"))
-        java.srcDirs(generated.resolve("java"))
+        kotlin.srcDirs(generated.resolve("kotlin"))
         res.srcDirs(generated.resolve("res"))
         jniLibs.srcDirs(generated.resolve("jniLibs"))
         assets.setSrcDirs(listOf(engineOut))

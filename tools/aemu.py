@@ -182,7 +182,7 @@ def generate():
     with tarfile.open(CACHE, "r:gz") as tar:
         # Kotlin/Java sources, package renamed. GlHost and HostNative keep their original
         # package because libaemugl.so and libaemuhost.so export JNI symbols for it.
-        src_out = os.path.join(OUT, "java")
+        src_out = os.path.join(OUT, "kotlin")
         for m, rel in members(tar, base + "java/"):
             data = tar.extractfile(m).read()
             if rel.endswith("app/aemu/core/GlHost.kt") or rel.endswith("app/aemu/core/HostNative.kt"):
