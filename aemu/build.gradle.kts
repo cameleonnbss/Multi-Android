@@ -20,15 +20,16 @@ val packEngines = tasks.register("packEngines") {
     inputs.dir(engineSrc)
     outputs.dir(engineOut)
     doLast {
-        val o = engineOut
+        val src = inputs.files.singleFile
+        val o = outputs.files.singleFile
         o.deleteRecursively()
         File(o, "blobs").mkdirs()
         val idx = StringBuilder()
-        engineSrc.walkTopDown().filter { it.isFile }.sortedBy { it.invariantSeparatorsPath }.forEach { f ->
+        src.walkTopDown().filter { it.isFile }.sortedBy { it.invariantSeparatorsPath }.forEach { f ->
             val sha = MessageDigest.getInstance("SHA-1").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
             val b = File(o, "blobs/$sha")
             if (!b.exists()) f.copyTo(b)
-            val rel = f.relativeTo(engineSrc).path.replace('\\', '/')
+            val rel = f.relativeTo(src).path.replace('\\', '/')
             idx.append("engines/$rel\t$sha\t${f.length()}\n")
         }
         File(o, "engines.idx").writeText(idx.toString())
