@@ -5,7 +5,7 @@ on:
     inputs:
       tag:
         description: Release tag to create or update
-        default: v0.3.3
+        default: v0.4.0
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
   build:
     name: Build one APK and publish
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,24 +47,27 @@ jobs:
         run: |
           set -e
           mkdir -p out
-          V="0.3.3"
+          V="0.4.0"
           cp build/multi-android.apk "out/Multi-Android-${V}.apk"
           (cd out && sha256sum "Multi-Android-${V}.apk" > SHA256SUMS)
-          cat out/SHA256SUMS
+          SIZE=$(stat -c %s "out/Multi-Android-${V}.apk")
+          SHA=$(cut -d' ' -f1 out/SHA256SUMS)
+          printf 'package: com.cameleonnbss.multiandroid\nversion: %s\napk: Multi-Android-%s.apk\nsha256: %s\nsize_bytes: %s\nsize_mb: %s\n' "$V" "$V" "$SHA" "$SIZE" "$((SIZE / 1048576))" > out/RELEASE.txt
+          cat out/SHA256SUMS out/RELEASE.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: multi-android-apk
           path: out/*
           retention-days: 30
           if-no-files-found: error
-      - name: Publish pre-release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag }}
         run: |
           set -e
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --target main \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target main \
               --title "Multi-Android ${TAG#v}" --notes-file "docs/notes/${TAG#v}.md"
           fi
           gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
