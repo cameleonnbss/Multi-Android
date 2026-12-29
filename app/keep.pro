@@ -1,4 +1,6 @@
 -dontobfuscate
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.slf4j.**
 -keepclasseswithmembers class com.cameleonnbss.multiandroid.** { native <methods>; }
 -keep class com.cameleonnbss.multiandroid.Main { *; }
 -keep interface com.cameleonnbss.multiandroid.Image$Ear { *; }
