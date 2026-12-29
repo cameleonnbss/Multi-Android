@@ -5,7 +5,7 @@ on:
     inputs:
       tag:
         description: Release tag to create or update
-        default: v0.3.0
+        default: v0.3.1
 
 permissions:
   contents: write
@@ -33,40 +33,12 @@ jobs:
       - name: Repository rules
         run: sh tools/check.sh
       - name: Build the single Multi-Android APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set +e
-          sh build.sh 2>&1 | tee build.log
-          code=${PIPESTATUS[0]}
-          if [ "$code" -ne 0 ]; then
-            tail -c 900000 build.log > ci-build-tail.log
-            python3 - <<'PY'
-          import base64, json, os, gzip, urllib.request
-          raw = open('ci-build-tail.log', 'rb').read()
-          body = {
-              'message': 'CI build log',
-              'content': base64.b64encode(gzip.compress(raw)).decode(),
-              'branch': 'main',
-          }
-          url = 'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/ci-build.log.gz'
-          req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
-              'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json',
-          }, method='PUT')
-          try:
-              urllib.request.urlopen(req).read()
-          except Exception as e:
-              print('log upload failed', e)
-          PY
-            exit "$code"
-          fi
+        run: sh build.sh
       - name: Collect APK and checksum
         run: |
           set -e
           mkdir -p out
-          V="0.3.0"
+          V="0.3.1"
           cp build/multi-android.apk "out/Multi-Android-${V}.apk"
           (cd out && sha256sum "Multi-Android-${V}.apk" > SHA256SUMS)
           cat out/SHA256SUMS
