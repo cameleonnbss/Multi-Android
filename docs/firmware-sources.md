@@ -9,6 +9,12 @@ checks were blocked or the data is client-rendered. The same status is shown in 
 Only official project, vendor or Google sources are used. No mirrors, no third-party
 firmware sites. No firmware file is stored in this repository.
 
+## 0. Android emulator — AEmulator
+
+| Source | Official URL | API / format | Status 2026-12-29 | Notes |
+| --- | --- | --- | --- | --- |
+| AEmulator (`app.aemu`) | https://github.com/uxazu/AEmulator | GitHub releases API `repos/uxazu/AEmulator/releases?per_page=3`. Latest: `0.0.0.3` (pre-release, 2026-10-18), asset `app.aemu.apk` (69,961,439 bytes, digest `sha256:ad4acbfc9cdab3d1ecfb592b6d25acc4a63bca5f10fb5fe204b06a45cb27b6b8`); older `0.0.0.2` `AEmulator-app.aemu.apk`, `0.0.0.1` `AEmulator-0.0.0.1.apk`. Package `app.aemu`, launcher activity `app.aemu/.ui.MainActivity` (checked in `app/src/main/AndroidManifest.xml` and `app/build.gradle.kts` of the repo; the activity also has a VIEW intent for `content`/`file` with zip/tar/gzip/octet-stream). | **Live.** Releases and digests returned by the GitHub API. GPL-3.0. | The app downloads the official APK (SHA-256 from the GitHub digest), offers Install, then Open in AEmulator for supported files. A second asset `app.aemu.0003.apk` (package `app.aemu.v0003`) and the clone builds are filtered out. Requirements: Android 8.0+, arm64-v8a, 1–3 GB free per firmware, no root. |
+
 ## 1. Android custom ROMs
 
 | Source | Official URL | API / format | Status 2026-12-29 | Notes |
@@ -49,11 +55,11 @@ to them; otherwise the app shows the official page and steps.
 | --- | --- | --- | --- | --- |
 | iDroid (`dev.idroid.panel`) | https://github.com/tiann/iDroid | GitHub API `repos/tiann/iDroid/releases?per_page=3` → `iDroid-beta.apk` + `.sha256`, `iDroid-v0.13.0.apk`, … | **Live.** Repo active (pushed 2026-12-29, GPL-3.0); releases and APK assets present. | The app downloads the official APK and offers "Open iDroid" when the package is installed. iDroid itself fetches "firmware iOS global" from Apple servers; the Emulator app never hosts Apple firmware. |
 
-## 4. HarmonyOS — Droid Harmony engine
+## 4. HarmonyOS — Multi-Android engine
 
 | Source | Official URL | API / format | Status 2026-12-29 | Notes |
 | --- | --- | --- | --- | --- |
-| Droid Harmony Enhanced | https://github.com/cameleonnbss/Droid-Harmony-Enhanced | GitHub releases API (`{repo}/releases`); assets filtered to `.apk` and `SHA256SUMS`. | **Live, no release yet** (API returns `[]`). The main agent publishes the engine release on this fork. | Once published, its APK appears automatically. Firmware (~7 GB phone / ~12 GB desktop) is downloaded by the engine from Huawei servers. |
+| Multi-Android engine (Droid Harmony Enhanced) | https://github.com/cameleonnbss/Multi-Android | GitHub releases API (`{repo}/releases`); assets filtered to `.apk` and `SHA256SUMS`. | **Live, no release yet** (API returns `[]`). The main agent publishes the engine release on this fork. | Once published, its APK appears automatically. Firmware (~7 GB phone / ~12 GB desktop) is downloaded by the engine from Huawei servers. |
 | Droidmony (upstream) | https://github.com/NarYuki/Droidmony | GitHub releases API; assets `droidmony-0.2.0.apk`, `droidmony-0.1.0.apk`, `SHA256SUMS`. | **Live.** Releases v0.2.0 and v0.1.0 with APK + SHA256SUMS. | Same engine family. Requirements shown in the app. |
 
 ## 5. Linux
@@ -62,18 +68,34 @@ to them; otherwise the app shows the official page and steps.
 | --- | --- | --- | --- | --- |
 | Termux | https://termux.dev/ (F-Droid) | F-Droid API `https://f-droid.org/api/v1/packages/com.termux` → suggested version code 1002 (0.118.3); APK `https://f-droid.org/repo/com.termux_1002.apk` (HEAD 200, `application/vnd.android.package-archive`). | **Live.** | APK from official F-Droid repo. No root. |
 | DroidLux | https://github.com/Thorrden/DroidLux | GitHub releases: v0.4.0 assets `DroidLux-v0.4.0-arm64-v8a.apk`, `-universal.apk` (debug excluded). | **Live** (pushed 2026-12-12, Apache-2.0). | Full Linux desktop, no root; downloads the distro on first start. |
-| Andronix | https://andronix.app/ | Portal: Google Play (https://play.andronix.app/), GitHub `AndronixApp/andronix` (release v2.1.6 has no assets), https://docs.andronix.app/. | **Live** (site and repo HTTP 200). | Termux + proot, no root. CLI installer is open source. |
+| Andronix | https://andronix.app/ | Portal: Google Play (https://play.andronix.app/), GitHub `AndronixApp/andronix` (release v2.1.6 has no assets), https://docs.andronix.app/. | **Live** (site and repo HTTP 200). | Termux + proot, no root. Does not run directly: works inside Termux. Marked "May work" with that reason. |
 | DroidNative | https://github.com/DroidNative/DroidNativeApp | GitHub releases: `beta-0.1` with `app-fdroid-release.apk`, `app-play-release.apk` (play-release is filtered; debug excluded). | **Live** (GPL-3.0). | Linux desktop apps in their own windows; Void Linux; ~1 GB on first start; no root. |
-| Linux-For-Android | https://github.com/pdev-labs/Linux-For-Android | GitHub releases: `rolling-latest` pre-release (`linux-for-android-rolling.tar.gz`, `SHA256SUMS`) and stable v1.7.1. | **Live** (docs at https://docs.pdevlabs.me/linux-for-android). | Bash installer + manager inside Termux (proot-distro), not a standalone APK; no root. |
-| proot-distro | https://github.com/termux/proot-distro | Portal. GitHub releases v5.12.0 (no APK assets; installed inside Termux with `pkg install proot-distro`). | **Live**. | Termux plugin. |
+| Linux-For-Android | https://github.com/pdev-labs/Linux-For-Android | GitHub releases: `rolling-latest` pre-release (`linux-for-android-rolling.tar.gz`, `SHA256SUMS`) and stable v1.7.1. | **Live** (docs at https://docs.pdevlabs.me/linux-for-android). | Does not run directly: bash installer + manager inside Termux (proot-distro), not a standalone APK; no root. |
+| proot-distro | https://github.com/termux/proot-distro | Portal. GitHub releases v5.12.0 (no APK assets; installed inside Termux with `pkg install proot-distro`). | **Live**. | Does not run directly: Termux plugin. |
 
 ## 6. Windows (Wine / PC games)
+
+Separated in the app: **Windows applications and games** (Winlator, Mobox, GameHub, marked "May work" with limits) and a **"Windows complet (bureau PC)"** row marked **In development** (`wip: true`, disabled button, no download). A complete Windows desktop cannot boot on a stock Android phone today.
 
 | Source | Official URL | API / format | Status 2026-12-29 | Notes |
 | --- | --- | --- | --- | --- |
 | Winlator | https://github.com/brunodev85/winlator | GitHub releases: v11.3.0 asset `Winlator_11.3.apk` (157.7 MB). | **Live**. | Wine + Box64/Box86 + Turnip; no root; Adreno recommended, Mali/Immortalis limited. |
-| Mobox | https://github.com/olegos2/mobox | Portal. GitHub repo archived 2024-11-23, no releases. | **Repo reachable, archived, no releases.** | Wine + Box64 in Termux; follow README. No APK published. |
+| Mobox | https://github.com/olegos2/mobox | Portal. GitHub repo archived 2024-11-23, no releases. | **Repo reachable, archived, no releases.** | Does not run directly: Wine + Box64 inside Termux; follow README. No APK published. |
 | GameHub | https://gamehub.xiaoji.com/ · https://play.google.com/store/apps/details?id=com.xiaoji.egggame | Portal; official APK on the site, Play Store build. | **Live** (HTTP 200). | GameSir/Xiaoji PC emulator + cloud gaming; needs a Steam/Epic/GOG account for store games. |
+| Windows complet (bureau PC) | https://learn.microsoft.com/windows/arm/ | Status row only, no file. | **Not possible today** on a stock Android phone. | `wip: true`: disabled button "In development" ("En développement"), no download offered. |
+
+The AEmulator entry and the Windows-complete row are added by
+`emulator/app/src/main/assets/catalogue-extra.json`, merged over `catalogue.json` at
+load time. Mobox, Andronix, Linux-For-Android and proot-distro notes are patched the
+same way.
+
+## Compatibility gating
+
+Sources, firmware files and engines show **Compatible**, **May work** or **Incompatible**
+from the detected phone (SoC, GPU, arm64, Android version, free storage). Rules are in
+`emulator/app/src/main/java/dev/droidharmony/emulator/Compat.kt` and summarised in
+`docs/emulator.md`. An Incompatible file has its Download button disabled with a one-line
+reason, and the downloader refuses to start it.
 
 ## Not wired / rejected
 
@@ -82,6 +104,10 @@ to them; otherwise the app shows the official page and steps.
 - Samsung FUS direct download: no public, documented, stable API from Samsung; kept as
   Smart Switch instructions only.
 - Apple IPSW files: not hosted here; iDroid downloads them from Apple's servers itself.
+- Third-party APKs: never copied into the repo; they are fetched from their official
+  GitHub or F-Droid releases (AEmulator, iDroid, DroidLux, Winlator, …).
+- Windows desktop download: rejected, no official or reliable method; shown as
+  "In development" only.
 
 ## How the checks were run
 
