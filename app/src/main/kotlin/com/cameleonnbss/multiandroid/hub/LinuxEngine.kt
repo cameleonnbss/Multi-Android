@@ -49,10 +49,23 @@ object LinuxEngine {
         "/bin/sh", "-i",
     )
 
-    /** Extracts the Alpine mini rootfs bundled in the APK. */
+    /** Extracts the Alpine mini rootfs bundled in the APK (stored as a .tar or .tar.gz asset). */
     suspend fun extractAsset(c: Context): Unit = withContext(Dispatchers.IO) {
-        c.assets.open("engines/alpine.tar.gz").use { input ->
-            GZIPInputStream(BufferedInputStream(input)).use { extractTar(it, rootfs(c)) }
+        val gz = runCatching { c.assets.open("engines/alpine.tar.gz") }.getOrNull()
+        val raw = runCatching { c.assets.open("engines/alpine.tar") }.getOrNull()
+        when {
+            gz != null -> gz.use { input -> GZIPInputStream(BufferedInputStream(input)).use { extractTar(it, rootfs(c)) } }
+            raw != null -> raw.use { input ->
+                BufferedInputStream(input).use { buffered ->
+                    buffered.mark(2)
+                    val a = buffered.read()
+                    val b = buffered.read()
+                    buffered.reset()
+                    if (a == 0x1f && b == 0x8b) GZIPInputStream(buffered).use { extractTar(it, rootfs(c)) }
+                    else extractTar(buffered, rootfs(c))
+                }
+            }
+            else -> throw IllegalStateException("rootfs Alpine absent de l'APK / Alpine rootfs missing from the APK")
         }
         finish(c)
     }
