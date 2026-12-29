@@ -20,8 +20,12 @@ val packEngines = tasks.register("packEngines") {
     inputs.dir(engineSrc)
     outputs.dir(engineOut)
     doLast {
-        val src = inputs.files.singleFile
-        val o = outputs.files.singleFile
+        val all = inputs.files.files
+        val first = all.first().absoluteFile
+        val src = generateSequence(first) { it.parentFile }.first { p ->
+            all.all { it.absoluteFile == p || it.absolutePath.startsWith(p.absolutePath + File.separator) }
+        }
+        val o = outputs.files.files.first()
         o.deleteRecursively()
         File(o, "blobs").mkdirs()
         val idx = StringBuilder()
