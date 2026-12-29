@@ -1,0 +1,27 @@
+name: Apply v0.3.2 payload
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Apply payload and push
+        run: |
+          set -e
+          curl -fsSL -o /tmp/payload.tar.gz https://tmpfiles.org/dl/wPAipOJwTtMY/v032-payload.tar.gz
+          tar -xzf /tmp/payload.tar.gz -C .
+          git rm -q app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Setup.kt
+          sh tools/check.sh
+          git config user.name cameleonnbss
+          git config user.email cameleonnbss@users.noreply.github.com
+          git add -A
+          git commit -m "v0.3.2: bring all platform modules inside the app"
+          git push origin main
