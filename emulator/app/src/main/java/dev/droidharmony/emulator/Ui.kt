@@ -2,12 +2,10 @@ package dev.droidharmony.emulator
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -54,6 +53,72 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+// ---------- compatibility widgets ----------
+
+@Composable
+fun CompatBadge(verdict: CompatVerdict, lang: String) {
+    val bg = when (verdict.level) {
+        CompatLevel.OK -> MaterialTheme.colorScheme.primaryContainer
+        CompatLevel.MAYBE -> MaterialTheme.colorScheme.secondaryContainer
+        CompatLevel.NO -> MaterialTheme.colorScheme.errorContainer
+    }
+    val fg = when (verdict.level) {
+        CompatLevel.OK -> MaterialTheme.colorScheme.onPrimaryContainer
+        CompatLevel.MAYBE -> MaterialTheme.colorScheme.onSecondaryContainer
+        CompatLevel.NO -> MaterialTheme.colorScheme.onErrorContainer
+    }
+    val label = when (verdict.level) {
+        CompatLevel.OK -> stringResource(R.string.compat_ok)
+        CompatLevel.MAYBE -> stringResource(R.string.compat_maybe)
+        CompatLevel.NO -> stringResource(R.string.compat_no)
+    }
+    Surface(shape = RoundedCornerShape(8.dp), color = bg) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = fg,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun CompatReason(verdict: CompatVerdict, lang: String) {
+    val r = verdict.reason(lang)
+    if (verdict.level != CompatLevel.OK && r.isNotBlank()) {
+        Text(
+            text = r,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (verdict.level == CompatLevel.NO) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+fun AEmulatorHelpCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Text(
+                stringResource(R.string.aemu_help_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.aemu_help_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
+            )
+        }
+    }
+}
 
 // ---------- home ----------
 
@@ -114,7 +179,7 @@ fun HomeScreen(
                     item { SectionTitle(stringResource(R.string.for_your_device)) }
                     items(pinned, key = { it.second.id }) { pair ->
                         val (category, source) = pair
-                        SourceRow(category, source, lang, matched = true) { onOpenSource(source.id, null) }
+                        SourceRow(category, source, lang, phone, matched = true) { onOpenSource(source.id, null) }
                     }
                 } else {
                     item {
@@ -143,7 +208,7 @@ fun HomeScreen(
                 }
                 items(results) { hit ->
                     when (hit) {
-                        is SearchResult.SourceHit -> SourceRow(hit.category, hit.source, lang) { onOpenSource(hit.source.id, null) }
+                        is SearchResult.SourceHit -> SourceRow(hit.category, hit.source, lang, phone) { onOpenSource(hit.source.id, null) }
                         is SearchResult.DeviceHit -> DeviceHitRow(hit.category, hit.source, hit.device, lang, phone) {
                             onOpenSource(hit.source.id, hit.device.codename)
                         }
@@ -210,6 +275,23 @@ private fun DeviceCard(phone: PhoneInfo) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium
             )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(
+                    R.string.device_specs,
+                    phone.socLabel,
+                    phone.gpuLabel,
+                    stringResource(if (phone.arm64) R.string.arm64_yes else R.string.arm64_no),
+                    phone.androidRelease.ifBlank { "?" }
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                stringResource(R.string.free_storage, formatBytes(phone.freeBytes)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -223,6 +305,7 @@ private fun CategoryCard(cat: Category, lang: String, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = when (cat.icon) {
+                        "emulator" -> "📱 "
                         "rom" -> "🤖 "
                         "stock" -> "🏭 "
                         "ios" -> "🍎 "
@@ -248,7 +331,8 @@ private fun CategoryCard(cat: Category, lang: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SourceRow(category: Category, source: Source, lang: String, matched: Boolean = false, onClick: () -> Unit) {
+private fun SourceRow(category: Category, source: Source, lang: String, phone: PhoneInfo, matched: Boolean = false, onClick: () -> Unit) {
+    val verdict = Compat.source(source, phone)
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable(onClick = onClick)
     ) {
@@ -264,6 +348,11 @@ private fun SourceRow(category: Category, source: Source, lang: String, matched:
                 }
                 if (matched) Chip(stringResource(R.string.match_hint))
             }
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                CompatBadge(verdict, lang)
+            }
+            CompatReason(verdict, lang)
             Spacer(Modifier.height(4.dp))
             Text(
                 source.description.get(lang),
@@ -305,6 +394,7 @@ fun BackButton(onBack: () -> Unit) {
 fun CategoryScreen(
     category: Category?,
     lang: String,
+    phone: PhoneInfo,
     activeDownloads: Int,
     onBack: () -> Unit,
     onOpenSource: (String) -> Unit,
@@ -312,6 +402,7 @@ fun CategoryScreen(
 ) {
     if (category == null) return
     var query by remember { mutableStateOf("") }
+    var aemuOnly by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -344,16 +435,26 @@ fun CategoryScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
+            item {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
+                    FilterChip(
+                        selected = aemuOnly,
+                        onClick = { aemuOnly = !aemuOnly },
+                        label = { Text(stringResource(R.string.aemu_filter)) }
+                    )
+                }
+            }
             item { WarningCard() }
-            val shown = category.sources.filter {
-                query.isBlank() || it.name.lowercase().contains(query.trim().lowercase()) ||
-                    it.description.get(lang).lowercase().contains(query.trim().lowercase())
+            val shown = category.sources.filter { s ->
+                (query.isBlank() || s.name.lowercase().contains(query.trim().lowercase()) ||
+                    s.description.get(lang).lowercase().contains(query.trim().lowercase())) &&
+                    (!aemuOnly || Compat.aemuSource(s))
             }
             if (shown.isEmpty()) {
                 item { Text(stringResource(R.string.no_results), Modifier.padding(16.dp)) }
             }
             items(shown, key = { it.id }) { source ->
-                SourceRow(category, source, lang) { onOpenSource(source.id) }
+                SourceRow(category, source, lang, phone) { onOpenSource(source.id) }
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
@@ -375,8 +476,9 @@ fun SourceScreen(
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val download = rememberDownloader(onToast)
+    val download = rememberDownloader(onToast, lang)
     var detail by remember { mutableStateOf<FirmwareItem?>(null) }
+    var aemuOnly by remember(source.id) { mutableStateOf(false) }
 
     // device list state (device sources)
     var devices by remember(source.id) { mutableStateOf<List<DeviceEntry>?>(if (source.devices.isNotEmpty()) source.devices else null) }
@@ -394,6 +496,11 @@ fun SourceScreen(
     var releaseItems by remember(source.id) { mutableStateOf<List<FirmwareItem>?>(null) }
     var releaseLoading by remember(source.id) { mutableStateOf(false) }
     var releaseError by remember(source.id) { mutableStateOf<String?>(null) }
+
+    val showAemuFilter = Compat.aemuSource(source) || source.isReleaseSource
+
+    fun keep(item: FirmwareItem): Boolean =
+        !aemuOnly || Compat.aemuUse(item.fileName).usable
 
     fun selectDevice(d: DeviceEntry) {
         selected = d
@@ -458,7 +565,23 @@ fun SourceScreen(
         }
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
-            item { SourceHeader(source, lang) }
+            item { SourceHeader(source, lang, phone) }
+
+            if (source.id == "aemulator") {
+                item { AEmulatorHelpCard() }
+            }
+
+            if (showAemuFilter && !source.isDeviceSource) {
+                item {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
+                        FilterChip(
+                            selected = aemuOnly,
+                            onClick = { aemuOnly = !aemuOnly },
+                            label = { Text(stringResource(R.string.aemu_filter)) }
+                        )
+                    }
+                }
+            }
 
             if (source.isDeviceSource) {
                 val current = selected
@@ -515,18 +638,39 @@ fun SourceScreen(
                             }
                         }
                     }
+                    item {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
+                            FilterChip(
+                                selected = aemuOnly,
+                                onClick = { aemuOnly = !aemuOnly },
+                                label = { Text(stringResource(R.string.aemu_filter)) }
+                            )
+                        }
+                    }
                     when {
                         buildsLoading -> item { LoadingRow(stringResource(R.string.loading_builds)) }
                         buildsError != null -> item { ErrorRow(buildsError!!) { selectDevice(current) } }
-                        builds != null && builds!!.isEmpty() -> item {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(stringResource(R.string.no_builds), style = MaterialTheme.typography.bodyMedium)
-                                Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = { openBrowser(ctx, source.homepage) }) { Text(stringResource(R.string.open_in_browser)) }
+                        builds != null -> {
+                            val shown = builds!!.filter { keep(it) }
+                            if (shown.isEmpty()) {
+                                item {
+                                    Column(Modifier.padding(16.dp)) {
+                                        Text(
+                                            if (builds!!.isEmpty()) stringResource(R.string.no_builds) else stringResource(R.string.no_compatible_items),
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        if (builds!!.isEmpty()) {
+                                            Spacer(Modifier.height(8.dp))
+                                            OutlinedButton(onClick = { openBrowser(ctx, source.homepage) }) { Text(stringResource(R.string.open_in_browser)) }
+                                        }
+                                    }
+                                }
+                            } else {
+                                items(shown, key = { it.id }) { item ->
+                                    val v = Compat.firmware(item, source, phone, current)
+                                    FirmwareCard(item, lang, v, onDownload = { download(item, v) }, onDetails = { detail = item })
+                                }
                             }
-                        }
-                        builds != null -> items(builds!!, key = { it.id }) { item ->
-                            FirmwareCard(item, lang, onDownload = { download(item) }, onDetails = { detail = item })
                         }
                     }
                 }
@@ -536,15 +680,27 @@ fun SourceScreen(
                     when {
                         releaseLoading -> item { LoadingRow(stringResource(R.string.loading)) }
                         releaseError != null -> item { ErrorRow(releaseError!!) { loadReleases() } }
-                        releaseItems != null && releaseItems!!.isEmpty() -> item {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(stringResource(R.string.no_releases), style = MaterialTheme.typography.bodyMedium)
-                                Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = { openBrowser(ctx, source.homepage) }) { Text(stringResource(R.string.open_in_browser)) }
+                        releaseItems != null -> {
+                            val shown = releaseItems!!.filter { keep(it) }
+                            if (shown.isEmpty()) {
+                                item {
+                                    Column(Modifier.padding(16.dp)) {
+                                        Text(
+                                            if (releaseItems!!.isEmpty()) stringResource(R.string.no_releases) else stringResource(R.string.no_compatible_items),
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        if (releaseItems!!.isEmpty()) {
+                                            Spacer(Modifier.height(8.dp))
+                                            OutlinedButton(onClick = { openBrowser(ctx, source.homepage) }) { Text(stringResource(R.string.open_in_browser)) }
+                                        }
+                                    }
+                                }
+                            } else {
+                                items(shown, key = { it.id }) { item ->
+                                    val v = Compat.firmware(item, source, phone, null)
+                                    FirmwareCard(item, lang, v, onDownload = { download(item, v) }, onDetails = { detail = item })
+                                }
                             }
-                        }
-                        releaseItems != null -> items(releaseItems!!, key = { it.id }) { item ->
-                            FirmwareCard(item, lang, onDownload = { download(item) }, onDetails = { detail = item })
                         }
                     }
                 } else {
@@ -552,6 +708,7 @@ fun SourceScreen(
                     items(source.items.filter { it.portal || it.fileName == null }) { p ->
                         PortalCard(p, lang) { openBrowser(ctx, p.url) }
                     }
+                    item { WarningCard() }
                     val direct = source.items.filter { !it.portal && it.fileName != null }
                     if (direct.isNotEmpty()) {
                         item { SectionTitle(stringResource(R.string.release_assets)) }
@@ -572,7 +729,9 @@ fun SourceScreen(
                                 portalOnly = false,
                                 pageUrl = source.homepage
                             )
-                            FirmwareCard(fw, lang, onDownload = { download(fw) }, onDetails = { detail = fw })
+                            if (!keep(fw)) return@items
+                            val v = Compat.firmware(fw, source, phone, null)
+                            FirmwareCard(fw, lang, v, onDownload = { download(fw, v) }, onDetails = { detail = fw })
                         }
                     }
                 }
@@ -582,13 +741,15 @@ fun SourceScreen(
     }
 
     detail?.let { item ->
+        val v = Compat.firmware(item, source, phone, selected)
         FirmwareDetailDialog(
             item = item,
             lang = lang,
+            verdict = v,
             onDismiss = { detail = null },
             onDownload = {
                 detail = null
-                download(item)
+                download(item, v)
             },
             onToast = onToast
         )
@@ -596,10 +757,14 @@ fun SourceScreen(
 }
 
 @Composable
-private fun SourceHeader(source: Source, lang: String) {
+private fun SourceHeader(source: Source, lang: String, phone: PhoneInfo) {
     val ctx = LocalContext.current
+    val verdict = Compat.source(source, phone)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
         Text(source.description.get(lang), style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(6.dp))
+        CompatBadge(verdict, lang)
+        CompatReason(verdict, lang)
         source.verified?.let { v ->
             Spacer(Modifier.height(4.dp))
             val isDate = v.firstOrNull()?.isDigit() == true
@@ -638,9 +803,7 @@ private fun SourceHeader(source: Source, lang: String) {
         }
         if (source.packageName != null) {
             val pkg = source.packageName
-            val installed = remember(pkg) {
-                runCatching { ctx.packageManager.getApplicationInfo(pkg, 0) }.isSuccess
-            }
+            val installed = remember(pkg) { isPackageInstalled(ctx, pkg) }
             if (!installed) {
                 Text(
                     stringResource(R.string.app_not_installed, source.name),
@@ -709,13 +872,21 @@ private fun PortalCard(item: PortalItem, lang: String, onOpen: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Text(item.url, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_in_browser)) }
+            if (item.wip) {
+                // No download, no fake link: this row only says the work is in development.
+                Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.wip_status))
+                }
+            } else {
+                Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_in_browser)) }
+            }
         }
     }
 }
 
 @Composable
-fun FirmwareCard(item: FirmwareItem, lang: String, onDownload: () -> Unit, onDetails: () -> Unit) {
+fun FirmwareCard(item: FirmwareItem, lang: String, verdict: CompatVerdict, onDownload: () -> Unit, onDetails: () -> Unit) {
+    val blocked = verdict.level == CompatLevel.NO
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Column(Modifier.padding(14.dp)) {
             Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -730,6 +901,15 @@ fun FirmwareCard(item: FirmwareItem, lang: String, onDownload: () -> Unit, onDet
                 item.android?.let { Chip(it) }
                 item.date?.let { Chip(it) }
             }
+            Spacer(Modifier.height(6.dp))
+            CompatBadge(verdict, lang)
+            CompatReason(verdict, lang)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                Compat.aemuLine(item, lang),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
             if (!item.sha256.isNullOrBlank()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -742,9 +922,16 @@ fun FirmwareCard(item: FirmwareItem, lang: String, onDownload: () -> Unit, onDet
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!item.portalOnly) {
-                    Button(onClick = onDownload) { Text(stringResource(R.string.download)) }
+                    Button(onClick = onDownload, enabled = !blocked) { Text(stringResource(R.string.download)) }
                 }
                 OutlinedButton(onClick = onDetails) { Text(stringResource(R.string.details)) }
+            }
+            if (blocked && !item.portalOnly) {
+                Text(
+                    stringResource(R.string.incompatible_blocked),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
     }
@@ -754,11 +941,13 @@ fun FirmwareCard(item: FirmwareItem, lang: String, onDownload: () -> Unit, onDet
 fun FirmwareDetailDialog(
     item: FirmwareItem,
     lang: String,
+    verdict: CompatVerdict,
     onDismiss: () -> Unit,
     onDownload: () -> Unit,
     onToast: (String) -> Unit
 ) {
     val ctx = LocalContext.current
+    val blocked = verdict.level == CompatLevel.NO
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.firmware_details)) },
@@ -778,6 +967,14 @@ fun FirmwareDetailDialog(
                 )
                 item.notes?.let { DetailRow("Note", it) }
                 Spacer(Modifier.height(4.dp))
+                CompatBadge(verdict, lang)
+                CompatReason(verdict, lang)
+                Text(
+                    Compat.aemuLine(item, lang),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(4.dp))
                 Text(
                     item.url,
                     style = MaterialTheme.typography.labelSmall,
@@ -794,7 +991,7 @@ fun FirmwareDetailDialog(
         },
         confirmButton = {
             if (!item.portalOnly) {
-                Button(onClick = onDownload) { Text(stringResource(R.string.download)) }
+                Button(onClick = onDownload, enabled = !blocked) { Text(stringResource(R.string.download)) }
             }
         },
         dismissButton = {
@@ -824,6 +1021,17 @@ private fun DetailRow(label: String, value: String, monospace: Boolean = false) 
 }
 
 // ---------- downloads ----------
+
+private fun mimeFor(fileName: String): String {
+    val n = fileName.lowercase()
+    return when {
+        n.endsWith(".apk") -> "application/vnd.android.package-archive"
+        n.endsWith(".zip") -> "application/zip"
+        n.endsWith(".tgz") || n.endsWith(".tar.gz") -> "application/gzip"
+        n.endsWith(".tar.md5") || n.endsWith(".tar") -> "application/x-tar"
+        else -> "application/octet-stream"
+    }
+}
 
 @Composable
 fun DownloadsScreen(lang: String, onBack: () -> Unit, onToast: (String) -> Unit) {
@@ -891,6 +1099,7 @@ fun DownloadsScreen(lang: String, onBack: () -> Unit, onToast: (String) -> Unit)
                     }
                 }
             }
+            item { AEmulatorHelpCard() }
             if (tasks.isEmpty()) {
                 item {
                     Text(
@@ -908,20 +1117,7 @@ fun DownloadsScreen(lang: String, onBack: () -> Unit, onToast: (String) -> Unit)
                     onResume = { DownloadService.send(ctx, DownloadService.ACTION_RESUME, task.id) },
                     onCancel = { DownloadService.send(ctx, DownloadService.ACTION_CANCEL, task.id) },
                     onRemove = { DownloadCenter.remove(task.id) },
-                    onOpen = {
-                        val uri = task.savedUri
-                        if (uri != null) {
-                            try {
-                                val i = Intent(Intent.ACTION_VIEW).apply {
-                                    setDataAndType(Uri.parse(uri), "application/octet-stream")
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                                ctx.startActivity(i)
-                            } catch (_: Exception) {
-                                onToast(ctx.getString(R.string.status_done) + ": " + (task.savedLabel ?: uri))
-                            }
-                        }
-                    }
+                    onToast = onToast
                 )
             }
             item { Spacer(Modifier.height(24.dp)) }
@@ -936,8 +1132,26 @@ private fun TaskCard(
     onResume: () -> Unit,
     onCancel: () -> Unit,
     onRemove: () -> Unit,
-    onOpen: () -> Unit
+    onToast: (String) -> Unit
 ) {
+    val ctx = LocalContext.current
+    val isApk = task.fileName.lowercase().endsWith(".apk")
+    val aemuUsable = Compat.aemuUse(task.fileName).usable
+    val aemuInstalled = remember(task.fileName) { isPackageInstalled(ctx, "app.aemu") }
+
+    fun openFile() {
+        val uri = task.savedUri ?: return
+        try {
+            val i = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(Uri.parse(uri), mimeFor(task.fileName))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            ctx.startActivity(i)
+        } catch (_: Exception) {
+            onToast(ctx.getString(R.string.open_failed) + ": " + (task.savedLabel ?: uri))
+        }
+    }
+
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Column(Modifier.padding(14.dp)) {
             Text(task.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -986,7 +1200,7 @@ private fun TaskCard(
                 Chip(stringResource(R.string.sha_ok))
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 when (task.status) {
                     TaskStatus.QUEUED, TaskStatus.RUNNING -> {
                         TextButton(onClick = onPause) { Text(stringResource(R.string.pause)) }
@@ -1001,7 +1215,21 @@ private fun TaskCard(
                     }
                     TaskStatus.DONE -> {
                         if (task.savedUri != null) {
-                            Button(onClick = onOpen) { Text(stringResource(R.string.open_file)) }
+                            if (isApk) {
+                                Button(onClick = { installApk(ctx, task.savedUri, onToast) }) {
+                                    Text(stringResource(R.string.install))
+                                }
+                            } else {
+                                if (aemuInstalled && aemuUsable) {
+                                    Button(onClick = {
+                                        val uri = task.savedUri
+                                        if (!openInAEmulator(ctx, uri, task.fileName)) openFile()
+                                    }) {
+                                        Text(stringResource(R.string.open_in_aemu))
+                                    }
+                                }
+                                OutlinedButton(onClick = { openFile() }) { Text(stringResource(R.string.open_file)) }
+                            }
                         }
                         TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) }
                     }
