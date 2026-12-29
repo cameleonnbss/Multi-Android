@@ -128,7 +128,7 @@ private fun App(c: Context) {
                 }
 
                 item { SectionTitle("Linux", Compat.linux(phone)) }
-                item { SystemSection(Catalog.linux, Compat.linux(phone), fr, installedState, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
+                item { SystemSection(Catalog.linux, Compat.linux(phone), fr, installed, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
 
                 item { SectionTitle("Windows") }
                 item {
@@ -139,7 +139,7 @@ private fun App(c: Context) {
                             Badge(wv.label)
                         }
                         Text(if (fr) "Winlator et Mobox : utilisables avec des limites (Wine + Box64, sans root)." else "Winlator and Mobox: usable with limits (Wine + Box64, no root).", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                        AppList(Catalog.windowsApps, wv, fr, installedState, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
+                        AppList(Catalog.windowsApps, wv, fr, installed, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
                         SpecialSection(Catalog.windowsFull, Compat.windowsFull(), fr, onPage = { Installer.openUrl(c, it) })
                     }
                 }
@@ -288,7 +288,7 @@ private fun SystemSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(if (fr) v.lineFr else v.lineEn, color = when (v.support) { Support.UNSUPPORTED -> Color(0xFFFF6B6B); Support.MAY_WORK -> Color(0xFFFFC857); Support.WORKS -> Color(0xFF7BD88F) }, fontSize = 12.sp)
-        AppList(apps, v, fr, installedState, progress, messages, onDownload, onOpen, onPage)
+        AppList(apps, v, fr, installed, progress, messages, onDownload, onOpen, onPage)
     }
 }
 
