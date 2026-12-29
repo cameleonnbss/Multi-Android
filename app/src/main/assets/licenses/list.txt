@@ -1,4 +1,4 @@
-# What Droidmony is made of: read by the page "Licenses" of the app (ui/LicensesPage.kt).
+# What Multi-Android is made of: read by the page "Licenses" of the app (ui/LicensesPage.kt).
 # name | version | licence | copyright | address | file with the text | what it is; @name is a text in res/values/strings.xml
 # tools/licenses.sh compares the libraries with those Gradle really puts in.
 

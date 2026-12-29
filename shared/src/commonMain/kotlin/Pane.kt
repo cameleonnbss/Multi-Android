@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /** Where a movable keyboard lies on the screen and how large it is, in dp. */
 data class Pane(val left: Float = 0f, val top: Float = 0f, val width: Float = 0f, val height: Float = 0f) {

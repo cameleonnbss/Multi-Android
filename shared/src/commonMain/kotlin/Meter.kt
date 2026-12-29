@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /** Speed and load, from what the kernel tells an app about its own processes. */
 object Meter {

@@ -15,25 +15,40 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
   <!-- the two limits that would stop HarmonyOS (Limits.kt) -->
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
   <queries>
     <package android:name="com.android.settings"/>
     <package android:name="com.samsung.android.lool"/>
     <package android:name="com.miui.securitycenter"/>
+    <package android:name="dev.idroid.panel"/>
+    <package android:name="app.aemu"/>
+    <package android:name="com.termux"/>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
   </queries>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
-  <application android:label="Droidmony" android:icon="@mipmap/icon" android:allowBackup="false" android:supportsRtl="true" android:dataExtractionRules="@xml/keep" android:theme="@style/Page" android:enableOnBackInvokedCallback="true">
-    <activity android:name=".Home" android:process=":home" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Page" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|layoutDirection|locale|fontScale">
+  <application android:label="@string/app_name" android:icon="@mipmap/icon" android:allowBackup="false" android:supportsRtl="true" android:dataExtractionRules="@xml/keep" android:theme="@style/Page" android:enableOnBackInvokedCallback="true">
+    <!-- Single launcher: the Multi-Android dashboard (hub). -->
+    <activity android:name=".hub.HubActivity" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|locale">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <!-- HarmonyOS' screen: a window of its own beside Droidmony's pages -->
-    <activity android:name=".Main" android:label="HarmonyOS" android:taskAffinity="moe.n4tsu.ash.screen" android:exported="false" android:launchMode="singleTask" android:supportsPictureInPicture="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"/>
-    <!-- the menu that three fingers bring over HarmonyOS' screen; one of Droidmony's pages, so it lives with them -->
-    <activity android:name=".Menu" android:process=":home" android:exported="false" android:taskAffinity="moe.n4tsu.ash.screen" android:excludeFromRecents="true" android:theme="@style/Over" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|layoutDirection|locale|fontScale"/>
+    <!-- HarmonyOS engine, launched from the dashboard inside the same app. -->
+    <activity android:name=".Home" android:process=":home" android:exported="false" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Page" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|layoutDirection|locale|fontScale"/>
+    <!-- HarmonyOS' screen: a window of its own beside Multi-Android's pages -->
+    <activity android:name=".Main" android:label="HarmonyOS" android:taskAffinity="com.cameleonnbss.multiandroid.screen" android:exported="false" android:launchMode="singleTask" android:supportsPictureInPicture="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"/>
+    <!-- the menu that three fingers bring over HarmonyOS' screen; one of Multi-Android's pages, so it lives with them -->
+    <activity android:name=".Menu" android:process=":home" android:exported="false" android:taskAffinity="com.cameleonnbss.multiandroid.screen" android:excludeFromRecents="true" android:theme="@style/Over" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|layoutDirection|locale|fontScale"/>
     <!-- HarmonyOS goes on while another app is in front -->
     <service android:name=".Running" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the operating system of a container the user has started"/></service>
     <service android:name=".Work" android:process=":home" android:exported="false" android:foregroundServiceType="dataSync"/>
+    <!-- Firmware catalogue (merged Emulator / Firmwares section). -->
+    <activity android:name=".emulator.FirmwareActivity" android:exported="false" android:launchMode="singleTask" android:theme="@style/Theme.Emulator" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"/>
+    <service android:name=".emulator.DownloadService" android:exported="false" android:foregroundServiceType="dataSync"/>
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths"/>
+    </provider>
   </application>
 </manifest>

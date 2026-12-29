@@ -1,9 +1,9 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 import kotlin.math.abs
 
 /**
- * One brightness for two systems. HarmonyOS always takes over the one of Android (msh_follow sets it there). Its own slider changes only Droidmony's window, so that Android's setting stays as it is;
+ * One brightness for two systems. HarmonyOS always takes over the one of Android (msh_follow sets it there). Its own slider changes only Multi-Android's window, so that Android's setting stays as it is;
  * that lasts until Android's brightness changes again. HarmonyOS reports what its panel should have in many small steps, also while it follows Android: those steps must not be taken for the slider.
  */
 class Glow {

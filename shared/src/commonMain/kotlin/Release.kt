@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /**
  * What is new in a version, as docs/notes/VERSION.md says it (the form: docs/releasing.md; tools/notes.py checks it). The app reads it from GitHub's page of the release and shows it in the user's language, or in English if the page does not have that one. Parts under other headings, the contributors for example, are left out.
@@ -55,12 +55,12 @@ class Release(val version: Version, val text: String, val page: String, val apk:
             val r = x as? Map<*, *> ?: return@mapNotNull null; if (r["draft"] == true || r["prerelease"] == true) return@mapNotNull null
             val v = Version.of(r["tag_name"] as? String ?: "") ?: return@mapNotNull null
             val page = r["html_url"] as? String ?: ""; if (!page.startsWith("$SOURCE/releases/")) return@mapNotNull null
-            val a = (r["assets"] as? List<*> ?: emptyList<Any?>()).mapNotNull { it as? Map<*, *> }.firstOrNull { it["name"] == "droidmony-$v.apk" && (it["browser_download_url"] as? String ?: "").startsWith("$SOURCE/releases/download/") }
+            val a = (r["assets"] as? List<*> ?: emptyList<Any?>()).mapNotNull { it as? Map<*, *> }.firstOrNull { it["name"] == "Multi-Android-$v.apk" && (it["browser_download_url"] as? String ?: "").startsWith("$SOURCE/releases/download/") }
             Release(v, r["body"] as? String ?: "", page, a?.get("browser_download_url") as? String ?: "", (a?.get("size") as? Num)?.text?.toLongOrNull() ?: 0) }.sortedByDescending { it.version }
     }
 }
 
-/** One of Droidmony's files in a container that an upgrade has changed. */
+/** One of Multi-Android's files in a container that an upgrade has changed. */
 class Changed(val how: How, val path: String) {
     enum class How(val sign: Char) { ADDED('+'), CHANGED('~'), REMOVED('-') }
     /** The part of the system a file belongs to. The first that fits. */

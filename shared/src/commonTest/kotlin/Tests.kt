@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 import kotlin.math.abs
 import kotlin.random.Random
@@ -71,7 +71,7 @@ class Tests {
         for ((l, first, entry) in listOf(Triple("en", "A line.", "One"), Triple("ja", "A line.", "One"), Triple("zh", "一行。", "一"))) { val n = Notes.read(p, l); assertEquals(first, n.intro); assertEquals(listOf(Notes.Kind.NEW to listOf(entry)), n.parts) } }
     @Test fun releases() { fun v(s: String) = Version.of(s)!!
         assertTrue(v("0.1.10") > v("v0.1.9")); assertEquals(v("0.1.0"), v("0.1.0 (1)")); assertNull(Version.of("v0.1")); assertNull(Version.of("0.1.0-mali.1")); val s = Release.SOURCE
-        fun one(t: String, more: String = "", page: String = "$s/releases/tag/$t") = "{\"tag_name\":\"$t\",\"html_url\":\"$page\",\"body\":\"## English\\r\\n\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"SHA256SUMS\",\"size\":1,\"browser_download_url\":\"$s/releases/download/$t/SHA256SUMS\"},{\"name\":\"droidmony-${t.drop(1)}.apk\",\"size\":11364786,\"browser_download_url\":\"$s/releases/download/$t/a.apk\"}]$more}"
+        fun one(t: String, more: String = "", page: String = "$s/releases/tag/$t") = "{\"tag_name\":\"$t\",\"html_url\":\"$page\",\"body\":\"## English\\r\\n\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"SHA256SUMS\",\"size\":1,\"browser_download_url\":\"$s/releases/download/$t/SHA256SUMS\"},{\"name\":\"Multi-Android-${t.drop(1)}.apk\",\"size\":11364786,\"browser_download_url\":\"$s/releases/download/$t/a.apk\"}]$more}"
         val l = Release.newer("[${one("v0.1.1")},${one("v0.2.0")},${one("v0.1.0")},${one("v0.3.0", ",\"draft\":true")},${one("v0.4.0", ",\"prerelease\":true")},${one("v0.5.0", page = "https://example.com/")},${one("nightly")}]", v("0.1.0 (1)")); assertEquals(listOf("0.2.0", "0.1.1"), l.map { "${it.version}" }); assertEquals(11364786L, l[0].size); assertEquals("$s/releases/download/v0.2.0/a.apk", l[0].apk)
         assertTrue(Release.newer("[]", v("0.1.0")).isEmpty()); assertFailsWith<IllegalArgumentException> { Release.newer("{\"message\":\"rate limit\"}", v("0.1.0")) } }
     @Test fun changed() { val l = Changed.between(mapOf("a" to "1", "b" to "1", "c" to "1"), mapOf("a" to "1", "b" to "2", "d" to "1")); assertEquals("~ b\n- c\n+ d\n", Changed.write(l)); assertEquals(Changed.write(l), Changed.write(Changed.read(Changed.write(l))))
@@ -132,7 +132,7 @@ class Tests {
     @Test fun link() {
         val s = Settings(); val real = "state=5\nsim=44010\nsimname=A\nnet=44010\nnetname=A\nlevel=3\ntype=13\nzone=32400\n"
         assertEquals(real, Link.sim(s, 0, real)); s["sim.0.type"] = "20"; s["sim.0.name"] = "My Net"; assertTrue(Link.sim(s, 0, real).contains("netname=My Net\nlevel=3\ntype=20\nzone=32400")); assertTrue(Link.sim(s, 0, "state=1\n").contains("sim=00101")); assertEquals(real, Link.sim(s, 1, real))
-        assertEquals("", Link.wifi(s, "")); assertEquals(2, Link.mode(s, 2)); s[Settings.NET] = "wifi"; assertTrue(Link.wifi(s, "").contains("ssid=Droidmony Wi-Fi")); s[Settings.WIFI] = "家"; assertTrue(Link.wifi(s, "ssid=x\nrssi=-40\n").startsWith("ssid=家\nrssi=-40")); s[Settings.NET] = "mobile"; assertEquals("", Link.wifi(s, "ssid=x\n")); assertEquals(3, Link.mode(s, 2)); s[Settings.KIND] = "pc"; assertEquals(1, Link.mode(s, 2))
+        assertEquals("", Link.wifi(s, "")); assertEquals(2, Link.mode(s, 2)); s[Settings.NET] = "wifi"; assertTrue(Link.wifi(s, "").contains("ssid=Multi-Android Wi-Fi")); s[Settings.WIFI] = "家"; assertTrue(Link.wifi(s, "ssid=x\nrssi=-40\n").startsWith("ssid=家\nrssi=-40")); s[Settings.NET] = "mobile"; assertEquals("", Link.wifi(s, "ssid=x\n")); assertEquals(3, Link.mode(s, 2)); s[Settings.KIND] = "pc"; assertEquals(1, Link.mode(s, 2))
         assertFalse(Link.fits("あいうえおかきくけこさ", true)); assertTrue(Link.fits("あいうえお", true))
     }
     @Test fun logs() {

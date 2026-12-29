@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /** How far a start has come. The runtime's process writes it to run/state, the pages read it. */
 enum class Stage {

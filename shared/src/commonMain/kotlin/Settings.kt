@@ -1,6 +1,6 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
-/** The settings of one device (or of the app) as lines "key=value", in a file that Droidmony writes and the runtime's process reads. Unknown keys are kept. */
+/** The settings of one device (or of the app) as lines "key=value", in a file that Multi-Android writes and the runtime's process reads. Unknown keys are kept. */
 class Settings(text: String = "") {
     private val map = LinkedHashMap<String, String>()
 
@@ -44,7 +44,7 @@ class Settings(text: String = "") {
         const val LAST = "last"; const val AUTOSTART = "start.auto"; const val SETUP = "setup"; const val PIP = "pip"
         /** What opens the menu over HarmonyOS: "swipe" (three fingers), "button" (on the screen), "both". */
         const val MENU = "menu"
-        /** Whether GitHub is asked for a new Droidmony at the start; the version the user has put off, and the last one a notification told of. */
+        /** Whether GitHub is asked for a new Multi-Android at the start; the version the user has put off, and the last one a notification told of. */
         const val CHECK = "update.check"; const val LATER = "update.later"; const val TOLD = "update.told"
 
         val DEFAULTS = mapOf(

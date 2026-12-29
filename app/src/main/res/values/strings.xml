@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Droidmony's texts in English, which all other languages are made from. How to translate: docs/translating.md -->
+<!-- Multi-Android's texts in English, which all other languages are made from. How to translate: docs/translating.md -->
 <resources>
 
     <!-- ==== Setup ==== -->
@@ -11,7 +11,7 @@
     <string name="next">Next</string>
     <string name="create_a_container">Create a container</string>
     <string name="done">Done</string>
-    <string name="welcome_to_droidmony">Welcome to Droidmony</string>
+    <string name="welcome_to_multiandroid">Welcome to Multi-Android</string>
     <string name="requirements">Requirements</string>
     <string name="what_it_takes_to_run">What it takes to run HarmonyOS.</string>
     <string name="chip">Chip</string>
@@ -33,13 +33,13 @@
     <string name="android_stops_apps_to_save">Android stops apps to save power. HarmonyOS then ends with the screen off or while you use another app.</string>
     <string name="no_limit">No limit</string>
     <string name="limited">Limited</string>
-    <string name="android_leaves_droidmony_running">Android leaves Droidmony running.</string>
+    <string name="android_leaves_multiandroid_running">Android leaves Multi-Android running.</string>
     <string name="tap_lift_the_limit_and">Tap “Lift the limit” and answer “Allow”.</string>
     <string name="samsungs_own_setting">Samsung\'s own setting</string>
     <string name="xiaomis_own_setting">Xiaomi\'s own setting</string>
     <string name="lift_the_limit_on_processes">Lift the limit on processes</string>
     <string name="android_allows_32_child_processes">Android allows 32 child processes for all apps together. HarmonyOS needs more than 100, and is ended when they are too many.</string>
-    <string name="what_droidmony_may_use">What Droidmony may use</string>
+    <string name="what_multiandroid_may_use">What Multi-Android may use</string>
     <string name="all_of_it_can_be">All of it can be left out, and changed later in the settings.</string>
     <string name="notifications">Notifications</string>
     <string name="progress_of_a_download_and">Progress of a download, and a running container</string>
@@ -55,9 +55,9 @@
     <string name="limit_on_processes">Limit on processes</string>
     <string name="create_one_later">Create one later</string>
     <string name="never_auto_sleeping_apps">Never auto sleeping apps</string>
-    <string name="add_droidmony_to_the_list">Add Droidmony to the list</string>
+    <string name="add_multiandroid_to_the_list">Add Multi-Android to the list</string>
     <string name="background_autostart">Background autostart</string>
-    <string name="switch_it_on_for_droidmony">Switch it on for Droidmony</string>
+    <string name="switch_it_on_for_multiandroid">Switch it on for Multi-Android</string>
     <string name="disable_child_process_restrictions">Disable child process restrictions</string>
     <string name="harmonyos_can_start_all_its">HarmonyOS can start all its processes.</string>
     <string name="androids_settings_have_no_switch">Android\'s settings have no switch for it here. It takes a computer with adb.</string>
@@ -241,11 +241,11 @@
     <string name="the_same_app_is_there">The same app is there with another signature: uninstall it first.</string>
     <string name="android_has_too_little_free">Android has too little free space. Make room for at least 200 MB, then try again.</string>
     <string name="a_file_the_container_needs">A file the container needs is missing.</string>
-    <string name="the_files_droidmony_brings_cannot">The files Droidmony brings cannot be read. Install Droidmony again.</string>
+    <string name="the_files_multiandroid_brings_cannot">The files Multi-Android brings cannot be read. Install Multi-Android again.</string>
     <string name="an_error_came_up_during">An error came up during the upgrade.</string>
-    <string name="droidmony_needs_an_update">Droidmony needs an update</string>
-    <!-- %1$s: version of Droidmony the container was used with; %2$s: version of Droidmony that is installed -->
-    <string name="this_container_was_used_with">This container was used with Droidmony %1$s. The Droidmony installed now, %2$s, cannot start it.\n\nUpdate Droidmony to %1$s or later, then start it again.</string>
+    <string name="multiandroid_needs_an_update">Multi-Android needs an update</string>
+    <!-- %1$s: version of Multi-Android the container was used with; %2$s: version of Multi-Android that is installed -->
+    <string name="this_container_was_used_with">This container was used with Multi-Android %1$s. The Multi-Android installed now, %2$s, cannot start it.\n\nUpdate Multi-Android to %1$s or later, then start it again.</string>
     <string name="the_container_could_not_be">The container could not be upgraded</string>
     <string name="harmonyos_was_not_started_its">HarmonyOS was not started. Its apps and data are still there.\n\n“Try again” starts the upgrade from the beginning.</string>
     <string name="making_containers">Making containers</string>
@@ -333,13 +333,13 @@
     <string name="film">Film</string>
     <string name="not_recorded">Not recorded</string>
     <string name="state">State</string>
-    <string name="update_droidmony_to_start_this">Update Droidmony to start this container.</string>
-    <string name="the_next_start_upgrades_the">The next start upgrades the system files for the Droidmony installed now. Apps and data stay as they are.</string>
+    <string name="update_multiandroid_to_start_this">Update Multi-Android to start this container.</string>
+    <string name="the_next_start_upgrades_the">The next start upgrades the system files for the Multi-Android installed now. Apps and data stay as they are.</string>
     <string name="system_files">System files</string>
-    <string name="from_a_newer_droidmony">From a newer Droidmony</string>
+    <string name="from_a_newer_multiandroid">From a newer Multi-Android</string>
     <string name="upgrade_waiting">Upgrade waiting</string>
     <string name="up_to_date">Up to date</string>
-    <string name="for_droidmony">For Droidmony</string>
+    <string name="for_multiandroid">For Multi-Android</string>
     <string name="format_of_the_container">Format of the container</string>
     <!-- %1$s: a number -->
     <string name="version">Version %1$s</string>
@@ -349,7 +349,7 @@
     <string name="time">Time</string>
     <string name="creation">Creation</string>
     <string name="created">Created</string>
-    <string name="droidmony_at_that_time">Droidmony at that time</string>
+    <string name="multiandroid_at_that_time">Multi-Android at that time</string>
     <string name="made_by">Made by</string>
     <string name="package_file">Package file</string>
     <!-- %1$s: name of the other container -->
@@ -369,7 +369,7 @@
     <string name="changed_system_files">Changed system files</string>
     <string name="apps_data_and_settings_were">Apps, data and settings were not changed.</string>
     <string name="no_list_of_files">No list of changed files</string>
-    <string name="which_files_an_upgrade_changes">The files an upgrade changes are recorded from Droidmony 0.1.1 on.</string>
+    <string name="which_files_an_upgrade_changes">The files an upgrade changes are recorded from Multi-Android 0.1.1 on.</string>
     <string name="no_file_has_changed">No system file was changed</string>
     <!-- %1$s: name of a file -->
     <string name="file_added">Added: %1$s</string>
@@ -403,7 +403,7 @@
     <string name="added">Added</string>
     <string name="all">All</string>
     <string name="none">None</string>
-    <string name="packages_without_a_signature_work">Packages without a signature work too: Droidmony signs them before they are installed.</string>
+    <string name="packages_without_a_signature_work">Packages without a signature work too: Multi-Android signs them before they are installed.</string>
     <string name="keep_original_signature">Keep original signature</string>
     <string name="keep_original_signature_note">Do not re-sign signed HAPs when install fails; show the error instead.</string>
     <string name="import_trusted_ca">Import trusted root CA</string>
@@ -444,7 +444,7 @@
 
     <string name="log_harmonyos" translatable="false">HarmonyOS</string>
     <string name="log_init" translatable="false">init</string>
-    <string name="log_droidmony" translatable="false">Droidmony</string>
+    <string name="log_multiandroid" translatable="false">Multi-Android</string>
     <string name="runtime">Runtime</string>
     <string name="helper">Helper</string>
     <string name="crashes">Crashes</string>
@@ -473,7 +473,7 @@
     <string name="errors">Errors</string>
     <string name="no_crash_reports">No crash reports</string>
     <string name="the_log_is_empty">The log is empty</string>
-    <string name="harmonyos_log_is_kept_when">HarmonyOS’ log is kept when it is switched off from Droidmony. To keep it after a crash too, choose “Always record HarmonyOS’ log” in the menu.</string>
+    <string name="harmonyos_log_is_kept_when">HarmonyOS’ log is kept when it is switched off from Multi-Android. To keep it after a crash too, choose “Always record HarmonyOS’ log” in the menu.</string>
 
     <!-- ==== Network ==== -->
 
@@ -570,20 +570,20 @@
     <string name="the_shell_has_ended_open">The shell has ended. Open again</string>
     <string name="paste">Paste</string>
 
-    <!-- ==== Settings of Droidmony ==== -->
+    <!-- ==== Settings of Multi-Android ==== -->
 
-    <!-- %1$s: version of Droidmony -->
+    <!-- %1$s: version of Multi-Android -->
     <string name="version_settings">Version %1$s</string>
     <string name="start_the_last_container_with">Start the last container with the app</string>
-    <string name="update_droidmony">Updates of Droidmony</string>
+    <string name="update_multiandroid">Updates of Multi-Android</string>
     <string name="check_for_updates">Check for updates</string>
     <string name="asking_github">Asking GitHub</string>
     <string name="this_is_the_newest_version">The newest version is installed</string>
     <string name="github_could_not_be_reached">GitHub could not be reached</string>
     <string name="check_when_the_app_starts">Check when the app starts</string>
     <string name="see_what_is_new">See what is new</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="droidmony_is_available">Droidmony %1$s is available</string>
+    <!-- %1$s: version of Multi-Android -->
+    <string name="multiandroid_is_available">Multi-Android %1$s is available</string>
     <!-- Headings of a release's text -->
     <string name="before_updating">Before updating</string>
     <string name="new_in_it">New</string>
@@ -591,7 +591,7 @@
     <string name="container_system">Container system</string>
     <string name="known_issues">Known issues</string>
     <!-- Name of the kind of notification, in Android's settings -->
-    <string name="updates_of_droidmony">Updates of Droidmony</string>
+    <string name="updates_of_multiandroid">Updates of Multi-Android</string>
     <string name="menu_over_harmonyos">Menu over HarmonyOS</string>
     <string name="if_three_fingers_already_do_settings">If three fingers already do something else in Android, choose the button. It can be dragged anywhere on the screen.</string>
     <string name="open_it_with">Open it with</string>
@@ -604,7 +604,7 @@
     <string name="limited_harmonyos_can_end_halfway">Limited: HarmonyOS can end halfway</string>
     <string name="name_of_the_wi_fi">Name of the Wi-Fi</string>
     <string name="all_in_androids_settings">All in Android\'s settings</string>
-    <string name="about_droidmony">About Droidmony</string>
+    <string name="about_multiandroid">About Multi-Android</string>
     <string name="runs_harmonyos_own_programs_as">Runs HarmonyOS\' own programs as ordinary processes of an Android app: no virtual machine, no root. The firmware is HUAWEI\'s and not part of the app. Not made or endorsed by HUAWEI.</string>
     <string name="licenses">Licenses</string>
     <string name="go_through_the_setup_again">Go through the setup again</string>
@@ -613,16 +613,16 @@
 
     <string name="read_it">Read it</string>
     <string name="source_code">Source code</string>
-    <string name="license_droidmony">Droidmony is open source software, released under the GNU Affero General Public License v3.0. You may use, change and share it under the terms of that license. It comes without any warranty.</string>
+    <string name="license_multiandroid">Multi-Android is open source software, released under the GNU Affero General Public License v3.0. You may use, change and share it under the terms of that license. It comes without any warranty.</string>
     <string name="licenses_inside_the_app">Inside the app</string>
-    <string name="license_mesa">Turnip, PanVK, zink, EGL and OpenGL ES: the drivers for the GPU. Changed for Droidmony</string>
+    <string name="license_mesa">Turnip, PanVK, zink, EGL and OpenGL ES: the drivers for the GPU. Changed for Multi-Android</string>
     <string name="license_panvk_kbase">Patches with which Mesa\'s PanVK works on the kernel driver that phones with a Mali GPU have</string>
-    <string name="license_openharmony_huks">The key store. Changed for Droidmony</string>
-    <string name="license_openharmony_drivers_peripheral">PIN and user authentication. Changed for Droidmony</string>
+    <string name="license_openharmony_huks">The key store. Changed for Multi-Android</string>
+    <string name="license_openharmony_drivers_peripheral">PIN and user authentication. Changed for Multi-Android</string>
     <string name="license_openharmony_drivers_interface">How HarmonyOS calls its drivers, with the headers of the audio driver</string>
     <string name="license_openharmony_hdf_core">The frame of the drivers and the tool that writes their calls</string>
     <string name="license_openharmony_c_utils_hilog">Headers</string>
-    <string name="license_openharmony_multimodalinput">The settings for how fast the pointer moves. Changed for Droidmony</string>
+    <string name="license_openharmony_multimodalinput">The settings for how fast the pointer moves. Changed for Multi-Android</string>
     <string name="license_bounds_checking_function">Headers</string>
     <string name="license_llvm_libc_compiler_rt">The C++ library and what the compiler adds</string>
     <string name="license_libstdc">The C++ library Mesa is built with</string>
@@ -654,15 +654,15 @@
     <string name="plugged_in">Plugged in</string>
     <string name="try_again_report">Try again</string>
     <string name="upgrading_the_container">Upgrading the container</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="harmonyos_system_files_are_being">HarmonyOS\' system files are being brought up to Droidmony %1$s. Apps and data stay as they are.\n\nHarmonyOS starts by itself afterwards.</string>
+    <!-- %1$s: version of Multi-Android -->
+    <string name="harmonyos_system_files_are_being">HarmonyOS\' system files are being brought up to Multi-Android %1$s. Apps and data stay as they are.\n\nHarmonyOS starts by itself afterwards.</string>
     <!-- %1$s: programs started so far; %2$s: milestones reached; %3$s: milestones in all -->
     <string name="programs_and_steps">Programs %1$s · Steps %2$s/%3$s</string>
     <!-- %1$s: seconds since the start; %2$s: load of the processor; %3$s: memory in use, like 1.2 GB -->
     <string name="seconds_cpu_memory">%1$s s   CPU %2$s%%   %3$s</string>
     <string name="the_container_will_be_upgraded">The container will be upgraded</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="upgrade_begins_soon">HarmonyOS\' system files will be brought up to Droidmony %1$s. Apps and data stay as they are.\n\nIf you cancel, HarmonyOS does not start. You are asked again at the next start.</string>
+    <!-- %1$s: version of Multi-Android -->
+    <string name="upgrade_begins_soon">HarmonyOS\' system files will be brought up to Multi-Android %1$s. Apps and data stay as they are.\n\nIf you cancel, HarmonyOS does not start. You are asked again at the next start.</string>
     <string name="tap_the_screen_to_cancel">Tap the screen to cancel</string>
     <!-- %1$s: seconds -->
     <plurals name="begins_in_seconds">
@@ -670,13 +670,13 @@
         <item quantity="other">Begins in %1$s seconds</item>
     </plurals>
     <string name="harmonyos_could_not_be_started">HarmonyOS could not be started</string>
-    <string name="the_gpu_cannot_be_used">HarmonyOS cannot draw its screen, because the GPU driver does not support the GPU of the phone. A newer Droidmony may support it.</string>
+    <string name="the_gpu_cannot_be_used">HarmonyOS cannot draw its screen, because the GPU driver does not support the GPU of the phone. A newer Multi-Android may support it.</string>
     <!-- %1$s: maker and name of the chip -->
-    <string name="the_gpu_driver_does_not">The GPU driver in Droidmony does not support the GPU of the %1$s.</string>
+    <string name="the_gpu_driver_does_not">The GPU driver in Multi-Android does not support the GPU of the %1$s.</string>
     <string name="a_needed_program_keeps_ending">A program that HarmonyOS needs to start has crashed, so the start was stopped. Apps and data are still there.\n\nIf it happens every time, save all logs on the container\'s “Logs” page and report it on GitHub.</string>
     <!-- %1$s: name of a program; %2$s: how it ended, like signal 11 -->
     <string name="ended_with">%1$s ended unexpectedly (%2$s).</string>
-    <string name="android_ends_harmonyos_programs">Android keeps ending HarmonyOS\' programs, so the start was stopped. Lift the “Limit on processes” in Droidmony\'s settings, then try again.</string>
+    <string name="android_ends_harmonyos_programs">Android keeps ending HarmonyOS\' programs, so the start was stopped. Lift the “Limit on processes” in Multi-Android\'s settings, then try again.</string>
     <!-- %1$s: name of a program -->
     <string name="was_ended_from_outside">%1$s was forced to end (signal 9).</string>
     <string name="the_first_program_did_not">HarmonyOS\' first program ended before the system was running. Apps and data are still there.</string>
@@ -708,6 +708,112 @@
     <!-- %1$s: what the system said -->
     <string name="that_did_not_work">That did not work: %1$s</string>
     <string name="deleting_recovery">Deleting…</string>
-    <string name="droidmony_recovery">Droidmony recovery</string>
+    <string name="multiandroid_recovery">Multi-Android recovery</string>
 
+
+    <string name="app_name">Multi-Android</string>
+
+    <string name="home_title">Emulator / Firmwares</string>
+    <string name="home_subtitle">Multi-Android · firmware and tools for your phone</string>
+    <string name="search_hint">Search an OS, a brand, a device…</string>
+    <string name="your_device">Your device</string>
+    <string name="device_line">%1$s %2$s · codename: %3$s</string>
+    <string name="device_specs">SoC: %1$s · GPU: %2$s · %3$s · Android %4$s</string>
+    <string name="arm64_yes">arm64</string>
+    <string name="arm64_no">32-bit only</string>
+    <string name="free_storage">Free storage: %1$s</string>
+    <string name="for_your_device">Pinned for your device</string>
+    <string name="for_your_device_none">No device-specific entry matched. You can still browse all firmware below.</string>
+    <string name="match_hint">Matches your device</string>
+    <string name="categories">Categories</string>
+    <string name="sources_count">%1$d sources</string>
+    <string name="warning_title">Flash at your own risk</string>
+    <string name="warning_body">The Emulator app only downloads files from official sources. It cannot install firmware. Flashing a firmware can erase all data and can break the phone. Never unlock a bootloader unless you accept the risk.</string>
+    <string name="downloads">Downloads</string>
+    <string name="emu_back">Back</string>
+    <string name="refresh_catalogue">Refresh catalogue</string>
+    <string name="catalogue_refreshed">Catalogue refreshed from GitHub.</string>
+    <string name="catalogue_kept">Could not refresh (offline or no file on main). Bundled catalogue kept.</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="copy_link">Copy link</string>
+    <string name="link_copied">Link copied.</string>
+    <string name="emu_download">Download</string>
+    <string name="download_started">Download started. Progress is in Downloads.</string>
+    <string name="details">Details</string>
+    <string name="emu_close">Close</string>
+    <string name="verified_on">Checked live: %1$s</string>
+    <string name="not_verified">Not live-checked: %1$s</string>
+    <string name="source_homepage">Official page</string>
+    <string name="loading">Loading…</string>
+    <string name="loading_devices">Loading devices…</string>
+    <string name="loading_builds">Loading official builds…</string>
+    <string name="retry">Retry</string>
+    <string name="no_results">Nothing found.</string>
+    <string name="no_builds">No build is published for this device right now.</string>
+    <string name="no_releases">No release published yet. Open the official page.</string>
+    <string name="no_compatible_items">No AEmulator-compatible file in this list.</string>
+    <string name="error_prefix">Error: %1$s</string>
+    <string name="search_devices">Search a device or a codename…</string>
+    <string name="search_sources">Search a source…</string>
+    <string name="emu_requirements">Requirements</string>
+    <string name="steps">How to use</string>
+    <string name="open_app">Open %1$s</string>
+    <string name="app_not_installed">%1$s is not installed. Download the APK above first.</string>
+    <string name="release_assets">Official files</string>
+    <string name="source_links">Official links</string>
+
+    <string name="compat_ok">Compatible</string>
+    <string name="compat_maybe">Peut fonctionner</string>
+    <string name="compat_no">Incompatible</string>
+    <string name="incompatible_blocked">Incompatible with this phone: download disabled.</string>
+    <string name="aemu_filter">Compatible AEmulator</string>
+    <string name="wip_status">In development</string>
+    <string name="install">Install</string>
+    <string name="install_failed">Cannot open the installer.</string>
+    <string name="open_in_aemu">Open in AEmulator</string>
+    <string name="open_failed">No app can open this file.</string>
+    <string name="aemu_help_title">Use a downloaded file in AEmulator</string>
+    <string name="aemu_help_body">1. Install AEmulator: the APK comes from its official GitHub releases (github.com/uxazu/AEmulator).\n2. Download a firmware here. This app saves it in Downloads/Emulator, or in the folder you chose under Downloads.\n3. Open AEmulator, tap Add firmware, pick the file, wait for the import (a few minutes), then tap Start.\n4. In Downloads, the button “Open in AEmulator” sends a finished file directly to AEmulator.\nAEmulator needs an arm64 phone and 1 to 3 GB free per firmware. It does not run every firmware: see the AEmulator line on each file.</string>
+
+    <string name="firmware_details">Firmware details</string>
+    <string name="field_file">File</string>
+    <string name="field_size">Size</string>
+    <string name="field_version">Version</string>
+    <string name="field_android">Android</string>
+    <string name="field_date">Date</string>
+    <string name="field_source">Source</string>
+    <string name="field_sha256">SHA-256</string>
+    <string name="sha_none">Not provided by the source</string>
+    <string name="unknown">Unknown</string>
+
+    <string name="downloads_title">Downloads</string>
+    <string name="destination">Save to</string>
+    <string name="dest_downloads">Downloads/Emulator (default)</string>
+    <string name="dest_chosen">Chosen folder: %1$s</string>
+    <string name="choose_folder">Choose folder</string>
+    <string name="reset_folder">Use default</string>
+    <string name="folder_set">Folder saved. New downloads go there; existing tasks keep the default folder.</string>
+    <string name="no_downloads">No download yet. Pick a firmware in the catalog and tap Download.</string>
+    <string name="status_queued">Queued</string>
+    <string name="status_running">Downloading</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_verifying">Checking SHA-256…</string>
+    <string name="status_saving">Saving file…</string>
+    <string name="status_done">Done</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_canceled">Canceled</string>
+    <string name="emu_pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="emu_cancel">Cancel</string>
+    <string name="remove">Remove</string>
+    <string name="open_file">Open file</string>
+    <string name="sha_ok">SHA-256 verified</string>
+    <string name="sha_bad">SHA-256 mismatch: the file was deleted.</string>
+    <string name="notif_channel">Downloads</string>
+    <string name="notif_title">Multi-Android: download in progress</string>
+    <string name="notif_text">%1$s — %2$s%%</string>
+    <string name="notif_done">Download finished: %1$s</string>
+    <string name="emu_not_enough_space">Not enough free storage for this file.</string>
+    <string name="storage_permission_needed">Storage permission is needed to save on Android 8/9.</string>
+    <string name="emu_free_space">Free space: %1$s</string>
 </resources>

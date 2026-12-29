@@ -1,9 +1,9 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 import kotlin.math.hypot
 
 /** How far HarmonyOS' pointer goes for a step of the mouse: its dots per inch / "standard_ppi" of pointer_motion_acceleration_config.json * a factor for the size of the screen
-    (OpenHarmony: mouse_transform_processor.cpp, pointer_motion_acceleration.cpp). Droidmony hands over Android's pointer as steps, so one step has to be one dot. */
+    (OpenHarmony: mouse_transform_processor.cpp, pointer_motion_acceleration.cpp). Multi-Android hands over Android's pointer as steps, so one step has to be one dot. */
 object Mouse {
     /** The "standard_ppi" with which that is so. */
     fun standard(width: Int, height: Int, dots: Int): Double {

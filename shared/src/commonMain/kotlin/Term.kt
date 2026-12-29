@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /** A terminal of the xterm kind, as far as shells and full-screen programs need it: feed it bytes, draw its rows. Not safe for threads: one lock around everything. */
 class Term(cols: Int, rows: Int, private val answer: (String) -> Unit = {}) {

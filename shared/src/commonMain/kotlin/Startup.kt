@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /** How far HarmonyOS' start is: 0 to 1, the program started last, programs started so far, and its own milestones reached out of those it waits for. */
 data class Load(val part: Float, val program: String, val programs: Int, val steps: Int, val of: Int)

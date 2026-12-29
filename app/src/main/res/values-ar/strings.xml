@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Droidmony's texts in English, which all other languages are made from. How to translate: docs/translating.md -->
+<!-- Multi-Android's texts in English, which all other languages are made from. How to translate: docs/translating.md -->
 <resources>
 
     <!-- ==== Setup ==== -->
@@ -11,7 +11,7 @@
     <string name="next">التالي</string>
     <string name="create_a_container">إنشاء حاوية</string>
     <string name="done">تم</string>
-    <string name="welcome_to_droidmony">مرحبًا بك في Droidmony</string>
+    <string name="welcome_to_multiandroid">مرحبًا بك في Multi-Android</string>
     <string name="requirements">المتطلبات</string>
     <string name="what_it_takes_to_run">ما يلزم لتشغيل HarmonyOS.</string>
     <string name="chip">المعالج</string>
@@ -33,13 +33,13 @@
     <string name="android_stops_apps_to_save">يوقف Android التطبيقات لتوفير الطاقة، فينتهي HarmonyOS عند إطفاء الشاشة أو أثناء استخدام تطبيق آخر.</string>
     <string name="no_limit">بلا قيود</string>
     <string name="limited">مقيّد</string>
-    <string name="android_leaves_droidmony_running">يُبقي Android تطبيق Droidmony قيد التشغيل.</string>
+    <string name="android_leaves_multiandroid_running">يُبقي Android تطبيق Multi-Android قيد التشغيل.</string>
     <string name="tap_lift_the_limit_and">اضغط على «ارفع القيد» ثم اختر «سماح».</string>
     <string name="samsungs_own_setting">إعداد Samsung الخاص</string>
     <string name="xiaomis_own_setting">إعداد Xiaomi الخاص</string>
     <string name="lift_the_limit_on_processes">ارفع القيد عن العمليات</string>
     <string name="android_allows_32_child_processes">يسمح Android بـ 32 عملية فرعية لجميع التطبيقات معًا، بينما يحتاج HarmonyOS لأكثر من 100 ويتم إنهاؤه عند تجاوزها.</string>
-    <string name="what_droidmony_may_use">ما قد يستخدمه Droidmony</string>
+    <string name="what_multiandroid_may_use">ما قد يستخدمه Multi-Android</string>
     <string name="all_of_it_can_be">يمكن تجاهلها جميعًا وتعديلها لاحقًا من الإعدادات.</string>
     <string name="notifications">الإشعارات</string>
     <string name="progress_of_a_download_and">تقدم التنزيل، وحالة الحاوية قيد التشغيل</string>
@@ -55,9 +55,9 @@
     <string name="limit_on_processes">قيد العمليات</string>
     <string name="create_one_later">إنشاء واحدة لاحقًا</string>
     <string name="never_auto_sleeping_apps">التطبيقات التي لا تدخل وضع السكون تلقائيًا</string>
-    <string name="add_droidmony_to_the_list">أضف Droidmony إلى القائمة</string>
+    <string name="add_multiandroid_to_the_list">أضف Multi-Android إلى القائمة</string>
     <string name="background_autostart">التشغيل التلقائي في الخلفية</string>
-    <string name="switch_it_on_for_droidmony">فعّله لـ Droidmony</string>
+    <string name="switch_it_on_for_multiandroid">فعّله لـ Multi-Android</string>
     <string name="disable_child_process_restrictions">تعطيل قيود العمليات الفرعية</string>
     <string name="harmonyos_can_start_all_its">يمكن لـ HarmonyOS تشغيل جميع عملياته.</string>
     <string name="androids_settings_have_no_switch">لا تحتوي إعدادات Android على مفتاح لذلك هنا، ويتطلب الأمر كمبيوتر مزودًا بـ adb.</string>
@@ -241,11 +241,11 @@
     <string name="the_same_app_is_there">التطبيق نفسه موجود بتوقيع مختلف؛ أزل تثبيته أولًا.</string>
     <string name="android_has_too_little_free">المساحة الحرة في Android قليلة جدًا. وفّر 200 MB على الأقل ثم حاول مجددًا.</string>
     <string name="a_file_the_container_needs">ملف تحتاجه الحاوية مفقود.</string>
-    <string name="the_files_droidmony_brings_cannot">تعذّر قراءة الملفات المرفقة مع Droidmony. أعد تثبيت Droidmony.</string>
+    <string name="the_files_multiandroid_brings_cannot">تعذّر قراءة الملفات المرفقة مع Multi-Android. أعد تثبيت Multi-Android.</string>
     <string name="an_error_came_up_during">حدث خطأ أثناء الترقية.</string>
-    <string name="droidmony_needs_an_update">يحتاج Droidmony إلى تحديث</string>
-    <!-- %1$s: version of Droidmony the container was used with; %2$s: version of Droidmony that is installed -->
-    <string name="this_container_was_used_with">استُخدمت هذه الحاوية مع Droidmony %1$s، ولا يمكن للإصدار المثبت حاليًا (%2$s) تشغيلها.\n\nحدّث Droidmony إلى %1$s أو أحدث، ثم أعد تشغيلها.</string>
+    <string name="multiandroid_needs_an_update">يحتاج Multi-Android إلى تحديث</string>
+    <!-- %1$s: version of Multi-Android the container was used with; %2$s: version of Multi-Android that is installed -->
+    <string name="this_container_was_used_with">استُخدمت هذه الحاوية مع Multi-Android %1$s، ولا يمكن للإصدار المثبت حاليًا (%2$s) تشغيلها.\n\nحدّث Multi-Android إلى %1$s أو أحدث، ثم أعد تشغيلها.</string>
     <string name="the_container_could_not_be">تعذّرت ترقية الحاوية</string>
     <string name="harmonyos_was_not_started_its">لم يبدأ تشغيل HarmonyOS، ولا تزال تطبيقاته وبياناته محفوظة.\n\nيبدأ «إعادة المحاولة» الترقية من البداية.</string>
     <string name="making_containers">إنشاء الحاويات</string>
@@ -333,13 +333,13 @@
     <string name="film">سينمائي</string>
     <string name="not_recorded">غير مسجّل</string>
     <string name="state">الحالة</string>
-    <string name="update_droidmony_to_start_this">حدّث Droidmony لتشغيل هذه الحاوية.</string>
-    <string name="the_next_start_upgrades_the">يقوم التشغيل التالي بترقية ملفات النظام لتتوافق مع إصدار Droidmony المثبت حاليًا، وتبقى التطبيقات والبيانات كما هي.</string>
+    <string name="update_multiandroid_to_start_this">حدّث Multi-Android لتشغيل هذه الحاوية.</string>
+    <string name="the_next_start_upgrades_the">يقوم التشغيل التالي بترقية ملفات النظام لتتوافق مع إصدار Multi-Android المثبت حاليًا، وتبقى التطبيقات والبيانات كما هي.</string>
     <string name="system_files">ملفات النظام</string>
-    <string name="from_a_newer_droidmony">من إصدار أحدث من Droidmony</string>
+    <string name="from_a_newer_multiandroid">من إصدار أحدث من Multi-Android</string>
     <string name="upgrade_waiting">بانتظار الترقية</string>
     <string name="up_to_date">محدّث</string>
-    <string name="for_droidmony">لـ Droidmony</string>
+    <string name="for_multiandroid">لـ Multi-Android</string>
     <string name="format_of_the_container">تنسيق الحاوية</string>
     <!-- %1$s: a number -->
     <string name="version">الإصدار %1$s</string>
@@ -349,7 +349,7 @@
     <string name="time">الوقت</string>
     <string name="creation">الإنشاء</string>
     <string name="created">تاريخ الإنشاء</string>
-    <string name="droidmony_at_that_time">إصدار Droidmony وقتها</string>
+    <string name="multiandroid_at_that_time">إصدار Multi-Android وقتها</string>
     <string name="made_by">أُنشئت بواسطة</string>
     <string name="package_file">ملف الحزمة</string>
     <!-- %1$s: name of the other container -->
@@ -378,7 +378,7 @@
     <string name="added">مضافة</string>
     <string name="all">الكل</string>
     <string name="none">لا شيء</string>
-    <string name="packages_without_a_signature_work">الحزم غير الموقّعة تعمل أيضًا؛ إذ يوقّعها Droidmony قبل تثبيتها.</string>
+    <string name="packages_without_a_signature_work">الحزم غير الموقّعة تعمل أيضًا؛ إذ يوقّعها Multi-Android قبل تثبيتها.</string>
 
     <!-- ==== Files ==== -->
 
@@ -436,7 +436,7 @@
     <string name="errors">أخطاء</string>
     <string name="no_crash_reports">لا توجد تقارير أعطال</string>
     <string name="the_log_is_empty">السجل فارغ</string>
-    <string name="harmonyos_log_is_kept_when">يُحتفظ بسجل HarmonyOS عند إيقافه من Droidmony، وللاحتفاظ به بعد الأعطال أيضًا اختر «تسجيل سجل HarmonyOS دائمًا» من القائمة.</string>
+    <string name="harmonyos_log_is_kept_when">يُحتفظ بسجل HarmonyOS عند إيقافه من Multi-Android، وللاحتفاظ به بعد الأعطال أيضًا اختر «تسجيل سجل HarmonyOS دائمًا» من القائمة.</string>
 
     <!-- ==== Network ==== -->
 
@@ -528,9 +528,9 @@
     <string name="the_shell_has_ended_open">انتهت الصدفة. افتحها مجددًا</string>
     <string name="paste">لصق</string>
 
-    <!-- ==== Settings of Droidmony ==== -->
+    <!-- ==== Settings of Multi-Android ==== -->
 
-    <!-- %1$s: version of Droidmony -->
+    <!-- %1$s: version of Multi-Android -->
     <string name="version_settings">الإصدار %1$s</string>
     <string name="start_the_last_container_with">تشغيل آخر حاوية مع التطبيق</string>
     <string name="menu_over_harmonyos">القائمة فوق HarmonyOS</string>
@@ -545,7 +545,7 @@
     <string name="limited_harmonyos_can_end_halfway">مقيّد: قد ينتهي HarmonyOS في منتصف الطريق</string>
     <string name="name_of_the_wi_fi">اسم Wi-Fi</string>
     <string name="all_in_androids_settings">الكل في إعدادات Android</string>
-    <string name="about_droidmony">حول Droidmony</string>
+    <string name="about_multiandroid">حول Multi-Android</string>
     <string name="runs_harmonyos_own_programs_as">يشغّل برامج HarmonyOS الأصلية كعمليات عادية لتطبيق Android؛ دون آلة افتراضية ودون root. الـ firmware خاص بـ HUAWEI وليس جزءًا من التطبيق، والتطبيق غير مطوّر أو معتمد من HUAWEI.</string>
     <string name="licenses">التراخيص</string>
     <string name="go_through_the_setup_again">إعادة خطوات الإعداد</string>
@@ -554,15 +554,15 @@
 
     <string name="read_it">اقرأه</string>
     <string name="source_code">الشيفرة المصدرية</string>
-    <string name="license_droidmony">Droidmony برمجية مفتوحة المصدر صادرة بموجب رخصة GNU Affero General Public License v3.0. يمكنك استخدامها وتعديلها ومشاركتها وفق شروط تلك الرخصة، وتأتي دون أي ضمان.</string>
+    <string name="license_multiandroid">Multi-Android برمجية مفتوحة المصدر صادرة بموجب رخصة GNU Affero General Public License v3.0. يمكنك استخدامها وتعديلها ومشاركتها وفق شروط تلك الرخصة، وتأتي دون أي ضمان.</string>
     <string name="licenses_inside_the_app">داخل التطبيق</string>
-    <string name="license_mesa">Turnip وzink وEGL وOpenGL ES: تعريفات GPU، معدّلة لصالح Droidmony</string>
-    <string name="license_openharmony_huks">مخزن المفاتيح، معدّل لصالح Droidmony</string>
-    <string name="license_openharmony_drivers_peripheral">رمز PIN ومصادقة المستخدم، معدّلة لصالح Droidmony</string>
+    <string name="license_mesa">Turnip وzink وEGL وOpenGL ES: تعريفات GPU، معدّلة لصالح Multi-Android</string>
+    <string name="license_openharmony_huks">مخزن المفاتيح، معدّل لصالح Multi-Android</string>
+    <string name="license_openharmony_drivers_peripheral">رمز PIN ومصادقة المستخدم، معدّلة لصالح Multi-Android</string>
     <string name="license_openharmony_drivers_interface">كيفية استدعاء HarmonyOS لتعريفاته، مع ترويسات تعريف الصوت</string>
     <string name="license_openharmony_hdf_core">إطار التعريفات والأداة التي تكتب استدعاءاتها</string>
     <string name="license_openharmony_c_utils_hilog">ترويسات</string>
-    <string name="license_openharmony_multimodalinput">إعدادات سرعة حركة المؤشر، معدّلة لصالح Droidmony</string>
+    <string name="license_openharmony_multimodalinput">إعدادات سرعة حركة المؤشر، معدّلة لصالح Multi-Android</string>
     <string name="license_bounds_checking_function">ترويسات</string>
     <string name="license_llvm_libc_compiler_rt">مكتبة ++C وما يضيفه المصرّف</string>
     <string name="license_libstdc">مكتبة ++C التي بُنيت عليها Mesa</string>
@@ -594,8 +594,8 @@
     <string name="plugged_in">متصل بالشاحن</string>
     <string name="try_again_report">إعادة المحاولة</string>
     <string name="upgrading_the_container">جارٍ ترقية الحاوية</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="harmonyos_system_files_are_being">يتم تحديث ملفات نظام HarmonyOS لتتوافق مع Droidmony %1$s، وتبقى التطبيقات والبيانات كما هي.\n\nسيبدأ HarmonyOS تلقائيًا بعد ذلك.</string>
+    <!-- %1$s: version of Multi-Android -->
+    <string name="harmonyos_system_files_are_being">يتم تحديث ملفات نظام HarmonyOS لتتوافق مع Multi-Android %1$s، وتبقى التطبيقات والبيانات كما هي.\n\nسيبدأ HarmonyOS تلقائيًا بعد ذلك.</string>
     <!-- %1$s: files in all; %2$s: files done -->
     <plurals name="of_files">
         <item quantity="one">%2$s من %1$s ملف</item>
@@ -622,7 +622,7 @@
     <!-- %1$s: what the system said -->
     <string name="that_did_not_work">لم ينجح ذلك: %1$s</string>
     <string name="deleting_recovery">جارٍ الحذف…</string>
-    <string name="droidmony_recovery">استرداد Droidmony</string>
+    <string name="multiandroid_recovery">استرداد Multi-Android</string>
 
     <string name="pip_short">نافذة مصغّرة</string>
     <string name="picture_in_picture">نافذة ضمن النافذة</string>

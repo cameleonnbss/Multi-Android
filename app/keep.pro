@@ -1,5 +1,5 @@
 -dontobfuscate
--keepclasseswithmembers class moe.n4tsu.ash.** { native <methods>; }
--keep class moe.n4tsu.ash.Main { *; }
--keep interface moe.n4tsu.ash.Image$Ear { *; }
--keepclassmembers class * implements moe.n4tsu.ash.Image$Ear { boolean at(long, java.lang.String); }
+-keepclasseswithmembers class com.cameleonnbss.multiandroid.** { native <methods>; }
+-keep class com.cameleonnbss.multiandroid.Main { *; }
+-keep interface com.cameleonnbss.multiandroid.Image$Ear { *; }
+-keepclassmembers class * implements com.cameleonnbss.multiandroid.Image$Ear { boolean at(long, java.lang.String); }

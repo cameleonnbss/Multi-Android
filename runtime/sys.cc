@@ -102,7 +102,7 @@ static bool profile_path(const char*g){ return pre(g,"/data/service/el1/public/p
 static bool fd_is_profile(u64 fd,const char*rel=0){ char l[48],g[512]; memcpy(l,"/proc/self/fd/",14); *num(l+14,fd)=0; i64 n=sc(N_readlinkat,-100,(u64)l,(u64)g,500); if(n<=0)return false; g[n]=0; n=back(g,n); g[n]=0; if(rel&&rel[0]){ if(g[n-1]!='/')g[n++]='/'; int rl=strlen(rel); if(n+rl>=512)return false; memcpy(g+n,rel,rl+1); } return profile_path(g); }
 static bool is_profile_target(i64 dirfd,const char*p,const char*orig){ if(pre(p,root))return profile_path(p+rootlen); return dirfd>=0&&orig&&orig[0]!='/'&&fd_is_profile((u64)dirfd,orig); }
 // HarmonyOS sets 0655 (missing owner +x) on /data/service/el1/public/profiles and its bundle subdirs;
-// real root ignores that via CAP_DAC_OVERRIDE, whereas Droidmony runs as one unprivileged Android uid.
+// real root ignores that via CAP_DAC_OVERRIDE, whereas Multi-Android runs as one unprivileged Android uid.
 static u64 profile_mode(i64 dirfd,const char*p,const char*orig,u64 m,bool must_be_dir){
   if((m&0700)==0700||!is_profile_target(dirfd,p,orig))return m;
   if(must_be_dir){ u8 sb[128]; if(sc(79,dirfd,(u64)p,(u64)sb,0x100)||(((St*)sb)->mode&0170000)!=0040000)return m; }

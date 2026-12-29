@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -10,18 +10,18 @@ import java.security.interfaces.RSAPrivateCrtKey
 import java.security.spec.ECGenParameterSpec
 import java.text.SimpleDateFormat
 import java.util.*
-import droidmony.Der.bits
-import droidmony.Der.int
-import droidmony.Der.octets
-import droidmony.Der.oid
-import droidmony.Der.seq
-import droidmony.Der.time
-import droidmony.Der.tlv
-import droidmony.Der.utf8
+import com.cameleonnbss.multiandroid.shared.Der.bits
+import com.cameleonnbss.multiandroid.shared.Der.int
+import com.cameleonnbss.multiandroid.shared.Der.octets
+import com.cameleonnbss.multiandroid.shared.Der.oid
+import com.cameleonnbss.multiandroid.shared.Der.seq
+import com.cameleonnbss.multiandroid.shared.Der.time
+import com.cameleonnbss.multiandroid.shared.Der.tlv
+import com.cameleonnbss.multiandroid.shared.Der.utf8
 
 /**
  * The secrets of a new device's security chip, made on the phone. Once per device, never replaced and never taken from another one.
- * The certificates are Droidmony's own and say so in every name.
+ * The certificates are Multi-Android's own and say so in every name.
  */
 object Chip {
     const val WHO = "msh software attestation (not a Huawei device)"

@@ -1,4 +1,4 @@
-// A program on a terminal line of its own, for Droidmony's shell (Pty.kt).
+// A program on a terminal line of its own, for Multi-Android's shell (Pty.kt).
 #include <jni.h>
 #include <errno.h>
 #include <pty.h>
@@ -8,7 +8,7 @@
 #include <sys/ioctl.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#define J(R,n) extern "C" __attribute__((visibility("default"))) R Java_moe_n4tsu_ash_Session_##n
+#define J(R,n) extern "C" __attribute__((visibility("default"))) R Java_com_cameleonnbss_multiandroid_Session_##n
 static char**words(JNIEnv*e,jobjectArray a){ int n=e->GetArrayLength(a); char**r=(char**)calloc(n+1,sizeof(char*)); for(int i=0;i<n;i++){ jstring s=(jstring)e->GetObjectArrayElement(a,i); const char*p=e->GetStringUTFChars(s,nullptr); r[i]=strdup(p); e->ReleaseStringUTFChars(s,p); e->DeleteLocalRef(s); } return r; }
 static void drop(char**w){ for(char**p=w;*p;p++)free(*p); free(w); }
 // everything is made before the fork: the child of a program with threads may do little

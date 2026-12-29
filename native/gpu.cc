@@ -21,7 +21,7 @@ static int written(){ FILE*f=fopen("/proc/self/maps","re"); if(!f)return -1; sta
     for(;a<e;a+=PART){ iovec to={b,PART},from={(void*)a,e-a<PART?e-a:(size_t)PART}; ssize_t r=process_vm_readv(getpid(),&to,1,&from,1,0); if(r>0)look(b,r/4,with,without); } }
   fclose(f); return with>without?1:without?0:-1; }
 // 1: Android's driver sets the bit, 0: it does not, -1: another GPU, or not known. The display is the one Android's own drawing uses, so it is not closed
-extern "C" JNIEXPORT jint JNICALL Java_moe_n4tsu_ash_Gpu_hint(JNIEnv*,jclass){ EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY); if(!eglInitialize(d,nullptr,nullptr))return -1;
+extern "C" JNIEXPORT jint JNICALL Java_com_cameleonnbss_multiandroid_Gpu_hint(JNIEnv*,jclass){ EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY); if(!eglInitialize(d,nullptr,nullptr))return -1;
   EGLConfig c; EGLint n=0; const EGLint want[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2_BIT,EGL_NONE},size[]={EGL_WIDTH,16,EGL_HEIGHT,16,EGL_NONE},two[]={EGL_CONTEXT_CLIENT_VERSION,2,EGL_NONE}; if(!eglChooseConfig(d,want,&c,1,&n)||!n)return -1;
   EGLSurface s=eglCreatePbufferSurface(d,c,size); EGLContext x=eglCreateContext(d,c,EGL_NO_CONTEXT,two); int r=-1;
   if(s&&x&&eglMakeCurrent(d,s,s,x)){ const char*g=(const char*)glGetString(GL_RENDERER); if(g&&strstr(g,"Adreno")&&strstr(g,"740")){ glClearColor(1,0,0,1); glClear(GL_COLOR_BUFFER_BIT); u32 p; glReadPixels(0,0,1,1,GL_RGBA,GL_UNSIGNED_BYTE,&p); r=written(); } eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT); }

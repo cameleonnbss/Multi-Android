@@ -1,4 +1,4 @@
-package droidmony
+package com.cameleonnbss.multiandroid.shared
 
 /** One HarmonyOS: a folder below the app's files with root/ (its file tree) and run/ (what the runtime makes), and its settings in devices/ID.conf. */
 class Device(val id: String, val conf: Settings) {
@@ -9,7 +9,7 @@ class Device(val id: String, val conf: Settings) {
 }
 
 object Fleet {
-    /** The two folders that were there before Droidmony knew more than one device. They stay where they are. */
+    /** The two folders that were there before Multi-Android knew more than one device. They stay where they are. */
     const val VERSION = "firmware.version"; const val MODEL = "firmware.model"
     val old = listOf("msh" to "phone", "msh-pc" to "pc")
     private val rule = Regex("[a-z0-9][a-z0-9-]{0,30}")
@@ -18,7 +18,7 @@ object Fleet {
     /** The next free folder. */
     fun fresh(taken: Collection<String>): String { var i = 1; while ("d$i" in taken) i++; return "d$i" }
 
-    /** The settings of an older Droidmony, which knew one file for both, for one of the two folders. The serial number above all has to stay: HarmonyOS makes its device number from it. */
+    /** The settings of an older Multi-Android, which knew one file for both, for one of the two folders. The serial number above all has to stay: HarmonyOS makes its device number from it. */
     fun adopt(text: String, kind: String, name: String): Settings {
         val from = Settings(text); val to = Settings(); val pc = kind == "pc"
         to[Settings.KIND] = kind; to[Settings.NAME] = name

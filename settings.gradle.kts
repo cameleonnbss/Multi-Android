@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = "droidmony"
-include(":shared", ":app", ":hub")
+rootProject.name = "multi-android"
+include(":shared", ":app")
