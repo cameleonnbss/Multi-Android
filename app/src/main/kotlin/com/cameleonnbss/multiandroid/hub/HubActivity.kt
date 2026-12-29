@@ -669,6 +669,9 @@ private fun PlatformScreen(
                         if (info.id == "harmony") {
                             OutlinedButton(onClick = { onOpenHarmony() }, enabled = !blocked) { Text(if (fr) "Lancer le moteur" else "Launch engine") }
                         }
+                        if (info.id == "android") {
+                            OutlinedButton(onClick = { runCatching { AemuLaunch.open(c) } }, enabled = !blocked) { Text(if (fr) "Démarrer" else "Start") }
+                        }
                     }
                     if (blocked) {
                         Text(if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)

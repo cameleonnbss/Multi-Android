@@ -80,9 +80,9 @@ object Engines {
             "android", "A",
             "Module Android · AEmulator", "Android module · AEmulator",
             "uxazu/AEmulator · GPL-3.0",
-            "Module dans l'app : import et gestion des firmwares Android (ZIP recovery, Odin tar.md5, image d'usine, GSI), contrôle du format et de l'espace. Le cœur AEmulator (QEMU et moteurs invités) n'est pas encore fusionné dans l'APK.",
-            "Module in the app: Android firmware import and management (recovery ZIP, Odin tar.md5, factory image, GSI), format and free-space checks. The AEmulator core (QEMU and guest engines) is not merged into the APK yet.",
-            false, listOf(".zip", ".tar.md5", ".tgz", ".img", ".br"),
+            "Le moteur est dans l'APK : AEmulator (QEMU patché et moteurs invités arm64) est fusionné dans Multi-Android. Importez ou téléchargez un firmware (ZIP recovery, Odin tar.md5, image d'usine, GSI), puis touchez Démarrer : l'émulateur s'ouvre dans la même application, sans APK externe.",
+            "The engine is inside the APK: AEmulator (patched QEMU and arm64 guest engines) is merged into Multi-Android. Import or download a firmware (recovery ZIP, Odin tar.md5, factory image, GSI), then tap Start: the emulator opens inside the same app, with no external APK.",
+            true, listOf(".zip", ".tar.md5", ".tgz", ".img", ".br"),
         ),
         EngineModule(
             "ios", "i",
@@ -353,6 +353,20 @@ fun EngineScreen(
                 )
             }
         } else {
+            if (platformId == "android") {
+                item {
+                    Button(onClick = { runCatching { AemuLaunch.open(c) }.onFailure { onToast(if (fr) "Impossible d'ouvrir AEmulator." else "Cannot open AEmulator.") } }, enabled = !blocked) {
+                        Text(if (fr) "Démarrer AEmulator" else "Start AEmulator")
+                    }
+                }
+                item {
+                    Text(
+                        if (fr) "AEmulator s'ouvre dans Multi-Android : ajoutez un firmware, puis touchez Démarrer dans sa bibliothèque. Le bouton Démarrer d'un firmware ci-dessous l'ouvre et l'importe directement."
+                        else "AEmulator opens inside Multi-Android: add a firmware, then tap Start in its library. The Start button of a firmware below opens the emulator and imports it directly.",
+                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                    )
+                }
+            }
             item {
                 Text(if (fr) "Firmwares du module" else "Module firmwares", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
             }
@@ -412,6 +426,12 @@ fun EngineScreen(
                                     Button(
                                         onClick = { terminal = true },
                                         enabled = linuxReady && !blocked,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    ) { Text(if (fr) "Démarrer" else "Start") }
+                                } else if (platformId == "android") {
+                                    Button(
+                                        onClick = { runCatching { AemuLaunch.open(c, file) }.onFailure { onToast(if (fr) "Impossible d'ouvrir AEmulator." else "Cannot open AEmulator.") } },
+                                        enabled = module.ready && !blocked,
                                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                     ) { Text(if (fr) "Démarrer" else "Start") }
                                 } else {

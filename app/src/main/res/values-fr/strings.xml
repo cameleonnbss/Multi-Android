@@ -55,7 +55,6 @@
     <string name="incompatible_blocked">Incompatible avec ce téléphone : téléchargement désactivé.</string>
     <string name="aemu_filter">Compatible AEmulator</string>
     <string name="wip_status">En développement</string>
-    <string name="install_failed">Impossible d\'ouvrir l\'installateur.</string>
     <string name="aemu_help_title">Firmwares dans Multi-Android</string>
     <string name="aemu_help_body">Téléchargez un firmware sur une page plateforme. Quand le fichier est prêt, touchez Lancer : Multi-Android l\'importe dans le module de la plateforme, dans l\'application. Aucune app externe et aucun APK séparé ne sont nécessaires. Un firmware demande 1 à 3 Go libres. La ligne AEmulator de chaque fichier indique le format utilisable.</string>
 

@@ -267,53 +267,6 @@ fun rememberDownloader(onToast: (String) -> Unit, lang: String): (FirmwareItem, 
     }
 }
 
-fun isPackageInstalled(ctx: Context, pkg: String): Boolean =
-    runCatching { ctx.packageManager.getApplicationInfo(pkg, 0) }.isSuccess
-
-/** Opens an APK with the system package installer (asks the user to allow installs from this app once). */
-fun installApk(ctx: Context, uri: String, onToast: (String) -> Unit) {
-    try {
-        val i = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(uri), "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        ctx.startActivity(i)
-    } catch (_: Exception) {
-        onToast(ctx.getString(R.string.install_failed))
-    }
-}
-
-/** Hands a downloaded firmware file to AEmulator (package app.aemu) through its VIEW intent. */
-fun openInAEmulator(ctx: Context, uri: String, fileName: String): Boolean {
-    if (!isPackageInstalled(ctx, "app.aemu")) return false
-    val n = fileName.lowercase()
-    val mime = when {
-        n.endsWith(".zip") -> "application/zip"
-        n.endsWith(".tgz") || n.endsWith(".tar.gz") -> "application/gzip"
-        n.endsWith(".tar.md5") || n.endsWith(".tar") -> "application/x-tar"
-        else -> "application/octet-stream"
-    }
-    return try {
-        val i = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(uri), mime)
-            setPackage("app.aemu")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        ctx.startActivity(i)
-        true
-    } catch (_: Exception) {
-        try {
-            val launch = ctx.packageManager.getLaunchIntentForPackage("app.aemu")
-            if (launch != null) {
-                ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                true
-            } else false
-        } catch (_: Exception) {
-            false
-        }
-    }
-}
-
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier) {
     Surface(
