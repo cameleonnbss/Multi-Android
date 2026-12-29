@@ -17,7 +17,7 @@
 
 ---
 
-**Droid Harmony Enhanced** is a community fork of [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony). It keeps Droidmony's licence (AGPL-3.0), attribution and runtime, and focuses on wide device support: Snapdragon/Adreno phones, MediaTek Dimensity phones with Mali or Immortalis GPUs (first target: Vivo X200 Pro, PD2405 / V2405A, Dimensity 9400 MT6991 with Immortalis-G925 MC12), and clear answers on phones that cannot run it yet. It also adds a hub app that puts HarmonyOS and [iDroid](https://github.com/tiann/iDroid) (iOS on Android) behind one front door.
+**Droid Harmony Enhanced** is a community fork of [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony). It keeps Droidmony's licence (AGPL-3.0), attribution and runtime, and focuses on wide device support: Snapdragon/Adreno phones, MediaTek Dimensity phones with Mali or Immortalis GPUs (first target: Vivo X200 Pro, PD2405 / V2405A, Dimensity 9400 MT6991 with Immortalis-G925 MC12), and clear answers on phones that cannot run it yet. It also adds a hub app that puts HarmonyOS, [iDroid](https://github.com/tiann/iDroid) (iOS on Android), Linux, Windows and Android tools behind one front door.
 
 Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs run directly on the phone's CPU, and Droidmony's runtime takes the kernel's place. Besides the HarmonyOS of the Pura 70 Pro+, it also runs the desktop one of the MateBook Pro.
 
@@ -31,7 +31,7 @@ Target device: **Vivo X200 Pro (PD2405 / V2405A)** — MediaTek Dimensity 9400 (
 
 **Install steps**
 
-1. Download the latest APK from the [releases](https://github.com/cameleonnbss/Droid-Harmony-Enhanced/releases) and install it. Debug builds made by GitHub Actions are signed with a temporary key; a later build with another key needs the app removed first, and its containers go with it.
+1. Download the latest APK from the [releases](https://github.com/cameleonnbss/Multi-Android/releases) and install it. Debug builds made by GitHub Actions are signed with a temporary key; a later build with another key needs the app removed first, and its containers go with it.
 2. Open Droidmony and go through its setup: lift the battery limit and the limit on child processes (on Vivo this may be under Developer options; use the ADB command shown in the app if the switch is not there).
 3. Open **Requirements** (in the setup guide, step 2) and check that it shows MediaTek MT6991, the GPU as Immortalis-G925 MC12 / Mali kbase (`/dev/mali0`) and the Vulkan driver as PanVK (`vulkan.mali.so`).
 4. Create a container. The app downloads the firmware from HUAWEI's server (**7 GB**, or 12 GB for the desktop) or takes an update package you already have. Creating a container needs **13 GB of free storage** (22 GB for the desktop).
@@ -46,6 +46,20 @@ Target device: **Vivo X200 Pro (PD2405 / V2405A)** — MediaTek Dimensity 9400 (
 **What should work on the Vivo X200 Pro:** start, HarmonyOS setup guide, lock screen, home screen, settings, and sound of the start. Screen, touch, Wi-Fi, SIM status, battery and brightness should follow Android.
 
 **Known limits:** browser, camera and films inside HarmonyOS are not confirmed on Mali yet; a long run is not tested; AppGallery downloads, calls/SMS, Bluetooth, NFC, location, motion sensors, fingerprint, USB and alarms while asleep are not supported on any phone. See [docs/devices.md](docs/devices.md) for the full matrix and a French/English test checklist.
+
+## Hub app: one front door for all systems
+
+`hub/` holds a second, separate Android app, also called **Droid Harmony Enhanced** (package `dev.droidharmony.hub`, built by the same GitHub Actions run and attached to the same release).
+
+- **One onboarding first.** Battery-optimisation exemption, maker background/auto-start settings, the child-process limit (`settings_enable_monitor_phantom_procs false`, with the ADB command to copy when the phone has no switch), notifications/camera/microphone/location permissions, "install unknown apps", and the per-GPU check. Each step shows its state, and it is done once for all engines.
+- **Then a dashboard ("Choisir un système").** Cards show the result for this phone (SoC, GPU, RAM, free storage), what each engine needs, and honest status labels: compatible / may work / not supported, with the reason.
+  - **HarmonyOS (Droidmony engine):** downloads this fork's engine APK from its official GitHub release, checks the SHA-256 of the download, opens the installer, and can launch the engine. Firmware is downloaded inside the engine from HUAWEI's servers (7 GB phone / 12 GB desktop). Warning: the first start can reboot a MediaTek Mali phone.
+  - **iOS (iDroid, package `dev.idroid.panel`):** downloads/installs/opens [iDroid](https://github.com/tiann/iDroid) from its official GitHub release. Inside iDroid, choose the "iOS (global)" firmware; **iDroid downloads it from Apple's servers**. The hub hosts no Apple firmware.
+  - **Linux:** DroidLux, Andronix, Linux-For-Android, DroidNative, Termux + proot-distro, UserLAnd. No root, native ARM speed, about 2 to 3 GB free per distribution.
+  - **Windows:** Winlator and Mobox (Wine + Box64/Box86, no root). Many x86/x64 apps and older games, not every program; Windows files come from the user or the projects.
+  - **Android:** honest limits of Android-in-Android without root, plus official links to AOSP GSI, LineageOS and Limbo (QEMU, slow without hardware acceleration). The hub bundles no Android images.
+
+The hub never re-hosts a third-party APK: it asks the official GitHub release API for the asset URL, downloads it directly from GitHub, shows the SHA-256, and opens Android's installer. Where a project has no GitHub APK asset (website, F-Droid, Play), the card opens the official page in the browser. UI text is French or English, from the phone's language.
 
 ## What it can do
 
@@ -84,7 +98,7 @@ More in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Getting started
 
-1. Download the APK from the [releases](https://github.com/cameleonnbss/Droid-Harmony-Enhanced/releases) and install it, or [build it yourself](docs/building.md).
+1. Download the APK from the [releases](https://github.com/cameleonnbss/Multi-Android/releases) and install it, or [build it yourself](docs/building.md).
 2. Open the app and lift the limits on battery and processes in its setup. HarmonyOS runs more than 100 processes.
 3. Create a container. The app downloads the firmware from HUAWEI's server (7 GB, or 12 GB for the desktop), or takes an update package you already have.
 4. Start it, and go through the setup guide.
@@ -93,7 +107,7 @@ Android 12 and Linux 4.19 or newer are needed. Making a container needs 13 GB of
 
 ## Taking part
 
-Faults, requests and reports on phones are welcome as [issues](https://github.com/cameleonnbss/Droid-Harmony-Enhanced/issues/new/choose). Upstream Droidmony has [discussions](https://github.com/NarYuki/Droidmony/discussions) and [CONTRIBUTING.md](CONTRIBUTING.md) that say how to contribute. Please report security problems [in private](SECURITY.md). For phone reports, include the **Save all logs** zip from the container's Logs page and what the Requirements page shows.
+Faults, requests and reports on phones are welcome as [issues](https://github.com/cameleonnbss/Multi-Android/issues/new/choose). Upstream Droidmony has [discussions](https://github.com/NarYuki/Droidmony/discussions) and [CONTRIBUTING.md](CONTRIBUTING.md) that say how to contribute. Please report security problems [in private](SECURITY.md). For phone reports, include the **Save all logs** zip from the container's Logs page and what the Requirements page shows.
 
 ## Legal
 
