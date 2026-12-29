@@ -24,6 +24,7 @@ jobs:
             tar -xzf /tmp/payload.tar.gz -C .
             git rm -q app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Setup.kt
             sh tools/check.sh
+            git checkout origin/main -- .github/workflows
             git config user.name cameleonnbss
             git config user.email cameleonnbss@users.noreply.github.com
             git add -A
@@ -34,8 +35,24 @@ jobs:
           cat /tmp/apply.log
           if [ $code -ne 0 ]; then
             gzip -c /tmp/apply.log > apply-error.log.gz
-            SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/apply-error.log.gz" --jq .sha 2>/dev/null || true)
-            if [ -n "$SHA" ]; then EXTRA="-f sha=$SHA"; else EXTRA=""; fi
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/apply-error.log.gz" -f message="Apply error log" -f branch=main -f content="$(base64 -w0 apply-error.log.gz)" $EXTRA > /dev/null || true
+            export ERR_B64="$(base64 -w0 apply-error.log.gz)"
+            python3 - <<'PY'
+import base64, json, os, urllib.request
+body = {
+    'message': 'Apply error log',
+    'content': os.environ['ERR_B64'],
+    'branch': 'main',
+}
+url = 'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/apply-error.log.gz'
+req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
+    'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+}, method='PUT')
+try:
+    urllib.request.urlopen(req).read()
+except Exception as e:
+    print('log upload failed', e)
+PY
             exit $code
           fi
