@@ -5,7 +5,7 @@ on:
     inputs:
       tag:
         description: Release tag to create or update
-        default: v0.3.1
+        default: v0.3.2
 
 permissions:
   contents: write
@@ -33,12 +33,24 @@ jobs:
       - name: Repository rules
         run: sh tools/check.sh
       - name: Build the single Multi-Android APK
-        run: sh build.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          sh build.sh 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            tail -c 900000 build.log | gzip -c > ci-build.log.gz
+            SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/ci-build.log.gz" --jq .sha 2>/dev/null || true)
+            if [ -n "$SHA" ]; then EXTRA="-f sha=$SHA"; else EXTRA=""; fi
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-build.log.gz" -f message="CI build log" -f branch=main -f content="$(base64 -w0 ci-build.log.gz)" $EXTRA > /dev/null || true
+            exit "$code"
+          fi
       - name: Collect APK and checksum
         run: |
           set -e
           mkdir -p out
-          V="0.3.1"
+          V="0.3.2"
           cp build/multi-android.apk "out/Multi-Android-${V}.apk"
           (cd out && sha256sum "Multi-Android-${V}.apk" > SHA256SUMS)
           cat out/SHA256SUMS
