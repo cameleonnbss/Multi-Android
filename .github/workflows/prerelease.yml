@@ -38,7 +38,7 @@ jobs:
           cp build/gradle/hub/outputs/apk/debug/hub-debug.apk droid-harmony-hub-0.1.0-debug.apk
           sha256sum droidmony-engine-*.apk droid-harmony-hub-*.apk > SHA256SUMS
           if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --prerelease --verify-tag --title "Droid Harmony Enhanced $TAG" --notes-file "docs/notes/$V.md"
+            gh release create "$TAG" --prerelease --verify-tag --title "Multi-Android $TAG" --notes-file "docs/notes/$V.md"
           fi
           gh release upload "$TAG" droidmony-engine-*.apk droid-harmony-hub-*.apk SHA256SUMS --clobber
           gh release view "$TAG" --json url,assets

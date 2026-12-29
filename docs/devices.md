@@ -1,6 +1,6 @@
-# Which phones can run Droid Harmony Enhanced
+# Which phones can run Multi-Android
 
-Droid Harmony Enhanced is a fork of [Droidmony](https://github.com/NarYuki/Droidmony) with wider device support. This page says what is tested, what is expected, and what cannot work yet. State: 2026-12-29.
+Multi-Android is a fork of [Droidmony](https://github.com/NarYuki/Droidmony) with wider device support. This page says what is tested, what is expected, and what cannot work yet. State: 2026-12-29.
 
 The app checks your phone on the **Requirements** page of its setup guide. It shows the SoC, the detected GPU and the Vulkan driver it will use (Turnip or PanVK).
 
@@ -74,25 +74,25 @@ What is already in place for this phone:
 
 ### Test checklist for the Vivo X200 Pro (and any new phone)
 
-1. Install the APK from the [releases](https://github.com/cameleonnbss/Droid-Harmony-Enhanced/releases).
+1. Install the APK from the [releases](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.1-enhanced).
 2. Open **Requirements** (setup guide, phone step). It should show `MediaTek MT6991`, `Immortalis-G925 MC12`, `Mali kbase /dev/mali0` and `PanVK (vulkan.mali.so)`. Take a screenshot.
 3. Lift the battery limit and the child-process limit.
 4. Create a phone container (13 GB free, 7 GB download). Keep the phone cool and charging if possible.
 5. Save open work, then start the container. If the phone restarts, note at which point it happened.
 6. Check: setup guide, lock screen, home screen, settings, drag a panel (glass effect), sound.
 7. Open **Logs** on the container and use **Save all logs**. Send the zip with the Requirements screenshot.
-8. Report the result, good or bad, on the fork's issues: <https://github.com/cameleonnbss/Droid-Harmony-Enhanced/issues>.
+8. Report the result, good or bad, on the fork's issues: <https://github.com/cameleonnbss/Multi-Android/issues>.
 
 ### Liste de vérification (français)
 
-1. Installez l'APK depuis les [versions](https://github.com/cameleonnbss/Droid-Harmony-Enhanced/releases).
+1. Installez l'APK depuis les [versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.1-enhanced).
 2. Ouvrez la page **Configuration requise** (étape « téléphone ») : elle doit afficher `MediaTek MT6991`, `Immortalis-G925 MC12`, `Mali kbase /dev/mali0` et `PanVK (vulkan.mali.so)`. Faites une capture d'écran.
 3. Autorisez Droidmony à ignorer l'optimisation de batterie et levez la limite sur les processus enfants.
 4. Créez un conteneur téléphone (13 Go libres, téléchargement de 7 Go).
 5. Sauvegardez votre travail, puis démarrez le conteneur. Si le téléphone redémarre, notez à quel moment.
 6. Vérifiez : assistant de démarrage, écran de verrouillage, accueil, réglages, fluidité (glisser un panneau), son.
 7. Dans **Journaux**, appuyez sur **Enregistrer tous les journaux** et envoyez le fichier zip avec la capture d'écran.
-8. Signalez le résultat, positif ou non, dans les issues du dépôt : <https://github.com/cameleonnbss/Droid-Harmony-Enhanced/issues>.
+8. Signalez le résultat, positif ou non, dans les issues du dépôt : <https://github.com/cameleonnbss/Multi-Android/issues>.
 
 ## iDroid compatibility (the other engine)
 
