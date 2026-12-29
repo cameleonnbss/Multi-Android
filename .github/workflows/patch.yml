@@ -1,0 +1,32 @@
+name: Patch dashboard state name
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Patch and push
+        run: |
+          set -e
+          python3 - <<'PY'
+          p = 'app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/HubActivity.kt'
+          s = open(p).read()
+          s = s.replace('val installed = remember { mutableStateMapOf<String, Boolean>() }', 'val installedState = remember { mutableStateMapOf<String, Boolean>() }')
+          s = s.replace('installed[a.id]', 'installedState[a.id]')
+          s = s.replace('installed[app.id]', 'installedState[app.id]')
+          s = s.replace('fr, installed, progress', 'fr, installedState, progress')
+          open(p, 'w').write(s)
+          PY
+          git rm -q -f ci-build.log.gz .github/workflows/patch.yml || true
+          git config user.name "cameleonnbss"
+          git config user.email "cameleonnbss@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix dashboard installed state map name and remove build log"
+          git push origin HEAD:main
