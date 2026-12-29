@@ -135,43 +135,43 @@ object Compat {
 
     // ---- iDroid (iOS) ----
     fun idroid(p: Phone): Verdict {
-        val needsFr = "Android 8+, arm64, environ 50 Go libres pour iOS 27.2.1 (11 Go téléchargés par iDroid depuis les serveurs Apple). Adreno ou Mali/Immortalis (PanVK en secours)."
-        val needsEn = "Android 8+, arm64, about 50 GB free for iOS 27.2.1 (11 GB downloaded by iDroid from Apple's servers). Adreno or Mali/Immortalis (PanVK fallback)."
+        val needsFr = "Android 8+, arm64, environ 50 Go libres pour iOS (firmware IPSW importé dans le module iOS). Adreno ou Mali/Immortalis (PanVK en secours)."
+        val needsEn = "Android 8+, arm64, about 50 GB free for iOS (IPSW firmware imported into the iOS module). Adreno or Mali/Immortalis (PanVK fallback)."
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
             p.freeGb < 13 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 13 Go requis.", "Not enough free space: ${gb(p)} GB free, 13 GB required.", needsFr, needsEn)
             p.kind == "adreno" && p.ramGb >= 7.5 -> v(Support.WORKS,
-                "GPU Adreno (${p.gpu}) : iDroid cite Adreno comme principalement pris en charge.",
-                "Adreno GPU (${p.gpu}): iDroid lists Adreno as mostly supported.", needsFr, needsEn)
+                "GPU Adreno (${p.gpu}) : le module iOS (iDroid) prend Adreno en charge en priorité.",
+                "Adreno GPU (${p.gpu}): the iOS module (iDroid) supports Adreno first.", needsFr, needsEn)
             p.kind == "adreno" -> v(Support.MAY_WORK,
                 "GPU Adreno (${p.gpu}) : moins de 8 Go de RAM.",
                 "Adreno GPU (${p.gpu}): less than 8 GB RAM.", needsFr, needsEn)
             p.kind == "mali" -> v(Support.MAY_WORK,
-                "GPU ${p.gpu} : iDroid cite Mali-G715, G925-Immortalis et G615 ; PanVK en secours.",
-                "GPU ${p.gpu}: iDroid lists Mali-G715, G925-Immortalis and G615; PanVK fallback.", needsFr, needsEn)
+                "GPU ${p.gpu} : le module iOS (iDroid) vise Mali-G715, G925-Immortalis et G615 ; PanVK en secours.",
+                "GPU ${p.gpu}: the iOS module (iDroid) targets Mali-G715, G925-Immortalis and G615; PanVK fallback.", needsFr, needsEn)
             else -> v(Support.UNSUPPORTED, gpuUnsupported(p, true), gpuUnsupported(p, false), needsFr, needsEn)
         }
     }
 
-    // ---- Linux apps (no root, proot) ----
+    // ---- Linux module (no root, proot) ----
     fun linux(p: Phone): Verdict {
-        val needsFr = "Android 11+, arm64, sans root ; environ 2 à 3 Go libres par distribution ; vitesse native ARM."
-        val needsEn = "Android 11+, arm64, no root; about 2 to 3 GB free per distribution; native ARM speed."
+        val needsFr = "Module Linux (proot) intégré : Android 11+, arm64, sans root ; environ 2 à 3 Go libres par distribution ; vitesse native ARM."
+        val needsEn = "Built-in Linux module (proot): Android 11+, arm64, no root; about 2 to 3 GB free per distribution; native ARM speed."
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             p.sdk < 30 -> v(Support.UNSUPPORTED, "Android 11 requis.", "Android 11 required.", needsFr, needsEn)
             p.freeGb < 3 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 3 Go requis.", "Not enough free space: ${gb(p)} GB free, 3 GB required.", needsFr, needsEn)
             else -> v(Support.WORKS,
-                "Sans root (proot), vitesse native ARM. ${gb(p)} Go libres.",
-                "No root (proot), native ARM speed. ${gb(p)} GB free.", needsFr, needsEn)
+                "Module Linux (proot) : sans root, vitesse native ARM. ${gb(p)} Go libres.",
+                "Linux module (proot): no root, native ARM speed. ${gb(p)} GB free.", needsFr, needsEn)
         }
     }
 
-    // ---- Windows apps (Wine + Box64) ----
+    // ---- Windows module (Wine + Box64) ----
     fun windowsApps(p: Phone): Verdict {
-        val needsFr = "Android 11+, arm64, sans root, 8 à 16 Go libres. Les fichiers Windows viennent de l'utilisateur ou des projets. Beaucoup d'apps x86/x64 et de jeux anciens, pas tous."
-        val needsEn = "Android 11+, arm64, no root, 8 to 16 GB free. Windows files come from the user or the projects. Many x86/x64 apps and older games, not all."
+        val needsFr = "Module Windows (Wine + Box64) intégré : Android 11+, arm64, sans root, 8 à 16 Go libres. Les fichiers Windows viennent de l'utilisateur. Beaucoup d'apps x86/x64 et de jeux anciens, pas tous."
+        val needsEn = "Built-in Windows module (Wine + Box64): Android 11+, arm64, no root, 8 to 16 GB free. Windows files come from the user. Many x86/x64 apps and older games, not all."
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             p.sdk < 30 -> v(Support.UNSUPPORTED, "Android 11 requis.", "Android 11 required.", needsFr, needsEn)

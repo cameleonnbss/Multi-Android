@@ -236,9 +236,9 @@ object Compat {
         if (item.portalOnly) return if (fr) "AEmulator : inconnu (lien de page, pas un fichier direct)" else "AEmulator: unknown (page link, not a direct file)"
         val use = aemuUse(item.fileName)
         val text = when (use) {
-            AemuUse.RECOVERY_ZIP -> if (fr) "utilisable : ZIP recovery (CWM/TWRP), à importer dans AEmulator" else "usable: recovery ZIP (CWM/TWRP), import it in AEmulator"
-            AemuUse.ODIN_TAR -> if (fr) "utilisable : archive Odin (tar.md5), à importer dans AEmulator" else "usable: Odin archive (tar.md5), import it in AEmulator"
-            AemuUse.FACTORY_IMAGE -> if (fr) "utilisable : image d'usine (factory image), à importer dans AEmulator" else "usable: factory image, import it in AEmulator"
+            AemuUse.RECOVERY_ZIP -> if (fr) "utilisable : ZIP recovery (CWM/TWRP), à importer dans le module Android" else "usable: recovery ZIP (CWM/TWRP), import it in the Android module"
+            AemuUse.ODIN_TAR -> if (fr) "utilisable : archive Odin (tar.md5), à importer dans le module Android" else "usable: Odin archive (tar.md5), import it in the Android module"
+            AemuUse.FACTORY_IMAGE -> if (fr) "utilisable : image d'usine (factory image), à importer dans le module Android" else "usable: factory image, import it in the Android module"
             AemuUse.GSI_IMAGE -> if (fr) "utilisable comme GSI / image système (system.img) dans AEmulator" else "usable as GSI / system image (system.img) in AEmulator"
             AemuUse.OTHER_ZIP -> if (fr) "ZIP d'installation (format non listé par AEmulator)" else "install ZIP (format not listed by AEmulator)"
             AemuUse.APK -> if (fr) "non : c'est une application (APK), pas un firmware" else "no: this is an app (APK), not a firmware"

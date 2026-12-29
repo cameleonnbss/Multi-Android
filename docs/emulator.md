@@ -1,5 +1,7 @@
 # Emulator app (Multi-Android — Emulator)
 
+> Note for v0.3.2: external engine apps (AEmulator, iDroid, Winlator, Mobox, Termux) are no longer downloaded, installed or linked by the app. Each platform has a module inside Multi-Android; see `docs/notes/0.3.2.md`. Some older catalogue sections below describe the former layout.
+
 `emulator/` is a standalone Android app (Kotlin + Jetpack Compose, Material 3) for the
 **Multi-Android** project that lists official firmware sources and downloads the file
 directly into the phone's storage. It is the catalogue / downloader / installer around

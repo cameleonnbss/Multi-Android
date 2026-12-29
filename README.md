@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Run HarmonyOS, iOS (iDroid), Android, Linux and Windows on your Android phone. One app, one package, one APK.
+  HarmonyOS, iOS (iDroid), Android, Linux and Windows modules inside one Android app. One package, one APK, no external app.
 </p>
 
 <p align="center">
@@ -21,34 +21,34 @@
 
 ## What is Multi-Android
 
-Multi-Android is one Android app for every system, with the package `com.cameleonnbss.multiandroid` and one APK. It is a fork of an upstream AGPL-3.0 HarmonyOS engine project.
+Multi-Android is one Android app for every system, with the package `com.cameleonnbss.multiandroid` and one APK. Everything happens inside the app: no separate emulator app, no APK download for a module and no store or GitHub link to get an engine. It is a fork of an upstream AGPL-3.0 HarmonyOS engine project.
 
 The app is organised in clear pages:
 
-- **Onboarding permissions**: on first launch, Multi-Android explains each Android permission and asks for it at the right time: notifications (download progress), firmware storage (saves archives in `Downloads/Multi-Android`), and app installation (used to install AEmulator or iDroid). You can manage them again from the home screen.
+- **Onboarding permissions**: on first launch, Multi-Android explains each Android permission and asks for it at the right time: notifications (download progress) and firmware storage (saves archives in `Downloads/Multi-Android`). You can manage them again from the home screen.
 - **Home screen**: five platform cards: **HarmonyOS**, **iOS**, **Android**, **Linux** and **Windows**. Each card shows one compatibility label and opens its platform page.
-- **Platform pages**: each page lists its downloadable firmwares and apps from official sources, with a **Download** button, live progress, and a **Launch** button when the item is ready. The built-in HarmonyOS engine and the 32-source firmware catalogue are reachable from these pages.
+- **Platform pages**: each page has its engine module and its downloadable firmwares from official sources, with a **Download** button, live progress, and a **Launch** button when the file is ready. **Launch** imports the finished file into the platform module, inside the app.
 
 Compatibility has exactly three labels: **Compatible**, **Peut fonctionner** or **Incompatible**. An Incompatible item hides or disables the download, with a short reason. No download starts for an Incompatible item.
 
-## Platforms
+## Platform modules
 
-| Platform | What the page contains |
+| Platform | What is inside the app |
 |---|---|
-| **HarmonyOS** | Built-in engine with its own firmware downloader from HUAWEI servers (7 GB phone, 12 GB desktop). One button launches the engine. No separate APK. Also lists the official Huawei sources. |
-| **iOS** | iDroid (`dev.idroid.panel`), downloaded in one tap from its official GitHub release and launched from the page. iOS firmware is downloaded inside iDroid. |
-| **Android** | AEmulator (`app.aemu`, official `app.aemu.apk`, GPL-3.0) downloaded in one tap, plus the built-in 32-source catalogue: LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, Samsung, Vivo OriginOS, Xiaomi, OPPO, OnePlus, Nothing, Honor, Huawei, Google Pixel, AOSP GSI and more. Direct ZIP, tar.md5, tgz and image downloads, SHA-256 checked. |
-| **Linux** | DroidLux, Termux, DroidNative, Linux-For-Android, Andronix, UserLAnd and proot-distro, with direct downloads and official pages. |
-| **Windows** | Winlator and Mobox for Windows apps and games. Full Windows is marked Incompatible with a disabled **"En développement"** button. |
+| **HarmonyOS** | Full built-in engine. It creates a container, downloads HarmonyOS firmware from HUAWEI servers (7 GB phone, 12 GB desktop) and starts the system inside the app. No separate APK. |
+| **iOS** | iOS module (iDroid, GPL-3.0) inside the app: private firmware workspace, IPSW import, format check and free-space check. The iDroid engine core is not merged into the APK yet; the module shows **En développement**. |
+| **Android** | Android module (AEmulator, GPL-3.0) inside the app: private firmware workspace, import of recovery ZIP, Odin tar.md5, factory images, GSI and system images, format and free-space checks. Plus the built-in official catalogue: LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, Samsung, Vivo OriginOS, Xiaomi, OPPO, OnePlus, Nothing, Motorola, Honor, Huawei, Google Pixel, AOSP GSI and more. Direct ZIP, tar.md5, tgz and image downloads, SHA-256 checked. The AEmulator engine core is not merged into the APK yet; the module shows **En développement**. |
+| **Linux** | Linux module (proot, GPL-2.0) inside the app: private workspace and import of Linux distribution archives. The page lists official Alpine, Debian, Ubuntu Base, Arch Linux ARM and Kali pages. The proot binary and the built-in terminal are not merged into the APK yet; the module shows **En développement**. |
+| **Windows** | Windows module (Wine, LGPL-2.1; Box64, MIT) inside the app: private workspace for applications and games. The Wine and Box64 runtime is not merged into the APK yet; the module shows **En développement**. Full Windows is marked Incompatible with a disabled **"En développement"** button. |
 
 ## Install
 
-1. Open the [releases page](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.1) and install the single APK: **`Multi-Android-0.3.1.apk`**. Its SHA-256 is in `SHA256SUMS` on the same release.
-2. Open **Multi-Android**, read the permission explanations and allow notifications and storage. App installation can be allowed at the same time.
-3. Pick a platform on the home screen. On the platform page, tap **Download** for a firmware or an app. Follow the progress on the page, then tap **Launch** when the file is ready. Firmware files open in AEmulator when it is installed; APKs open Android's installer.
-4. Use **Téléchargements** at the top right of a platform page to pause, resume, remove or open finished files.
+1. Open the [releases page](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.2) and install the single APK: **`Multi-Android-0.3.2.apk`**. Its SHA-256 is in `SHA256SUMS` on the same release.
+2. Open **Multi-Android**, read the permission explanations and allow notifications and storage.
+3. Pick a platform on the home screen. On the platform page, open the module or tap **Download** for a firmware. Follow the progress, then tap **Launch** when the file is ready. The file is imported into the in-app module.
+4. Use **Téléchargements** at the top right of a platform page to pause, resume or remove downloads. The module page also imports a file from your phone.
 
-> Builds from GitHub Actions use a temporary debug signing key. Uninstall any older Multi-Android APK before installing this version; engine containers are removed with the app.
+> Builds from GitHub Actions use a temporary debug signing key. Uninstall any older Multi-Android APK before installing this version; engine containers and module workspaces are removed with the app.
 
 ## Build
 
@@ -59,11 +59,11 @@ Everything is built by `sh build.sh` into `build/multi-android.apk`; GitHub Acti
 Multi-Android is released under the [AGPL-3.0 licence](LICENSE). It is built on the work of others, credited in [THIRD_PARTY.md](THIRD_PARTY.md):
 
 - **HarmonyOS engine:** built on an upstream AGPL-3.0 project and its contributors; Mali GPU port by [adamk324](https://github.com/adamk324), built on Mesa's Turnip and PanVK and on [panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android).
-- **iOS:** [iDroid](https://github.com/tiann/iDroid) by tiann.
-- **Android emulation:** [AEmulator](https://github.com/uxazu/AEmulator) by uxazu.
-- **Linux:** DroidLux, Andronix, Linux-For-Android, DroidNative, Termux + proot-distro and UserLAnd.
-- **Windows:** Winlator and Mobox.
+- **iOS module:** based on [iDroid](https://github.com/tiann/iDroid) by tiann (GPL-3.0).
+- **Android module:** based on [AEmulator](https://github.com/uxazu/AEmulator) by uxazu (GPL-3.0).
+- **Linux module:** based on [proot](https://proot-me.github.io/) (GPL-2.0) and official distribution archives.
+- **Windows module:** based on [Wine](https://www.winehq.org/) (LGPL-2.1) and [Box64](https://github.com/ptitSeb/box64) (MIT).
 
 ## Disclaimer
 
-Multi-Android is an independent project and is not affiliated with or endorsed by Huawei, Google, Apple, Vivo, MediaTek or Arm. HarmonyOS, HUAWEI, Pura, MateBook and AppGallery are trademarks of Huawei; Android is a trademark of Google LLC; iOS is a trademark of Apple Inc. This repository contains no HUAWEI firmware, no Apple software and no Google proprietary images. Engines download firmware from the official servers of their vendors, and the app only links to official sources and releases.
+Multi-Android is an independent project and is not affiliated with or endorsed by Huawei, Google, Apple, Vivo, MediaTek or Arm. HarmonyOS, HUAWEI, Pura, MateBook and AppGallery are trademarks of Huawei; Android is a trademark of Google LLC; iOS is a trademark of Apple Inc. This repository contains no HUAWEI firmware, no Apple software and no Google proprietary images. Engines download firmware from the official servers of their vendors, and the app only links to official firmware sources.

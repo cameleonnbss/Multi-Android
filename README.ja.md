@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  HarmonyOS、iOS（iDroid）、Android、Linux、Windows を Android スマホで動かす。1 つのアプリ、1 つのパッケージ、1 つの APK。
+  HarmonyOS、iOS（iDroid）、Android、Linux、Windows の各モジュールを 1 つの Android アプリに。1 つのパッケージ、1 つの APK、外部アプリは不要です。
 </p>
 
 <p align="center">
@@ -20,36 +20,36 @@
 
 ## Multi-Android とは
 
-Multi-Android は、すべてのシステムを 1 つにまとめた Android アプリです。パッケージは `com.cameleonnbss.multiandroid`、APK は 1 つだけです。AGPL-3.0 の HarmonyOS エンジンの上流プロジェクトを基にしたフォークです。
+Multi-Android は、すべてのシステムを 1 つにまとめた Android アプリです。パッケージは `com.cameleonnbss.multiandroid`、APK は 1 つだけです。すべてがアプリの中で完結します。別のエミュレーターアプリも、モジュール用の APK ダウンロードも、エンジンを取得するストアや GitHub へのリンクもありません。AGPL-3.0 の HarmonyOS エンジンの上流プロジェクトを基にしたフォークです。
 
-- **権限オンボーディング**：初回起動時に通知（ダウンロード進捗）、ファームウェア保存（`Downloads/Multi-Android`）、アプリインストール（AEmulator と iDroid 用）を、短い説明とともに適切なタイミングで求めます。ホーム画面から再設定できます。
+- **権限オンボーディング**：初回起動時に通知（ダウンロード進捗）とファームウェア保存（`Downloads/Multi-Android`）の権限を、短い説明とともに適切なタイミングで求めます。ホーム画面から再設定できます。
 - **ホーム画面**：HarmonyOS、iOS、Android、Linux、Windows の 5 つのプラットフォームカードを表示します。カードをタップすると各ページへ移動します。
-- **プラットフォームページ**：公式ソースからダウンロードできるファームウェアとアプリを一覧表示し、**ダウンロード**ボタン、リアルタイムの進捗、準備完了時の**起動**ボタンを備えます。内蔵の HarmonyOS エンジンと 32 ソースのカタログもここから利用できます。
+- **プラットフォームページ**：各ページにエンジンモジュールと公式ソースからダウンロードできるファームウェアを表示し、**ダウンロード**ボタン、リアルタイムの進捗、準備完了時の**起動**ボタンを備えます。**起動**をタップすると、完了したファイルがアプリ内のプラットフォームモジュールにインポートされます。
 
 互換性ラベルは **Compatible**、**Peut fonctionner**、**Incompatible** の 3 つだけです。Incompatible の項目は短い理由とともにダウンロードをブロックします。
 
-## プラットフォーム
+## プラットフォームモジュール
 
-| プラットフォーム | ページの内容 |
+| プラットフォーム | アプリの中身 |
 |---|---|
-| **HarmonyOS** | 内蔵エンジンと HUAWEI サーバーからのファームウェアダウンロード（スマホ 7 GB、デスクトップ 12 GB）。ボタン 1 つでエンジンを起動します。別 APK は不要です。 |
-| **iOS** | iDroid（`dev.idroid.panel`）を公式 GitHub リリースからワンタップで取得し、ページから起動します。iOS ファームウェアは iDroid 内で取得します。 |
-| **Android** | AEmulator（`app.aemu`、公式 `app.aemu.apk`、GPL-3.0）をワンタップで取得。LineageOS、Evolution X、/e/OS、GrapheneOS、crDroid、Samsung、Vivo OriginOS、Xiaomi、OPPO、OnePlus、Nothing、Honor、Huawei、Google Pixel、AOSP GSI など 32 の公式ソースを内蔵し、ZIP、tar.md5、tgz、イメージを直接ダウンロードして SHA-256 を確認します。 |
-| **Linux** | DroidLux、Termux、DroidNative、Linux-For-Android、Andronix、UserLAnd、proot-distro を直接ダウンロードまたは公式ページから利用します。 |
-| **Windows** | Winlator と Mobox で Windows アプリとゲームを実行します。完全な Windows は Incompatible で、無効な **「En développement」** ボタンを表示します。 |
+| **HarmonyOS** | 完全な内蔵エンジン。コンテナを作成し、HUAWEI サーバーからファームウェアをダウンロードして（スマホ 7 GB、デスクトップ 12 GB）、アプリ内でシステムを起動します。別 APK は不要です。 |
+| **iOS** | iOS モジュール（iDroid、GPL-3.0）をアプリ内に統合。専用のファームウェア領域、IPSW のインポート、形式と空き容量の確認。iDroid のエンジン本体はまだ APK に統合されておらず、モジュールは **En développement** と表示します。 |
+| **Android** | Android モジュール（AEmulator、GPL-3.0）をアプリ内に統合。専用領域、recovery ZIP、Odin tar.md5、ファクトリーイメージ、GSI、システムイメージのインポート、形式と空き容量の確認。さらに公式カタログ（LineageOS、Evolution X、/e/OS、GrapheneOS、crDroid、Samsung、Vivo OriginOS、Xiaomi、OPPO、OnePlus、Nothing、Motorola、Honor、Huawei、Google Pixel、AOSP GSI など）を内蔵し、ZIP、tar.md5、tgz、イメージを直接ダウンロードして SHA-256 を確認します。AEmulator のエンジン本体はまだ APK に統合されておらず、モジュールは **En développement** と表示します。 |
+| **Linux** | Linux モジュール（proot、GPL-2.0）をアプリ内に統合。専用領域と Linux ディストリビューションのアーカイブのインポート。ページには Alpine、Debian、Ubuntu Base、Arch Linux ARM、Kali の公式ページを表示します。proot バイナリと内蔵ターミナルはまだ APK に統合されておらず、モジュールは **En développement** と表示します。 |
+| **Windows** | Windows モジュール（Wine、LGPL-2.1、Box64、MIT）をアプリ内に統合。アプリとゲーム用の専用領域。Wine と Box64 のランタイムはまだ APK に統合されておらず、モジュールは **En développement** と表示します。完全な Windows は Incompatible で、無効な **「En développement」** ボタンを表示します。 |
 
 ## インストール
 
-1. [リリースページ](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.1) を開き、唯一の APK **`Multi-Android-0.3.1.apk`** をインストールします。SHA-256 は同じリリースの `SHA256SUMS` にあります。
-2. **Multi-Android** を開き、権限の説明を読んで通知とストレージを許可します。アプリのインストールも同時に許可できます。
-3. ホーム画面でプラットフォームを選択し、ページで **ダウンロード** をタップします。進捗を確認し、準備ができたら **起動** をタップします。ファームウェアは AEmulator がインストールされていればそこで開き、APK は Android のインストーラーを開きます。
-4. プラットフォームページ右上の **Téléchargements** で一時停止、再開、削除、完了ファイルを開く操作ができます。
+1. [リリースページ](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.2) を開き、唯一の APK **`Multi-Android-0.3.2.apk`** をインストールします。SHA-256 は同じリリースの `SHA256SUMS` にあります。
+2. **Multi-Android** を開き、権限の説明を読んで通知とストレージを許可します。
+3. ホーム画面でプラットフォームを選択し、ページでモジュールを開くか **ダウンロード** をタップします。進捗を確認し、準備ができたら **起動** をタップします。ファイルはアプリ内モジュールにインポートされます。
+4. プラットフォームページ右上の **Téléchargements** で一時停止、再開、削除ができます。モジュールページからは端末内のファイルもインポートできます。
 
-> GitHub Actions のビルドは一時的なデバッグ鍵で署名されます。このバージョンをインストールする前に古い Multi-Android APK をアンインストールしてください。エンジンのコンテナも一緒に削除されます。
+> GitHub Actions のビルドは一時的なデバッグ鍵で署名されます。このバージョンをインストールする前に古い Multi-Android APK をアンインストールしてください。エンジンのコンテナとモジュール領域も一緒に削除されます。
 
 ## ライセンスとクレジット
 
-Multi-Android は [AGPL-3.0 ライセンス](LICENSE) で公開されています。他のプロジェクトの成果を基にしており、[THIRD_PARTY.md](THIRD_PARTY.md) に記載しています：AGPL-3.0 の上流 HarmonyOS エンジンプロジェクトと貢献者、Mali GPU ポートの [adamk324](https://github.com/adamk324)、[iDroid](https://github.com/tiann/iDroid)、[AEmulator](https://github.com/uxazu/AEmulator)、DroidLux、Andronix、Linux-For-Android、DroidNative、Termux + proot-distro、UserLAnd、Winlator、Mobox。
+Multi-Android は [AGPL-3.0 ライセンス](LICENSE) で公開されています。他のプロジェクトの成果を基にしており、[THIRD_PARTY.md](THIRD_PARTY.md) に記載しています：AGPL-3.0 の上流 HarmonyOS エンジンプロジェクトと貢献者、Mali GPU ポートの [adamk324](https://github.com/adamk324)、[iDroid](https://github.com/tiann/iDroid)、[AEmulator](https://github.com/uxazu/AEmulator)、[proot](https://proot-me.github.io/)、[Wine](https://www.winehq.org/)、[Box64](https://github.com/ptitSeb/box64)。
 
 ## 免責事項
 

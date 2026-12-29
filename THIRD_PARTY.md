@@ -20,5 +20,9 @@ The app shows the full list with all texts under Settings › Licenses, from `ap
 | Headers of musl, Linux (Adreno's and Mali's drivers among them), Vulkan, GCC's libstdc++, zlib and zstd | `tools/sysroot.sh` | MIT; GPL 2.0 with the syscall note; Apache 2.0; GPL 3.0 with the runtime library exception; Zlib; BSD 3-Clause |
 | Jetpack Compose, AndroidX, Kotlin and what they bring | Gradle | Apache 2.0 |
 | Gradle Wrapper | `gradle/wrapper/` | Apache 2.0 |
+| AEmulator: module name, firmware compatibility rules and format checks (engine core not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/emulator/Compat.kt` | GPL-3.0, uxazu, https://github.com/uxazu/AEmulator |
+| iDroid: module name and device compatibility notes (engine core not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Device.kt` | GPL-3.0, tiann, https://github.com/tiann/iDroid |
+| proot: module name and distribution notes (binary not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt` | GPL-2.0, https://proot-me.github.io/ |
+| Wine and Box64: module name and compatibility notes (runtime not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Device.kt` | LGPL-2.1, https://www.winehq.org/ ; MIT, https://github.com/ptitSeb/box64 |
 
 Nothing in this repository comes from a HUAWEI firmware.

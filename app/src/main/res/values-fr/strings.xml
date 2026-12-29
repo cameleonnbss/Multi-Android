@@ -17,7 +17,7 @@
     <string name="categories">Catégories</string>
     <string name="sources_count">%1$d sources</string>
     <string name="warning_title">Flasher est à vos risques et périls</string>
-    <string name="warning_body">L\'app Emulator télécharge seulement des fichiers depuis des sources officielles. Elle ne peut pas installer de firmware. Flasher un firmware peut effacer toutes les données et casser le téléphone. Ne déverrouillez pas de bootloader sans accepter le risque.</string>
+    <string name="warning_body">Multi-Android télécharge seulement des fichiers depuis des sources officielles. L\'app ne peut pas installer de firmware. Flasher un firmware peut effacer toutes les données et casser le téléphone. Ne déverrouillez pas de bootloader sans accepter le risque.</string>
     <string name="downloads">Téléchargements</string>
     <string name="emu_back">Retour</string>
     <string name="refresh_catalogue">Actualiser le catalogue</string>
@@ -46,8 +46,6 @@
     <string name="search_sources">Rechercher une source…</string>
     <string name="emu_requirements">Prérequis</string>
     <string name="steps">Mode d\'emploi</string>
-    <string name="open_app">Ouvrir %1$s</string>
-    <string name="app_not_installed">%1$s n\'est pas installé. Téléchargez d\'abord l\'APK ci-dessus.</string>
     <string name="release_assets">Fichiers officiels</string>
     <string name="source_links">Liens officiels</string>
 
@@ -57,12 +55,9 @@
     <string name="incompatible_blocked">Incompatible avec ce téléphone : téléchargement désactivé.</string>
     <string name="aemu_filter">Compatible AEmulator</string>
     <string name="wip_status">En développement</string>
-    <string name="install">Installer</string>
     <string name="install_failed">Impossible d\'ouvrir l\'installateur.</string>
-    <string name="open_in_aemu">Ouvrir dans AEmulator</string>
-    <string name="open_failed">Aucune app ne peut ouvrir ce fichier.</string>
-    <string name="aemu_help_title">Utiliser un fichier téléchargé dans AEmulator</string>
-    <string name="aemu_help_body">1. Installez AEmulator : l\'APK vient de ses releases GitHub officielles (github.com/uxazu/AEmulator).\n2. Téléchargez un firmware ici. L\'app l\'enregistre dans Downloads/Emulator, ou dans le dossier choisi dans Téléchargements.\n3. Ouvrez AEmulator, touchez Add firmware, choisissez le fichier, attendez l\'import (quelques minutes), puis touchez Start.\n4. Dans Téléchargements, le bouton « Ouvrir dans AEmulator » envoie un fichier terminé directement à AEmulator.\nAEmulator demande un téléphone arm64 et 1 à 3 Go libres par firmware. Il ne lance pas tous les firmwares : regardez la ligne AEmulator sur chaque fichier.</string>
+    <string name="aemu_help_title">Firmwares dans Multi-Android</string>
+    <string name="aemu_help_body">Téléchargez un firmware sur une page plateforme. Quand le fichier est prêt, touchez Lancer : Multi-Android l\'importe dans le module de la plateforme, dans l\'application. Aucune app externe et aucun APK séparé ne sont nécessaires. Un firmware demande 1 à 3 Go libres. La ligne AEmulator de chaque fichier indique le format utilisable.</string>
 
     <string name="firmware_details">Détails du firmware</string>
     <string name="field_file">Fichier</string>
@@ -77,7 +72,7 @@
 
     <string name="downloads_title">Téléchargements</string>
     <string name="destination">Enregistrer dans</string>
-    <string name="dest_downloads">Downloads/Emulator (par défaut)</string>
+    <string name="dest_downloads">Téléchargements/Multi-Android (par défaut)</string>
     <string name="dest_chosen">Dossier choisi : %1$s</string>
     <string name="choose_folder">Choisir un dossier</string>
     <string name="reset_folder">Revenir au défaut</string>
@@ -95,7 +90,6 @@
     <string name="resume">Reprendre</string>
     <string name="emu_cancel">Annuler</string>
     <string name="remove">Retirer</string>
-    <string name="open_file">Ouvrir le fichier</string>
     <string name="sha_ok">SHA-256 vérifié</string>
     <string name="sha_bad">SHA-256 différent : le fichier a été supprimé.</string>
     <string name="notif_channel">Téléchargements</string>

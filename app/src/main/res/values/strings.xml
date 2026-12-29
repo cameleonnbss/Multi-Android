@@ -728,7 +728,7 @@
     <string name="categories">Categories</string>
     <string name="sources_count">%1$d sources</string>
     <string name="warning_title">Flash at your own risk</string>
-    <string name="warning_body">The Emulator app only downloads files from official sources. It cannot install firmware. Flashing a firmware can erase all data and can break the phone. Never unlock a bootloader unless you accept the risk.</string>
+    <string name="warning_body">Multi-Android only downloads files from official sources. It cannot install firmware. Flashing a firmware can erase all data and can break the phone. Never unlock a bootloader unless you accept the risk.</string>
     <string name="downloads">Downloads</string>
     <string name="emu_back">Back</string>
     <string name="refresh_catalogue">Refresh catalogue</string>
@@ -757,8 +757,6 @@
     <string name="search_sources">Search a source…</string>
     <string name="emu_requirements">Requirements</string>
     <string name="steps">How to use</string>
-    <string name="open_app">Open %1$s</string>
-    <string name="app_not_installed">%1$s is not installed. Download the APK above first.</string>
     <string name="release_assets">Official files</string>
     <string name="source_links">Official links</string>
 
@@ -768,12 +766,9 @@
     <string name="incompatible_blocked">Incompatible with this phone: download disabled.</string>
     <string name="aemu_filter">Compatible AEmulator</string>
     <string name="wip_status">In development</string>
-    <string name="install">Install</string>
     <string name="install_failed">Cannot open the installer.</string>
-    <string name="open_in_aemu">Open in AEmulator</string>
-    <string name="open_failed">No app can open this file.</string>
-    <string name="aemu_help_title">Use a downloaded file in AEmulator</string>
-    <string name="aemu_help_body">1. Install AEmulator: the APK comes from its official GitHub releases (github.com/uxazu/AEmulator).\n2. Download a firmware here. This app saves it in Downloads/Emulator, or in the folder you chose under Downloads.\n3. Open AEmulator, tap Add firmware, pick the file, wait for the import (a few minutes), then tap Start.\n4. In Downloads, the button “Open in AEmulator” sends a finished file directly to AEmulator.\nAEmulator needs an arm64 phone and 1 to 3 GB free per firmware. It does not run every firmware: see the AEmulator line on each file.</string>
+    <string name="aemu_help_title">Firmwares inside Multi-Android</string>
+    <string name="aemu_help_body">Download a firmware on a platform page. When the file is ready, tap Launch: Multi-Android imports it into the platform module, inside the app. No external app and no separate APK is needed. A firmware needs 1 to 3 GB free. The AEmulator line on each file says which format it can use.</string>
 
     <string name="firmware_details">Firmware details</string>
     <string name="field_file">File</string>
@@ -788,7 +783,7 @@
 
     <string name="downloads_title">Downloads</string>
     <string name="destination">Save to</string>
-    <string name="dest_downloads">Downloads/Emulator (default)</string>
+    <string name="dest_downloads">Downloads/Multi-Android (default)</string>
     <string name="dest_chosen">Chosen folder: %1$s</string>
     <string name="choose_folder">Choose folder</string>
     <string name="reset_folder">Use default</string>
@@ -806,7 +801,6 @@
     <string name="resume">Resume</string>
     <string name="emu_cancel">Cancel</string>
     <string name="remove">Remove</string>
-    <string name="open_file">Open file</string>
     <string name="sha_ok">SHA-256 verified</string>
     <string name="sha_bad">SHA-256 mismatch: the file was deleted.</string>
     <string name="notif_channel">Downloads</string>

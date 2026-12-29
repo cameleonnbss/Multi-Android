@@ -77,18 +77,14 @@ import com.cameleonnbss.multiandroid.emulator.SourceScreen
 import com.cameleonnbss.multiandroid.emulator.Sources
 import com.cameleonnbss.multiandroid.emulator.TaskStatus
 import com.cameleonnbss.multiandroid.emulator.formatBytes
-import com.cameleonnbss.multiandroid.emulator.installApk
-import com.cameleonnbss.multiandroid.emulator.isPackageInstalled
 import com.cameleonnbss.multiandroid.emulator.openBrowser
-import com.cameleonnbss.multiandroid.emulator.openInAEmulator
 import com.cameleonnbss.multiandroid.emulator.progressPercent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.Locale
 
-/** Single entry point of Multi-Android: onboarding, platform home, platform pages and downloads. */
+/** Single entry point of Multi-Android: onboarding, platform home, platform pages, in-app engines and downloads. */
 class HubActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,33 +106,33 @@ private data class PlatformInfo(
 private val PLATFORMS = listOf(
     PlatformInfo(
         "harmony", "HarmonyOS", "H",
-        "Moteur intégré et firmware HarmonyOS depuis les serveurs HUAWEI.",
-        "Built-in engine and HarmonyOS firmware from HUAWEI servers.",
+        "Moteur HarmonyOS intégré et firmware depuis les serveurs HUAWEI.",
+        "Built-in HarmonyOS engine and firmware from HUAWEI servers.",
         listOf("harmonyos"), Color(0xFF6FA8FF),
     ),
     PlatformInfo(
         "ios", "iOS", "i",
-        "iDroid installé en un tap, puis firmware iOS téléchargé par iDroid.",
-        "iDroid installed in one tap, then iOS firmware downloaded by iDroid.",
-        listOf("ios"), Color(0xFFB7A6FF),
+        "Module iOS (iDroid) dans l'app : firmwares IPSW importés dans l'espace privé.",
+        "iOS module (iDroid) inside the app: IPSW firmwares imported into private storage.",
+        emptyList(), Color(0xFFB7A6FF),
     ),
     PlatformInfo(
         "android", "Android", "A",
-        "AEmulator, ROMs personnalisées, GSI AOSP et firmwares constructeur.",
-        "AEmulator, custom ROMs, AOSP GSI and OEM firmware.",
-        listOf("emulator", "custom_roms", "stock"), Color(0xFF7BD88F),
+        "Module Android (AEmulator), ROMs personnalisées, GSI AOSP et firmwares constructeur.",
+        "Android module (AEmulator), custom ROMs, AOSP GSI and OEM firmware.",
+        listOf("custom_roms", "stock"), Color(0xFF7BD88F),
     ),
     PlatformInfo(
         "linux", "Linux", "L",
-        "Distributions et outils Linux sans root : DroidLux, Termux, Andronix.",
-        "Linux distributions and tools without root: DroidLux, Termux, Andronix.",
+        "Module Linux (proot) et archives de distributions officielles.",
+        "Linux module (proot) and official distribution archives.",
         listOf("linux"), Color(0xFFFFC857),
     ),
     PlatformInfo(
         "windows", "Windows", "W",
-        "Applications et jeux Windows avec Winlator et Mobox. Windows complet : En développement.",
-        "Windows apps and games with Winlator and Mobox. Full Windows: En développement.",
-        listOf("windows"), Color(0xFF4DD0E1),
+        "Module Windows (Wine / Box64). Windows complet : En développement.",
+        "Windows module (Wine / Box64). Full Windows: En développement.",
+        emptyList(), Color(0xFF4DD0E1),
     ),
 )
 
@@ -147,6 +143,7 @@ private sealed interface Screen {
     data class Platform(val id: String) : Screen
     data class Source(val id: String) : Screen
     data object Downloads : Screen
+    data class Engine(val platformId: String, val taskId: String? = null) : Screen
 }
 
 private const val PREFS = "multiandroid_hub"
@@ -157,48 +154,6 @@ private fun notifGranted(c: Context): Boolean =
 
 private fun storageGranted(c: Context): Boolean =
     Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()
-
-private fun installGranted(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
-
-private fun launchSource(id: String): String? = when (id) {
-    "harmony", "multiandroid_engine" -> "com.cameleonnbss.multiandroid.Home"
-    "ios", "idroid" -> "dev.idroid.panel"
-    "aemulator" -> "app.aemu"
-    else -> null
-}
-
-private fun packageForSource(id: String): String? = when (id) {
-    "idroid" -> "dev.idroid.panel"
-    "aemulator" -> "app.aemu"
-    "termux" -> "com.termux"
-    "winlator" -> "com.winlator"
-    else -> null
-}
-
-private fun activityForSource(id: String): String? =
-    if (id == "aemulator") "app.aemu.ui.MainActivity" else if (id == "idroid") "dev.idroid.panel.MainActivity" else null
-
-private fun mimeFor(fileName: String): String {
-    val n = fileName.lowercase()
-    return when {
-        n.endsWith(".apk") -> "application/vnd.android.package-archive"
-        n.endsWith(".zip") -> "application/zip"
-        n.endsWith(".tgz") || n.endsWith(".tar.gz") -> "application/gzip"
-        n.endsWith(".tar.md5") || n.endsWith(".tar") -> "application/x-tar"
-        else -> "application/octet-stream"
-    }
-}
-
-private fun openFirmwareFile(c: Context, uri: String, fileName: String): Boolean = try {
-    val i = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(Uri.parse(uri), mimeFor(fileName))
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    c.startActivity(i)
-    true
-} catch (_: Throwable) {
-    false
-}
 
 @Composable
 private fun App(c: Context) {
@@ -213,7 +168,6 @@ private fun App(c: Context) {
     var forcePermissions by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf<String?>(null) }
     var pendingStorage by remember { mutableStateOf<FirmwareItem?>(null) }
-    var pendingInstall by remember { mutableStateOf(false) }
     var permTick by remember { mutableStateOf(0) }
     val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
     val tasks by DownloadCenter.tasks.collectAsState()
@@ -241,7 +195,6 @@ private fun App(c: Context) {
 
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permTick++ }
     val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { permTick++ }
-    val installLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { permTick++ }
 
     fun askStorage() {
         val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -256,46 +209,9 @@ private fun App(c: Context) {
         }
     }
 
-    fun askInstall() {
-        try {
-            installLauncher.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Throwable) {
-            openSettings(Settings.ACTION_SECURITY_SETTINGS, pkg = false)
-        }
-    }
-
-    fun launchInstalledApp(sourceId: String): Boolean {
-        val pkg = packageForSource(sourceId) ?: return false
-        if (!isPackageInstalled(c, pkg)) return false
-        return Installer.open(c, pkg, activityForSource(sourceId))
-    }
-
-    fun launchTask(item: FirmwareItem, task: DownloadTask) {
-        val uri = task.savedUri ?: return
-        val name = item.fileName ?: task.fileName
-        if (name.endsWith(".apk", true)) {
-            val pkg = packageForSource(item.sourceId)
-            if (pkg != null && isPackageInstalled(c, pkg)) {
-                Installer.open(c, pkg, activityForSource(item.sourceId))
-                return
-            }
-            if (!installGranted(c)) {
-                pendingInstall = true
-                return
-            }
-            installApk(c, uri) { msg -> toast = msg }
-            return
-        }
-        if (isPackageInstalled(c, "app.aemu") && ECompat.aemuUse(name).usable) {
-            if (openInAEmulator(c, uri, name)) return
-        }
-        if (!openFirmwareFile(c, uri, name)) {
-            toast = if (fr) "Impossible d'ouvrir ce fichier." else "Cannot open this file."
-        }
-    }
-
     fun startDownload(item: FirmwareItem) {
-        val verdict = ECompat.firmware(item, catalogue.source(item.sourceId) ?: Source(item.sourceId, item.sourceName, "static", com.cameleonnbss.multiandroid.emulator.LocalizedText(), ""), emuPhone, null)
+        val source = catalogue.source(item.sourceId)
+        val verdict = if (source != null) ECompat.firmware(item, source, emuPhone, null) else com.cameleonnbss.multiandroid.emulator.CompatVerdict.ok
         if (verdict.level == CompatLevel.NO) {
             toast = verdict.reason(lang).ifBlank { if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible." }
             return
@@ -316,7 +232,6 @@ private fun App(c: Context) {
     }
 
     LaunchedEffect(toast) {
-        // The message is shown in a small card at the bottom; clear it after a while.
         if (toast != null) {
             kotlinx.coroutines.delay(4500)
             toast = null
@@ -331,7 +246,6 @@ private fun App(c: Context) {
                     tick = permTick,
                     onAskNotifications = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
                     onAskStorage = { askStorage() },
-                    onAskInstall = { askInstall() },
                     onDone = {
                         prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
                         onboarded = true
@@ -364,10 +278,9 @@ private fun App(c: Context) {
                                 onSource = { push(Screen.Source(it)) },
                                 onDownloads = { push(Screen.Downloads) },
                                 onDownload = { startDownload(it) },
-                                onLaunchTask = { item, task -> launchTask(item, task) },
-                                onOpenEngine = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
-                                onOpenInstalled = { launchInstalledApp(it) },
-                                onInstallPermission = { pendingInstall = true },
+                                onLaunchTask = { _, task -> push(Screen.Engine(info.id, task.id)) },
+                                onOpenEngine = { push(Screen.Engine(info.id)) },
+                                onOpenHarmony = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
                             )
                         }
                     }
@@ -384,6 +297,23 @@ private fun App(c: Context) {
                         }
                     }
                     is Screen.Downloads -> DownloadsScreen(lang = lang, onBack = { pop() }, onToast = { toast = it })
+                    is Screen.Engine -> {
+                        val info = PLATFORMS.firstOrNull { it.id == screen.platformId }
+                        if (info == null) {
+                            LaunchedEffect(Unit) { pop() }
+                        } else {
+                            val task = screen.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
+                            EngineScreen(
+                                platformId = info.id, fr = fr, accent = info.accent,
+                                blocked = platformVerdict(info, phone).support == Support.UNSUPPORTED,
+                                autoImportUri = task?.savedUri, autoImportName = task?.fileName,
+                                autoImportKey = screen.taskId ?: "",
+                                onBack = { pop() },
+                                onOpenHarmony = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
+                                onToast = { toast = it },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -418,34 +348,12 @@ private fun App(c: Context) {
                     },
                 )
             }
-
-            if (pendingInstall) {
-                AlertDialog(
-                    onDismissRequest = { pendingInstall = false },
-                    title = { Text(if (fr) "Installer une application" else "Install an app") },
-                    text = {
-                        Text(
-                            if (fr) "Pour installer AEmulator ou iDroid, autorisez Multi-Android à installer des applications inconnues. Android ouvrira l'écran de réglage."
-                            else "To install AEmulator or iDroid, allow Multi-Android to install unknown apps. Android opens the settings screen."
-                        )
-                    },
-                    confirmButton = {
-                        Button(onClick = { pendingInstall = false; askInstall() }) { Text(if (fr) "Autoriser" else "Allow") }
-                    },
-                    dismissButton = { TextButton(onClick = { pendingInstall = false }) { Text(if (fr) "Annuler" else "Cancel") } },
-                )
-            }
         }
     }
 }
 
 @Composable
 private fun BoxedToast(message: String) {
-    BoxedToastSurface(message)
-}
-
-@Composable
-private fun BoxedToastSurface(message: String) {
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), verticalArrangement = Arrangement.Bottom) {
         Surface(
             color = Color(0xFF1E293B), shape = RoundedCornerShape(10.dp),
@@ -462,13 +370,11 @@ private fun PermissionScreen(
     tick: Int,
     onAskNotifications: () -> Unit,
     onAskStorage: () -> Unit,
-    onAskInstall: () -> Unit,
     onDone: () -> Unit,
 ) {
     val c = LocalContext.current
     val notif = remember(tick) { notifGranted(c) }
     val storage = remember(tick) { storageGranted(c) }
-    val install = remember(tick) { installGranted(c) }
     val canStart = notif && storage
 
     Surface(color = Color(0xFF0B0F14)) {
@@ -479,12 +385,12 @@ private fun PermissionScreen(
         ) {
             Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6FA8FF))
             Text(
-                if (fr) "Bienvenue. Multi-Android a besoin de quelques autorisations pour télécharger et lancer des firmwares en toute sécurité."
-                else "Welcome. Multi-Android needs a few permissions to download and launch firmwares safely.",
+                if (fr) "Bienvenue. Tout se passe dans Multi-Android. Deux autorisations suffisent pour télécharger et importer les firmwares dans les modules intégrés."
+                else "Welcome. Everything happens inside Multi-Android. Two permissions are enough to download firmwares and import them into the built-in modules.",
                 color = Color(0xFFA9B4C4), fontSize = 14.sp,
             )
             PermissionCard(
-                title = if (fr) "Notifications" else "Notifications",
+                title = "Notifications",
                 desc = if (fr) "Pour suivre la progression des téléchargements de firmwares et vous prévenir à la fin."
                 else "To show firmware download progress and tell you when a download is done.",
                 granted = notif, fr = fr, onAsk = onAskNotifications,
@@ -495,20 +401,14 @@ private fun PermissionScreen(
                 else "To save firmwares in Downloads/Multi-Android, with enough room for ZIP and tar archives.",
                 granted = storage, fr = fr, onAsk = onAskStorage,
             )
-            PermissionCard(
-                title = if (fr) "Installation d'applications" else "App installation",
-                desc = if (fr) "Pour installer AEmulator et iDroid en un tap depuis leurs versions officielles."
-                else "To install AEmulator and iDroid in one tap from their official releases.",
-                granted = install, fr = fr, onAsk = onAskInstall,
-            )
             Spacer(Modifier.height(4.dp))
             Button(onClick = onDone, enabled = canStart, modifier = Modifier.fillMaxWidth()) {
                 Text(if (fr) "Commencer" else "Get started")
             }
             if (!canStart) {
                 Text(
-                    if (fr) "Autorisez les notifications et le stockage pour continuer. L'installation d'applications reste facultative."
-                    else "Allow notifications and storage to continue. App installation stays optional.",
+                    if (fr) "Autorisez les notifications et le stockage pour continuer."
+                    else "Allow notifications and storage to continue.",
                     color = Color(0xFFA9B4C4), fontSize = 12.sp,
                 )
             }
@@ -547,7 +447,6 @@ private fun HomeScreen(
 ) {
     val notif = remember(tick) { notifGranted(c) }
     val storage = remember(tick) { storageGranted(c) }
-    val install = remember(tick) { installGranted(c) }
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -556,7 +455,7 @@ private fun HomeScreen(
             Column {
                 Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6FA8FF))
                 Text(
-                    if (fr) "Toutes les plateformes dans une seule application." else "Every platform in one single app.",
+                    if (fr) "Toutes les plateformes dans une seule application. Tout se passe dans l'app." else "Every platform in one single app. Everything happens inside the app.",
                     color = Color(0xFFA9B4C4), fontSize = 14.sp,
                 )
             }
@@ -570,9 +469,8 @@ private fun HomeScreen(
                         TextButton(onClick = onPermissions) { Text(if (fr) "Gérer" else "Manage") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Badge(if (fr) "Notifications" else "Notifications", if (notif) Color(0xFF7BD88F) else Color(0xFFFFC857))
+                        Badge("Notifications", if (notif) Color(0xFF7BD88F) else Color(0xFFFFC857))
                         Badge(if (fr) "Stockage" else "Storage", if (storage) Color(0xFF7BD88F) else Color(0xFFFFC857))
-                        Badge(if (fr) "Installation" else "Install", if (install) Color(0xFF7BD88F) else Color(0xFFFFC857))
                     }
                 }
             }
@@ -661,9 +559,8 @@ private fun PlatformScreen(
     onDownloads: () -> Unit,
     onDownload: (FirmwareItem) -> Unit,
     onLaunchTask: (FirmwareItem, DownloadTask) -> Unit,
-    onOpenEngine: () -> Boolean,
-    onOpenInstalled: (String) -> Boolean,
-    onInstallPermission: () -> Unit,
+    onOpenEngine: () -> Unit,
+    onOpenHarmony: () -> Boolean,
 ) {
     val verdict = platformVerdict(info, phone)
     val blocked = verdict.support == Support.UNSUPPORTED
@@ -757,21 +654,24 @@ private fun PlatformScreen(
             }
         }
 
-        if (info.id == "harmony") {
-            item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(if (fr) "Moteur HarmonyOS intégré" else "Built-in HarmonyOS engine", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
-                            Badge(verdict.label)
+        item {
+            val eng = Engines.of(info.id)
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(eng.name(fr), fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                        Badge(if (eng.ready) "Compatible" else "En développement")
+                    }
+                    Text(eng.origin, color = Color(0xFF6B7280), fontSize = 11.sp)
+                    Text(eng.state(fr), color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Button(onClick = onOpenEngine) { Text(if (fr) "Ouvrir le module" else "Open module") }
+                        if (info.id == "harmony") {
+                            OutlinedButton(onClick = { onOpenHarmony() }, enabled = !blocked) { Text(if (fr) "Lancer le moteur" else "Launch engine") }
                         }
-                        Text(
-                            if (fr) "Le moteur est dans Multi-Android. Créez un conteneur : il télécharge le firmware HarmonyOS depuis les serveurs HUAWEI. Aucun APK séparé."
-                            else "The engine is inside Multi-Android. Create a container: it downloads HarmonyOS firmware from HUAWEI servers. No separate APK.",
-                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
-                        )
-                        Button(onClick = { onOpenEngine() }, enabled = !blocked) { Text(if (fr) "Lancer le moteur" else "Launch engine") }
-                        if (blocked) Text(if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    if (blocked) {
+                        Text(if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -807,7 +707,9 @@ private fun PlatformScreen(
                     }
                 }
             }
-        } else {
+        }
+
+        if (sources.any { it.items.isNotEmpty() } || entries?.isNotEmpty() == true) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (fr) "Firmwares téléchargeables" else "Downloadable firmwares", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
@@ -840,27 +742,22 @@ private fun PlatformScreen(
                     FirmwareRow(
                         entry = e, fr = fr, lang = lang, emuPhone = emuPhone, tasks = tasks,
                         onDownload = { onDownload(e.item) },
-                        onLaunch = { item, task ->
-                            if (item.sourceId == "multiandroid_engine" && item.fileName?.endsWith(".apk", true) == true) {
-                                if (!onOpenEngine()) onLaunchTask(item, task)
-                            } else onLaunchTask(item, task)
-                        },
+                        onLaunch = { item, task -> onLaunchTask(item, task) },
                     )
                 }
             }
+        }
 
+        if (sources.isNotEmpty()) {
             item {
-                Text(if (fr) "Applications et sources officielles" else "Apps and official sources", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
+                Text(if (fr) "Sources officielles" else "Official sources", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
             }
             items(sources, key = { "src-" + it.id }) { s ->
                 val sv = ECompat.source(s, emuPhone)
-                val installed = remember(tick, s.id) { packageForSource(s.id)?.let { isPackageInstalled(c, it) } == true }
                 SourceRow(
-                    s = s, fr = fr, lang = lang, verdict = sv, installed = installed,
+                    s = s, fr = fr, lang = lang, verdict = sv,
                     onOpen = { onSource(s.id) },
                     onSite = { openBrowser(c, s.homepage) },
-                    onLaunch = { onOpenInstalled(s.id) },
-                    onInstallPermission = onInstallPermission,
                 )
             }
         }
@@ -874,11 +771,8 @@ private fun SourceRow(
     fr: Boolean,
     lang: String,
     verdict: com.cameleonnbss.multiandroid.emulator.CompatVerdict,
-    installed: Boolean,
     onOpen: () -> Unit,
     onSite: () -> Unit,
-    onLaunch: () -> Boolean,
-    onInstallPermission: () -> Unit,
 ) {
     val label = when (verdict.level) {
         CompatLevel.OK -> "Compatible"
@@ -902,11 +796,6 @@ private fun SourceRow(
                 if (verdict.level != CompatLevel.NO) {
                     Button(onClick = onOpen, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
                         Text(if (fr) "Voir les firmwares" else "View firmwares")
-                    }
-                    if (installed) {
-                        Button(onClick = { if (!onLaunch()) onInstallPermission() }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-                            Text(if (fr) "Lancer" else "Launch")
-                        }
                     }
                 }
                 OutlinedButton(onClick = onSite, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
@@ -978,10 +867,7 @@ private fun FirmwareRow(
                     }
                     if (task != null && task.status == TaskStatus.DONE && task.savedUri != null) {
                         Button(onClick = { onLaunch(item, task) }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                            Text(when {
-                                item.fileName?.endsWith(".apk", true) == true -> if (fr) "Installer / Lancer" else "Install / Launch"
-                                else -> if (fr) "Lancer" else "Launch"
-                            })
+                            Text(if (fr) "Lancer" else "Launch")
                         }
                     }
                 }

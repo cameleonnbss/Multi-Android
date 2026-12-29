@@ -793,27 +793,6 @@ private fun SourceHeader(source: Source, lang: String, phone: PhoneInfo) {
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { openBrowser(ctx, source.homepage) }) { Text(stringResource(R.string.source_homepage)) }
-            val pkg = source.packageName
-            if (pkg != null) {
-                val launch = remember(pkg) { runCatching { ctx.packageManager.getLaunchIntentForPackage(pkg) }.getOrNull() }
-                if (launch != null) {
-                    Button(onClick = { ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) {
-                        Text(stringResource(R.string.open_app, source.name))
-                    }
-                }
-            }
-        }
-        if (source.packageName != null) {
-            val pkg = source.packageName
-            val installed = remember(pkg) { isPackageInstalled(ctx, pkg) }
-            if (!installed) {
-                Text(
-                    stringResource(R.string.app_not_installed, source.name),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
         }
     }
 }
@@ -1136,24 +1115,6 @@ private fun TaskCard(
     onRemove: () -> Unit,
     onToast: (String) -> Unit
 ) {
-    val ctx = LocalContext.current
-    val isApk = task.fileName.lowercase().endsWith(".apk")
-    val aemuUsable = Compat.aemuUse(task.fileName).usable
-    val aemuInstalled = remember(task.fileName) { isPackageInstalled(ctx, "app.aemu") }
-
-    fun openFile() {
-        val uri = task.savedUri ?: return
-        try {
-            val i = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(Uri.parse(uri), mimeFor(task.fileName))
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            ctx.startActivity(i)
-        } catch (_: Exception) {
-            onToast(ctx.getString(R.string.open_failed) + ": " + (task.savedLabel ?: uri))
-        }
-    }
-
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Column(Modifier.padding(14.dp)) {
             Text(task.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1216,23 +1177,6 @@ private fun TaskCard(
                         TextButton(onClick = onCancel) { Text(stringResource(R.string.emu_cancel)) }
                     }
                     TaskStatus.DONE -> {
-                        if (task.savedUri != null) {
-                            if (isApk) {
-                                Button(onClick = { installApk(ctx, task.savedUri, onToast) }) {
-                                    Text(stringResource(R.string.install))
-                                }
-                            } else {
-                                if (aemuInstalled && aemuUsable) {
-                                    Button(onClick = {
-                                        val uri = task.savedUri
-                                        if (!openInAEmulator(ctx, uri, task.fileName)) openFile()
-                                    }) {
-                                        Text(stringResource(R.string.open_in_aemu))
-                                    }
-                                }
-                                OutlinedButton(onClick = { openFile() }) { Text(stringResource(R.string.open_file)) }
-                            }
-                        }
                         TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) }
                     }
                     TaskStatus.FAILED -> {

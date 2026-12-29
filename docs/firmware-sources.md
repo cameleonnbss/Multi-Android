@@ -1,5 +1,7 @@
 # Firmware sources wired in the Emulator app
 
+> Note for v0.3.2: external engine apps (AEmulator, iDroid, Winlator, Mobox, Termux) are no longer downloaded, installed or linked by the app. Each platform has a module inside Multi-Android; see `docs/notes/0.3.2.md`. Some older catalogue sections below describe the former layout.
+
 All URLs below were checked on **2026-12-29** from the build environment with `curl`
 (browser User-Agent). "Live" means the endpoint answered with valid data (HTTP 200 and
 the expected JSON/HTML). "Blocked" means the URL is the official one but automated
