@@ -21,7 +21,8 @@ data class PortalItem(
     val android: String? = null,
     val date: String? = null,
     val notes: LocalizedText? = null,
-    val portal: Boolean = false
+    val portal: Boolean = false,
+    val wip: Boolean = false
 )
 
 data class DeviceEntry(val codename: String, val name: String, val extra: String = "")
@@ -89,19 +90,19 @@ data class FirmwareItem(
 
 object CatalogueStore {
     private const val ASSET_NAME = "catalogue.json"
+    private const val EXTRA_NAME = "catalogue-extra.json"
     private const val CACHE_NAME = "catalogue-cache.json"
     private const val PREF = "catalogue"
 
-    // Remote refresh: the asset file in the repository on main. If main has no such
-    // file yet (branch not merged), refresh keeps the bundled catalogue.
+    // Remote refresh: the asset file in the repository on main.
     const val REMOTE_URL =
-        "https://raw.githubusercontent.com/cameleonnbss/Droid-Harmony-Enhanced/main/emulator/app/src/main/assets/catalogue.json"
+        "https://raw.githubusercontent.com/cameleonnbss/Multi-Android/main/emulator/app/src/main/assets/catalogue.json"
 
     fun load(ctx: Context): Catalogue {
         val cache = File(ctx.filesDir, CACHE_NAME)
         if (cache.exists()) {
             try {
-                return parse(cache.readText(Charsets.UTF_8))
+                return merge(parse(cache.readText(Charsets.UTF_8)), extra(ctx))
             } catch (_: Exception) {
                 // fall through to bundled asset
             }
@@ -109,14 +110,14 @@ object CatalogueStore {
         return bundled(ctx)
     }
 
-    fun bundled(ctx: Context): Catalogue {
-        val text = ctx.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
-        return parse(text)
-    }
+    fun bundled(ctx: Context): Catalogue = merge(parse(bundledText(ctx)), extra(ctx))
+
+    private fun bundledText(ctx: Context): String =
+        ctx.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     fun refresh(ctx: Context): Catalogue {
         val text = Http.getText(REMOTE_URL)
-        val parsed = parse(text)
+        val parsed = merge(parse(text), extra(ctx))
         File(ctx.filesDir, CACHE_NAME).writeText(text, Charsets.UTF_8)
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
             .putLong("refreshed_at", System.currentTimeMillis()).apply()
@@ -125,6 +126,67 @@ object CatalogueStore {
 
     fun lastRefreshed(ctx: Context): Long =
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getLong("refreshed_at", 0L)
+
+    // ---------- bundled extras (AEmulator category, Windows complete row, notes) ----------
+
+    fun extra(ctx: Context): Catalogue? = try {
+        val text = ctx.assets.open(EXTRA_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        parse(text)
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
+     * Merges catalogue-extra.json into a parsed catalogue. Extra categories replace or get
+     * inserted (the "emulator" category goes first, others last). Extra sources with an
+     * existing id patch that source; new sources are added to their category. The category
+     * id "patches" is never shown: its sources only patch entries in other categories.
+     */
+    fun merge(base: Catalogue, extra: Catalogue?): Catalogue {
+        if (extra == null) return base
+        val cats = base.categories.toMutableList()
+        for (ec in extra.categories) {
+            if (ec.id == "patches") continue
+            val idx = cats.indexOfFirst { it.id == ec.id }
+            if (idx >= 0) {
+                val bc = cats[idx]
+                val sources = bc.sources.toMutableList()
+                for (es in ec.sources) {
+                    val si = sources.indexOfFirst { it.id == es.id }
+                    if (si >= 0) sources[si] = mergeSource(sources[si], es) else sources.add(es)
+                }
+                cats[idx] = bc.copy(
+                    name = if (ec.name.en.isNotBlank() || ec.name.fr.isNotBlank()) ec.name else bc.name,
+                    description = if (ec.description.en.isNotBlank() || ec.description.fr.isNotBlank()) ec.description else bc.description,
+                    sources = sources
+                )
+            } else if (ec.id == "emulator") {
+                cats.add(0, ec)
+            } else {
+                cats.add(ec)
+            }
+        }
+        val extraSources = extra.allSources.map { it.second }
+        val result = cats.map { c ->
+            c.copy(sources = c.sources.map { s ->
+                val es = extraSources.firstOrNull { it.id == s.id }
+                if (es != null) mergeSource(s, es) else s
+            })
+        }
+        return base.copy(
+            version = maxOf(base.version, extra.version),
+            updated = extra.updated.ifBlank { base.updated },
+            categories = result
+        )
+    }
+
+    private fun mergeSource(base: Source, extra: Source): Source = base.copy(
+        name = extra.name.ifBlank { base.name },
+        description = if (extra.description.en.isNotBlank() || extra.description.fr.isNotBlank()) extra.description else base.description,
+        requirements = extra.requirements?.takeIf { it.en.isNotBlank() || it.fr.isNotBlank() } ?: base.requirements,
+        note = extra.note?.takeIf { it.en.isNotBlank() || it.fr.isNotBlank() } ?: base.note,
+        verified = extra.verified ?: base.verified
+    )
 
     fun parse(json: String): Catalogue {
         val root = JSONObject(json)
@@ -186,7 +248,8 @@ object CatalogueStore {
                         android = it.optString("android").ifBlank { null },
                         date = it.optString("date").ifBlank { null },
                         notes = it.optJSONObject("notes")?.let { x -> parseText(x) },
-                        portal = it.optBoolean("portal", false)
+                        portal = it.optBoolean("portal", false),
+                        wip = it.optBoolean("wip", false)
                     )
                 )
             }
