@@ -336,7 +336,7 @@ fun EngineScreen(
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                 ) { Text(if (fr) "Démarrer" else "Start") }
                                 TextButton(onClick = {
-                                    if (EngineStore.delete(file)) refresh()
+                                    if (file.delete()) refresh()
                                 }) { Text(if (fr) "Supprimer" else "Remove") }
                             }
                         }
