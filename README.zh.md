@@ -3,11 +3,12 @@
 </p>
 
 <p align="center">
-  在Android手机上运行HarmonyOS的应用，无需root，也不使用虚拟机。
+  <b>Droid Harmony Enhanced</b> — 在Android手机上运行HarmonyOS的Droidmony增强分支，无需root，也不使用虚拟机。
 </p>
 
 <p align="center">
   <a href="#开始使用">开始使用</a> ·
+  <a href="docs/devices.md">支持的手机</a> ·
   <a href="#工作原理">工作原理</a> ·
   <a href="docs/building.zh.md">构建</a> ·
   <a href="README.md">English</a> ·
@@ -16,9 +17,11 @@
 
 ---
 
+**Droid Harmony Enhanced** 是 [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) 的社区分支。它保留Droidmony的许可证（AGPL-3.0）、署名和运行时，并专注于支持更多手机：Snapdragon/Adreno手机，以及MediaTek Dimensity + Mali/Immortalis手机（首个目标：Vivo X200 Pro，PD2405 / V2405A，Dimensity 9400 MT6991 + Immortalis-G925 MC12）。对于暂时不能运行的手机，也会清楚说明原因。它还新增入口应用，把HarmonyOS、[iDroid](https://github.com/tiann/iDroid)（Android上的iOS）、Linux和Windows集中在一起。
+
 Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直接在手机的CPU上运行，内核的工作由Droidmony的运行时承担。除了Pura 70 Pro+的HarmonyOS，也可以运行MateBook Pro的桌面版HarmonyOS。
 
-> **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前支持搭载Snapdragon芯片的手机；Mali和Immortalis GPU正在试验中（[列表](docs/mali.md)）。
+> **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前支持搭载Snapdragon芯片的手机；Mali和Immortalis GPU正在试验中（[列表](docs/mali.md)）。在Xiaomi 15T Pro（Dimensity 9400+、Immortalis-G925 MC12）上可以启动，初始设置、锁屏、桌面和设置都能正常显示。Vivo X200 Pro（Dimensity 9400、Immortalis-G925 MC12）预计可以通过相同路径运行，但尚未测试。详情见[支持的手机](docs/devices.md)。
 
 ## 功能
 
@@ -34,7 +37,7 @@ Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直�
 
 以下是接下来想要实现的内容，没有固定的先后顺序，也欢迎参与。
 
-- **Adreno和Mali以外的GPU。** 搭载Xclipse或PowerVR的手机，以及G57、G68、G77、G78等较旧的Mali GPU（[列表](docs/mali.md)），还无法运行HarmonyOS。
+- **Adreno和较新的Mali/Immortalis以外的GPU。** 搭载Xclipse或PowerVR的手机，以及G57、G68、G77、G78等较旧的Mali GPU（[列表和原因](docs/devices.md)、[Mali详情](docs/mali.md)），还无法运行HarmonyOS。
 - **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书，因此无法使用。HUAWEI ID可以登录，应用可以通过Droidmony安装 `.hap` 文件。
 - **通话和短信。** 可以显示SIM卡状态，但无法在HarmonyOS中打电话或收发短信。
 - **蓝牙、NFC和定位。**
@@ -51,26 +54,30 @@ Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直�
 
 HarmonyOS的每个进程都作为应用内的普通Linux进程运行。Android内核没有的功能，以及应用无权使用的系统调用，都由Droidmony的运行时代为处理。
 
-图形部分使用Mesa的Turnip驱动（Adreno）或PanVK驱动（Mali），加上为HarmonyOS编写的适配层，交给手机的GPU绘制。画面、触摸、声音、视频、相机、Wi-Fi和SIM卡通过专用驱动与Android连接。
+图形部分使用Mesa的Turnip驱动（Adreno）或PanVK驱动（Mali/Immortalis，Arm kbase内核驱动），加上为HarmonyOS编写的适配层，交给手机的GPU绘制。画面、触摸、声音、视频、相机、Wi-Fi和SIM卡通过专用驱动与Android连接。
 
 详情请参阅[docs/how-it-works.md](docs/how-it-works.md)（英文）。
 
 ## 开始使用
 
-1. 从[发布页面](https://github.com/NarYuki/Droidmony/releases/latest)下载APK并安装，也可以[自行构建](docs/building.zh.md)。
+1. 从[发布页面](https://github.com/cameleonnbss/Multi-Android/releases)下载APK并安装，也可以[自行构建](docs/building.zh.md)。
 2. 打开Droidmony，在初次设置中解除电池和进程数的限制。HarmonyOS会使用100多个进程。
-3. 创建容器。应用会从HUAWEI的服务器下载固件（7 GB，桌面版为12 GB），也可以使用已有的更新包。
+3. 创建容器。应用会从HUAWEI的服务器下载固件（7 GB，桌面版为12 GB），也可以使用已有的更新包。创建容器需要13 GB可用空间，桌面版需要22 GB。
 4. 启动容器，完成初始设置。
 
-需要Android 12或更高版本，以及4.19或更高版本的内核。创建容器需要13 GB可用空间，桌面版需要22 GB。
+需要Android 12或更高版本，以及4.19或更高版本的内核。**在较新的Mali/MediaTek手机上首次启动时，手机可能会重启。** 请先保存其他应用中的工作。支持机型见[docs/devices.md](docs/devices.md)。
+
+## 入口应用
+
+`hub/` 中是单独的“Droid Harmony Enhanced”入口应用（另一个APK）。它先一次性完成电池、后台、子进程限制、权限和未知来源安装设置，然后显示“选择系统”页面：HarmonyOS、iOS（iDroid）、Linux、Windows和Android信息。APK只从各项目的官方GitHub发布直接下载并显示SHA-256；固件由各引擎从官方服务器自行下载，入口应用不打包也不重新分发固件。
 
 ## 参与项目
 
-问题、建议和机型测试结果请提交到[issue](https://github.com/NarYuki/Droidmony/issues/new/choose)，使用上的疑问请发到[Discussions](https://github.com/NarYuki/Droidmony/discussions)。提交Pull Request的方法见[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。也欢迎翻译应用（[翻译方法](docs/translating.zh.md)）。安全漏洞请[私下报告](SECURITY.md#安全)。
+问题、建议和机型测试结果请提交到[issue](https://github.com/cameleonnbss/Multi-Android/issues/new/choose)。提交Pull Request的方法见[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。也欢迎翻译应用（[翻译方法](docs/translating.zh.md)）。安全漏洞请[私下报告](SECURITY.md#安全)。
 
 ## 权利声明
 
-Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。本仓库不包含HUAWEI的固件。
+Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。Droid Harmony Enhanced是独立分支，与Huawei、Google、Vivo、MediaTek、Arm和Apple没有关联。本仓库不包含HUAWEI的固件，也不包含Apple的软件。
 
 图标中的机器人由Google创建并共享的Android机器人修改而成，依照[知识共享 署名3.0](https://creativecommons.org/licenses/by/3.0/)许可证使用。
 
@@ -80,6 +87,6 @@ Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI�
 
 ## 致谢
 
-Droidmony的灵感来自[iDroid](https://github.com/tiann/iDroid)，在此衷心感谢。
+Droidmony的灵感来自[iDroid](https://github.com/tiann/iDroid)，在此衷心感谢Droidmony的作者NarYuki及所有贡献者。
 
 Mali GPU的移植由[adamk324](https://github.com/adamk324)完成，基于Mesa的PanVK以及[panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android)针对Arm内核驱动的补丁。
