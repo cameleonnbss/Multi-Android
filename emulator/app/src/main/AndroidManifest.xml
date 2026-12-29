@@ -11,9 +11,13 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+    <!-- opens downloaded APKs (AEmulator, iDroid, apps) with the system installer -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <package android:name="dev.idroid.panel" />
+        <package android:name="app.aemu" />
+        <package android:name="com.termux" />
     </queries>
 
     <application
