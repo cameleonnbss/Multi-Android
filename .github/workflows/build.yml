@@ -51,8 +51,16 @@ jobs:
           cache: ${{ inputs.cache }}
       - name: App and tests
         id: app
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sh build.sh
+          set +e
+          sh build.sh 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            python3 tools/ci_log.py build.log || true
+            exit "$code"
+          fi
           echo "sha256=$(sha256sum build/multi-android.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Licences of the libraries
         run: sh tools/licenses.sh
