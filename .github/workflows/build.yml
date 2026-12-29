@@ -16,7 +16,7 @@ on:
       sha256:
         value: ${{ jobs.app.outputs.sha256 }}
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
