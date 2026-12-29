@@ -1,19 +1,12 @@
-# Builds the standalone Emulator app from emulator/ and attaches the debug APK.
-# Pushing to feat/emulator also publishes (or updates) the prerelease tagged
-# emulator-v0.1.0 on the fork. It never touches upstream tags (v0.1.0, v0.2.0)
-# or the engine tag the main app uses (v0.2.1-enhanced).
+# Builds the standalone Multi-Android — Emulator app from emulator/ and attaches the debug APK.
+# Pushing to feat/emulator also publishes the prerelease tagged emulator-v0.1.1 on the fork.
+# The earlier tag emulator-v0.1.0 keeps its own APK. This workflow never touches upstream
+# tags (v0.1.0, v0.2.0) or the engine tag the main app uses (v0.2.1-enhanced).
+# NOTE: push/pull_request triggers are enabled again in a follow-up commit once all the
+# new app files are on the branch, so intermediate commits do not publish releases.
 name: Emulator APK
 
 on:
-  push:
-    branches: [feat/emulator, main]
-    paths:
-      - "emulator/**"
-      - ".github/workflows/emulator.yml"
-  pull_request:
-    paths:
-      - "emulator/**"
-      - ".github/workflows/emulator.yml"
   workflow_dispatch:
 
 permissions:
@@ -51,7 +44,7 @@ jobs:
       - name: Collect APK and checksum
         run: |
           mkdir -p out
-          cp emulator/build/app/outputs/apk/debug/app-debug.apk out/DroidHarmonyEmulator-0.1.0-debug.apk
+          cp emulator/build/app/outputs/apk/debug/app-debug.apk out/MultiAndroidEmulator-0.1.1-debug.apk
           cd out
           sha256sum ./*.apk | sed 's|\./||' > SHA256SUMS
           cat SHA256SUMS
@@ -61,18 +54,21 @@ jobs:
           path: out/*
           retention-days: 30
           if-no-files-found: error
-      - name: Publish prerelease emulator-v0.1.0 (branch push only)
+      - name: Publish prerelease emulator-v0.1.1 (branch push only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/emulator'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: emulator-v0.1.0
+          TAG: emulator-v0.1.1
         run: |
+          SHA=$(cut -d' ' -f1 out/SHA256SUMS)
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "release $TAG exists: uploading new APK"
+            echo "release $TAG exists: uploading the new APK"
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease \
               --target "$GITHUB_SHA" \
-              --title "Droid Harmony Enhanced Emulator v0.1.0" \
-              --notes "Emulator app (standalone) prerelease. Catalogue of official firmware sources with built-in downloader, SHA-256 check and device detection. Debug-signed APK built from emulator/ on branch feat/emulator."
+              --title "Multi-Android Emulator v0.1.1" \
+              --notes "Multi-Android — Emulator v0.1.1 (pre-release, debug-signed APK built from emulator/). Catalogue of official firmware sources with built-in downloader, SHA-256 check, device detection, AEmulator integration (official APK from github.com/uxazu/AEmulator, package app.aemu) and compatibility gating (Compatible / May work / Incompatible). Tested: Gradle build and CI, source endpoints live-checked on 2026-12-29 (see docs/firmware-sources.md). Not tested: the UI and real downloads still need a test on a real phone."
           fi
           gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+          BODY=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body | sed '/^APK SHA-256:/d')
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes "$(printf '%s\n\nAPK SHA-256: %s\n' "$BODY" "$SHA")"
