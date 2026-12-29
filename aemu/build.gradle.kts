@@ -1,3 +1,4 @@
+import java.io.File
 import java.security.MessageDigest
 
 plugins { id("com.android.library"); kotlin("plugin.compose") }
@@ -21,16 +22,16 @@ val packEngines = tasks.register("packEngines") {
     doLast {
         val o = engineOut
         o.deleteRecursively()
-        java.io.File(o, "blobs").mkdirs()
+        File(o, "blobs").mkdirs()
         val idx = StringBuilder()
         engineSrc.walkTopDown().filter { it.isFile }.sortedBy { it.invariantSeparatorsPath }.forEach { f ->
             val sha = MessageDigest.getInstance("SHA-1").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
-            val b = java.io.File(o, "blobs/$sha")
+            val b = File(o, "blobs/$sha")
             if (!b.exists()) f.copyTo(b)
             val rel = f.relativeTo(engineSrc).path.replace('\\', '/')
             idx.append("engines/$rel\t$sha\t${f.length()}\n")
         }
-        java.io.File(o, "engines.idx").writeText(idx.toString())
+        File(o, "engines.idx").writeText(idx.toString())
     }
 }
 tasks.named("preBuild") { dependsOn(packEngines) }
