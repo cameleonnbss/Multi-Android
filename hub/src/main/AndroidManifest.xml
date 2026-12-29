@@ -14,6 +14,8 @@
   <queries>
     <package android:name="moe.n4tsu.ash"/>
     <package android:name="dev.idroid.panel"/>
+    <package android:name="app.aemu"/>
+    <package android:name="dev.droidharmony.emulator"/>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
   </queries>
   <application android:label="Multi-Android" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">

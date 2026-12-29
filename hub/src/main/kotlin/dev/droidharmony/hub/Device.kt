@@ -13,17 +13,21 @@ import java.io.File
 data class Phone(
     val maker: String, val model: String, val socVendor: String, val socModel: String,
     val kernel: String, val sdk: Int, val release: String, val ramGb: Double, val freeGb: Double,
-    val mali: Boolean, val kgsl: Boolean, val pageKb: Int, val gpu: String, val driver: String, val arm64: Boolean,
+    val mali: Boolean, val kgsl: Boolean, val powervr: Boolean, val xclipse: Boolean,
+    val pageKb: Int, val gpu: String, val driver: String, val arm64: Boolean,
 ) {
     private val parts get() = kernel.split('.', '-').mapNotNull { it.toIntOrNull() }
     val kernelGood get() = parts.size > 1 && (parts[0] > 4 || parts[0] == 4 && parts[1] >= 19)
-    val kind get() = when { kgsl -> "adreno"; mali -> "mali"; else -> "none" }
+    /** adreno, mali, powervr, xclipse, none */
+    val kind get() = when { kgsl -> "adreno"; mali -> "mali"; powervr -> "powervr"; xclipse -> "xclipse"; else -> "none" }
     val socText get() = listOf(socVendor, socModel).filter { it.isNotEmpty() && it != "unknown" }.joinToString(" ").ifEmpty { "—" }
 
     companion object {
         fun of(c: Context): Phone {
             fun exists(p: String) = try { File(p).exists() } catch (_: Throwable) { false }
-            val kgsl = exists("/dev/kgsl-3d0"); val mali = exists("/dev/mali0")
+            val kgsl = exists("/dev/kgsl-3d0")
+            val mali = !kgsl && exists("/dev/mali0")
+            val powervr = !kgsl && !mali && (exists("/dev/pvrsrvkm") || exists("/dev/pvr"))
             val vendor = Build.SOC_MANUFACTURER.let {
                 when {
                     it.equals("QTI", true) || it.equals("Qualcomm", true) -> "Qualcomm"
@@ -33,15 +37,24 @@ data class Phone(
                 }
             }
             val model = Build.SOC_MODEL.ifBlank { "" }
+            val hw = Build.HARDWARE.lowercase()
+            val socText = (vendor + " " + model).uppercase()
+            val exynos = vendor.contains("Samsung", true) || model.uppercase().let { it.startsWith("S5E") || it.contains("EXYNOS") } ||
+                hw.contains("exynos") || hw.startsWith("s5e")
+            val xclipse = !kgsl && !mali && !powervr && (exynos || socText.contains("XCLIPSE"))
             val gpu = when {
-                mali -> when (model.uppercase()) { "MT6991" -> "Immortalis-G925 MC12 (Dimensity 9400)"; else -> "Mali / Immortalis (Mali kbase)" }
                 kgsl -> try { File("/sys/class/kgsl/kgsl-3d0/gpu_model").readText().trim().takeIf { it.isNotEmpty() } } catch (_: Throwable) { null } ?: "Adreno"
+                mali -> when (model.uppercase()) { "MT6991" -> "Immortalis-G925 MC12 (Dimensity 9400)"; else -> "Mali / Immortalis (Mali kbase)" }
+                powervr -> "PowerVR"
+                xclipse -> "Xclipse (Exynos)"
                 else -> "—"
             }
             val driver = when {
-                mali -> "$gpu · Mali kbase /dev/mali0 · PanVK"
                 kgsl -> "$gpu · Adreno KGSL /dev/kgsl-3d0 · Turnip"
-                else -> "no /dev/mali0 and no /dev/kgsl-3d0"
+                mali -> "$gpu · Mali kbase /dev/mali0 · PanVK"
+                powervr -> "$gpu · PowerVR : pas de pilote Vulkan"
+                xclipse -> "$gpu · Xclipse : pas de pilote Vulkan"
+                else -> "aucun nœud GPU pris en charge (/dev/mali0, /dev/kgsl-3d0)"
             }
             val am = c.getSystemService(ActivityManager::class.java)
             val mi = ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
@@ -51,83 +64,170 @@ data class Phone(
             return Phone(
                 Build.MANUFACTURER.ifBlank { "?" }, Build.MODEL.ifBlank { "?" }, vendor, model,
                 Os.uname().release, Build.VERSION.SDK_INT, Build.VERSION.RELEASE,
-                mi.totalMem / 1e9, free, mali, kgsl, page.toInt(), gpu, driver,
+                mi.totalMem / 1e9, free, mali, kgsl, powervr, xclipse, page.toInt(), gpu, driver,
                 Build.SUPPORTED_ABIS.any { it == "arm64-v8a" },
             )
         }
     }
 }
 
-enum class Support { WORKS, MAY_WORK, UNSUPPORTED, INFO }
+/** Exactly three states are shown next to a system or an item. */
+enum class Support { WORKS, MAY_WORK, UNSUPPORTED }
 
-data class Verdict(val support: Support, val labelFr: String, val labelEn: String, val detailFr: String, val detailEn: String, val needsFr: String, val needsEn: String)
+data class Verdict(
+    val support: Support,
+    val label: String,
+    val lineFr: String,
+    val lineEn: String,
+    val needsFr: String = "",
+    val needsEn: String = "",
+)
 
 object Compat {
-    private fun label(s: Support) = when (s) {
-        Support.WORKS -> "Compatible" to "Compatible"
-        Support.MAY_WORK -> "Peut fonctionner" to "May work"
-        Support.UNSUPPORTED -> "Non compatible" to "Not supported"
-        Support.INFO -> "Information" to "Information"
+    private fun v(s: Support, fr: String, en: String, needsFr: String = "", needsEn: String = ""): Verdict {
+        val label = when (s) {
+            Support.WORKS -> "Compatible"
+            Support.MAY_WORK -> "Peut fonctionner"
+            Support.UNSUPPORTED -> "Incompatible"
+        }
+        return Verdict(s, label, fr, en, needsFr, needsEn)
     }
-    private fun v(s: Support, fr: String, en: String, needsFr: String, needsEn: String) = label(s).let { Verdict(s, it.first, it.second, fr, en, needsFr, needsEn) }
 
+    private fun gb(p: Phone) = "%.1f".format(p.freeGb)
+
+    /** Text for a GPU that no engine can use today. */
+    private fun gpuName(p: Phone) = when (p.kind) {
+        "xclipse" -> "Xclipse"
+        "powervr" -> "PowerVR"
+        else -> p.gpu
+    }
+
+    private fun gpuUnsupported(p: Phone, fr: Boolean): String = when (p.kind) {
+        "xclipse" -> if (fr) "GPU Xclipse non pris en charge (aucun pilote Vulkan)." else "Xclipse GPU not supported (no Vulkan driver)."
+        "powervr" -> if (fr) "GPU PowerVR non pris en charge (aucun pilote Vulkan)." else "PowerVR GPU not supported (no Vulkan driver)."
+        else -> if (fr) "Aucun GPU Vulkan pris en charge détecté (/dev/mali0 et /dev/kgsl-3d0 absents)." else "No supported Vulkan GPU detected (/dev/mali0 and /dev/kgsl-3d0 missing)."
+    }
+
+    // ---- HarmonyOS engine (fork of Droidmony) ----
     fun harmony(p: Phone): Verdict {
-        val needsFr = "Android 12+, Linux 4.19+, arm64, 13 Go libres (22 Go pour le bureau) ; firmware 7 Go téléchargé par le moteur depuis HUAWEI. Le premier démarrage peut redémarrer le téléphone."
-        val needsEn = "Android 12+, Linux 4.19+, arm64, 13 GB free (22 GB desktop); the engine downloads 7 GB of firmware from HUAWEI. The first start can restart the phone."
+        val needsFr = "Android 12+, Linux 4.19+, arm64, 13 Go libres (22 Go pour le bureau) ; le moteur télécharge 7 Go de firmware depuis HUAWEI. Le premier démarrage peut redémarrer un téléphone MediaTek Mali."
+        val needsEn = "Android 12+, Linux 4.19+, arm64, 13 GB free (22 GB desktop); the engine downloads 7 GB of firmware from HUAWEI. The first start can restart a MediaTek Mali phone."
         return when {
-            !p.arm64 -> v(Support.UNSUPPORTED, "Téléphone non arm64.", "Phone is not arm64.", needsFr, needsEn)
-            p.sdk < 31 -> v(Support.UNSUPPORTED, "Android 12 ou plus récent est nécessaire.", "Android 12 or newer is needed.", needsFr, needsEn)
-            !p.kernelGood -> v(Support.UNSUPPORTED, "Noyau Linux 4.19 ou plus récent nécessaire (détecté : ${p.kernel}).", "Linux 4.19 or newer is needed (found: ${p.kernel}).", needsFr, needsEn)
-            p.kgsl -> v(if (p.ramGb >= 7.5) Support.WORKS else Support.MAY_WORK,
-                "GPU Adreno détecté (${p.gpu}) : chemin Turnip testé sur Snapdragon. ${if (p.ramGb < 7.5) "Moins de 8 Go de RAM : peut être lent." else ""}",
-                "Adreno GPU detected (${p.gpu}): the Turnip path is tested on Snapdragon. ${if (p.ramGb < 7.5) "Less than 8 GB RAM: may be slow." else ""}", needsFr, needsEn)
-            p.mali -> v(Support.MAY_WORK,
-                "GPU Mali/Immortalis avec kbase détecté (${p.gpu}) : même chemin PanVK que le Xiaomi 15T Pro testé. Les Mali anciens à « job manager » (G57, G68, G77, G78…) ne marchent pas encore. ${if (p.freeGb < 13) "Espace libre insuffisant (< 13 Go)." else ""}",
-                "Mali/Immortalis with kbase detected (${p.gpu}): same PanVK path as the tested Xiaomi 15T Pro. Older job-manager Mali GPUs (G57, G68, G77, G78...) do not work yet. ${if (p.freeGb < 13) "Not enough free space (< 13 GB)." else ""}", needsFr, needsEn)
-            else -> v(Support.UNSUPPORTED,
-                "Aucun pilote GPU compatible : /dev/mali0 et /dev/kgsl-3d0 sont absents (Xclipse, PowerVR ou autre).",
-                "No supported GPU driver: /dev/mali0 and /dev/kgsl-3d0 are missing (Xclipse, PowerVR or other).", needsFr, needsEn)
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            p.sdk < 31 -> v(Support.UNSUPPORTED, "Android 12 requis.", "Android 12 required.", needsFr, needsEn)
+            !p.kernelGood -> v(Support.UNSUPPORTED, "Noyau Linux 4.19 requis (détecté : ${p.kernel}).", "Linux 4.19 required (found: ${p.kernel}).", needsFr, needsEn)
+            p.freeGb < 13 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 13 Go requis.", "Not enough free space: ${gb(p)} GB free, 13 GB required.", needsFr, needsEn)
+            p.kind == "adreno" && p.ramGb < 7.5 -> v(Support.MAY_WORK,
+                "GPU Adreno (${p.gpu}) : chemin Turnip testé, mais moins de 8 Go de RAM (non testé).",
+                "Adreno GPU (${p.gpu}): Turnip path is tested, but less than 8 GB RAM (not tested).", needsFr, needsEn)
+            p.kind == "adreno" -> v(Support.WORKS,
+                "GPU Adreno (${p.gpu}) : chemin Turnip testé.",
+                "Adreno GPU (${p.gpu}): Turnip path is tested.", needsFr, needsEn)
+            p.kind == "mali" -> v(Support.MAY_WORK,
+                if (p.freeGb < 22) "GPU ${p.gpu} : même chemin PanVK que le Xiaomi 15T Pro, non testé sur ce téléphone ; 13 Go suffisent pour un conteneur téléphone, 22 Go pour le bureau (${gb(p)} Go libres). Les anciens Mali G57–G78 ne marchent pas."
+                else "GPU ${p.gpu} : même chemin PanVK que le Xiaomi 15T Pro, non testé sur ce téléphone. Les anciens Mali G57–G78 ne marchent pas.",
+                if (p.freeGb < 22) "GPU ${p.gpu}: same PanVK path as the Xiaomi 15T Pro, not tested on this phone; 13 GB is enough for a phone container, 22 GB for the desktop (${gb(p)} GB free). Older Mali G57–G78 do not work."
+                else "GPU ${p.gpu}: same PanVK path as the Xiaomi 15T Pro, not tested on this phone. Older Mali G57–G78 do not work.",
+                needsFr, needsEn)
+            else -> v(Support.UNSUPPORTED, gpuUnsupported(p, true), gpuUnsupported(p, false), needsFr, needsEn)
         }
     }
 
+    // ---- iDroid (iOS) ----
     fun idroid(p: Phone): Verdict {
-        val needsFr = "Android 8+, arm64, 50 Go libres pour iOS 27.2.1 (téléchargement 11 Go fait par iDroid depuis les serveurs Apple). GPU Adreno ou Mali/Immortalis (PanVK en secours)."
-        val needsEn = "Android 8+, arm64, 50 GB free for iOS 27.2.1 (11 GB download done by iDroid from Apple's servers). Adreno or Mali/Immortalis GPU (PanVK fallback)."
+        val needsFr = "Android 8+, arm64, environ 50 Go libres pour iOS 27.2.1 (11 Go téléchargés par iDroid depuis les serveurs Apple). Adreno ou Mali/Immortalis (PanVK en secours)."
+        val needsEn = "Android 8+, arm64, about 50 GB free for iOS 27.2.1 (11 GB downloaded by iDroid from Apple's servers). Adreno or Mali/Immortalis (PanVK fallback)."
         return when {
-            !p.arm64 -> v(Support.UNSUPPORTED, "Téléphone non arm64.", "Phone is not arm64.", needsFr, needsEn)
-            p.kgsl -> v(Support.WORKS, "GPU Adreno détecté (${p.gpu}) : iDroid indique Adreno comme principalement pris en charge. ${if (p.ramGb < 7.5) "Moins de 8 Go de RAM : peut être juste." else ""}",
-                "Adreno GPU detected (${p.gpu}): iDroid lists Adreno as mostly supported. ${if (p.ramGb < 7.5) "Less than 8 GB RAM: may be tight." else ""}", needsFr, needsEn)
-            p.mali -> v(Support.MAY_WORK, "GPU Mali/Immortalis détecté (${p.gpu}) : iDroid a testé Mali-G715, G925-Immortalis et G615 ; PanVK sert de secours sur kbase.",
-                "Mali/Immortalis GPU detected (${p.gpu}): iDroid has tested Mali-G715, G925-Immortalis and G615; PanVK is the fallback on kbase.", needsFr, needsEn)
-            else -> v(Support.UNSUPPORTED, "Aucun GPU Vulkan compatible détecté.", "No supported Vulkan GPU detected.", needsFr, needsEn)
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
+            p.freeGb < 13 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 13 Go requis.", "Not enough free space: ${gb(p)} GB free, 13 GB required.", needsFr, needsEn)
+            p.kind == "adreno" && p.ramGb >= 7.5 -> v(Support.WORKS,
+                "GPU Adreno (${p.gpu}) : iDroid cite Adreno comme principalement pris en charge.",
+                "Adreno GPU (${p.gpu}): iDroid lists Adreno as mostly supported.", needsFr, needsEn)
+            p.kind == "adreno" -> v(Support.MAY_WORK,
+                "GPU Adreno (${p.gpu}) : moins de 8 Go de RAM, non testé.",
+                "Adreno GPU (${p.gpu}): less than 8 GB RAM, not tested.", needsFr, needsEn)
+            p.kind == "mali" -> v(Support.MAY_WORK,
+                "GPU ${p.gpu} : iDroid cite Mali-G715, G925-Immortalis et G615 ; PanVK en secours, non testé sur ce téléphone.",
+                "GPU ${p.gpu}: iDroid lists Mali-G715, G925-Immortalis and G615; PanVK fallback, not tested on this phone.", needsFr, needsEn)
+            else -> v(Support.UNSUPPORTED, gpuUnsupported(p, true), gpuUnsupported(p, false), needsFr, needsEn)
         }
     }
 
+    // ---- Linux apps (no root, proot) ----
     fun linux(p: Phone): Verdict {
-        val needsFr = "Android 11+, arm64, sans root. Environ 2 à 3 Go libres par distribution. Vitesse native ARM."
-        val needsEn = "Android 11+, arm64, no root. About 2 to 3 GB free per distribution. Native ARM speed."
-        val s = if (!p.arm64 || p.sdk < 30) Support.UNSUPPORTED else if (p.freeGb < 3) Support.MAY_WORK else Support.WORKS
-        return v(s, "Ces applications Linux sans root tournent en natif ARM dans un conteneur (proot). Il faut de l'espace libre : ${"%.1f".format(p.freeGb)} Go disponibles.",
-            "These no-root Linux apps run natively on ARM in a container (proot). Free space is needed: ${"%.1f".format(p.freeGb)} GB available.", needsFr, needsEn)
-    }
-
-    fun windows(p: Phone): Verdict {
-        val needsFr = "Android 11+, arm64, sans root. Winlator/Mobox : 8 à 16 Go libres. Les fichiers Windows (Wine, Box64, image de disque) viennent de l'utilisateur ou des projets. Beaucoup d'applications x86/x64 et de jeux anciens, pas tous."
-        val needsEn = "Android 11+, arm64, no root. Winlator/Mobox: 8 to 16 GB free. Windows files (Wine, Box64, disk image) come from the user or the projects. Many x86/x64 apps and older games, not all."
-        val s = when {
-            !p.arm64 || p.sdk < 30 -> Support.UNSUPPORTED
-            p.kind == "none" -> Support.MAY_WORK
-            p.freeGb < 8 -> Support.MAY_WORK
-            else -> Support.WORKS
+        val needsFr = "Android 11+, arm64, sans root ; environ 2 à 3 Go libres par distribution ; vitesse native ARM."
+        val needsEn = "Android 11+, arm64, no root; about 2 to 3 GB free per distribution; native ARM speed."
+        return when {
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            p.sdk < 30 -> v(Support.UNSUPPORTED, "Android 11 requis.", "Android 11 required.", needsFr, needsEn)
+            p.freeGb < 3 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 3 Go requis.", "Not enough free space: ${gb(p)} GB free, 3 GB required.", needsFr, needsEn)
+            else -> v(Support.WORKS,
+                "Sans root (proot), vitesse native ARM. ${gb(p)} Go libres.",
+                "No root (proot), native ARM speed. ${gb(p)} GB free.", needsFr, needsEn)
         }
-        val whyFr = if (p.kind == "none") "Aucun GPU Vulkan détecté : rendu logiciel très lent." else "GPU ${p.gpu} détecté. ${"%.1f".format(p.freeGb)} Go libres."
-        val whyEn = if (p.kind == "none") "No Vulkan GPU detected: software rendering is very slow." else "GPU ${p.gpu} detected. ${"%.1f".format(p.freeGb)} GB free."
-        return v(s, whyFr, whyEn, needsFr, needsEn)
     }
 
-    fun android(p: Phone): Verdict {
-        val needsFr = "Pas d'émulateur Android rapide sans root : un émulateur QEMU dans l'app tourne en logiciel, sans accélération matérielle. Les images GSI/ROM officielles se téléchargent depuis les sites officiels mais s'installent par le bootloader (déverrouillage/flash), pas depuis cette app."
-        val needsEn = "No fast Android emulator without root: a QEMU emulator inside an app runs in software, without hardware acceleration. Official GSI/ROM images download from official sites but install through the bootloader (unlock/flash), not from this app."
-        return v(Support.INFO, "Android dans Android sans root est limité. Cette carte donne des liens officiels, sans bundler d'image.", "Android-in-Android without root is limited. This card gives official links and bundles no image.", needsFr, needsEn)
+    // ---- Windows apps (Wine + Box64) ----
+    fun windowsApps(p: Phone): Verdict {
+        val needsFr = "Android 11+, arm64, sans root, 8 à 16 Go libres. Les fichiers Windows viennent de l'utilisateur ou des projets. Beaucoup d'apps x86/x64 et de jeux anciens, pas tous."
+        val needsEn = "Android 11+, arm64, no root, 8 to 16 GB free. Windows files come from the user or the projects. Many x86/x64 apps and older games, not all."
+        return when {
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            p.sdk < 30 -> v(Support.UNSUPPORTED, "Android 11 requis.", "Android 11 required.", needsFr, needsEn)
+            p.kind !in listOf("adreno", "mali") -> v(Support.UNSUPPORTED,
+                "GPU ${gpuName(p)} non pris en charge (Vulkan requis).", "GPU ${gpuName(p)} not supported (Vulkan required).", needsFr, needsEn)
+            p.freeGb < 8 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 8 Go requis.", "Not enough free space: ${gb(p)} GB free, 8 GB required.", needsFr, needsEn)
+            else -> v(Support.MAY_WORK,
+                "Wine + Box64 : beaucoup d'apps et jeux Windows anciens, pas tous ; non testé sur ce téléphone (${gb(p)} Go libres).",
+                "Wine + Box64: many Windows apps and older games, not all; not tested on this phone (${gb(p)} GB free).", needsFr, needsEn)
+        }
+    }
+
+    // ---- Full Windows ----
+    fun windowsFull(): Verdict = v(Support.UNSUPPORTED,
+        "Windows complet n'est pas possible sur un téléphone Android non modifié aujourd'hui.",
+        "Full Windows is not possible on a stock Android phone today.")
+
+    // ---- AEmulator ----
+    fun aemulator(p: Phone): Verdict {
+        val needsFr = "Android 8+, arm64. AEmulator (GPL-3.0) démarre de vraies images Android 2.3 à 17 (ZIP de recovery, Odin tar.md5, image d'usine, GSI/system.img)."
+        val needsEn = "Android 8+, arm64. AEmulator (GPL-3.0) boots real Android 2.3 to 17 images (recovery ZIP, Odin tar.md5, factory image, GSI/system.img)."
+        return when {
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
+            else -> v(Support.WORKS,
+                "Émulateur open source : compatible avec ce téléphone arm64.",
+                "Open-source emulator: compatible with this arm64 phone.", needsFr, needsEn)
+        }
+    }
+
+    // ---- Multi-Android Emulator app (firmware catalogue) ----
+    fun firmwareCatalogue(p: Phone): Verdict {
+        val needsFr = "Android 8+, arm64, espace libre pour les images. L'app Multi-Android Emulator contient le catalogue de firmwares et les téléchargements directs."
+        val needsEn = "Android 8+, arm64, free space for the images. The Multi-Android Emulator app holds the firmware catalogue and the direct downloads."
+        return when {
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
+            p.freeGb < 3 -> v(Support.MAY_WORK, "Moins de 3 Go libres : les images demandent de l'espace, non testé.", "Less than 3 GB free: images need space, not tested.", needsFr, needsEn)
+            else -> v(Support.WORKS,
+                "Catalogue de firmwares et téléchargements directs, ${gb(p)} Go libres.",
+                "Firmware catalogue and direct downloads, ${gb(p)} GB free.", needsFr, needsEn)
+        }
+    }
+
+    // ---- Official Android image links (GSI, LineageOS, Limbo) ----
+    fun androidImages(p: Phone, lineage: Boolean = false): Verdict {
+        val needsFr = "Images officielles : installation par le bootloader (déverrouillage/flash) ou QEMU logiciel, pas depuis le hub."
+        val needsEn = "Official images: installed through the bootloader (unlock/flash) or software QEMU, not from the hub."
+        return when {
+            !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
+            else -> v(Support.MAY_WORK,
+                if (lineage) "ROM par appareil : vérifiez que l'image correspond à votre SoC et modèle ; flash bootloader requis, non testé."
+                else "Lien officiel seulement : l'image doit correspondre à votre SoC ; installation par bootloader ou QEMU lent, non testé.",
+                if (lineage) "Per-device ROM: check that the image matches your SoC and model; bootloader flash required, not tested."
+                else "Official link only: the image must match your SoC; install through the bootloader or slow QEMU, not tested.",
+                needsFr, needsEn)
+        }
     }
 }
