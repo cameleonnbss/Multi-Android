@@ -1,0 +1,14 @@
+UnRAR License
+
+The UnRAR source code may be used in any software to handle RAR archives
+without limitations free of charge, but cannot be used to develop RAR
+(WinRAR) compatible archiver and to re-create windows archive from the UnRAR
+source. The UnRAR library can be included in commercial software, but the
+authors of the software must not charge for the UnRAR library itself.
+
+The UnRAR source code is provided "as is", without warranty of any kind,
+express or implied, including but not limited to the warranties of
+merchantability, fitness for a particular purpose and noninfringement.
+
+Junrar is a Java implementation of the UnRAR library, distributed under the
+same terms: https://github.com/junrar/junrar/blob/master/LICENSE
