@@ -2,11 +2,18 @@
 # Pushing to feat/emulator also publishes the prerelease tagged emulator-v0.1.1 on the fork.
 # The earlier tag emulator-v0.1.0 keeps its own APK. This workflow never touches upstream
 # tags (v0.1.0, v0.2.0) or the engine tag the main app uses (v0.2.1-enhanced).
-# NOTE: push/pull_request triggers are enabled again in a follow-up commit once all the
-# new app files are on the branch, so intermediate commits do not publish releases.
 name: Emulator APK
 
 on:
+  push:
+    branches: [feat/emulator, main]
+    paths:
+      - "emulator/**"
+      - ".github/workflows/emulator.yml"
+  pull_request:
+    paths:
+      - "emulator/**"
+      - ".github/workflows/emulator.yml"
   workflow_dispatch:
 
 permissions:
