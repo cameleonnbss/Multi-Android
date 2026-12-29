@@ -28,14 +28,14 @@ Multi-Android is a fork of [NarYuki/Droidmony](https://github.com/NarYuki/Droidm
 | System | How it runs | Status on this phone |
 |---|---|---|
 | **HarmonyOS** | Droidmony engine (this fork) with its built-in firmware downloader from HUAWEI's servers. Runs on the phone's CPU; no root, no virtual machine. Firmware: 7 GB phone, 12 GB desktop. | Works on Snapdragon/Adreno (tested). Mali/Immortalis in test: Xiaomi 15T Pro starts; Vivo X200 Pro expected, not tested. |
-| **iOS (iDroid)** | [iDroid](https://github.com/tiann/iDroid) (`dev.idroid.panel`), installed from its official GitHub release. The "iOS (global)" firmware is downloaded inside iDroid from Apple's servers. | Depends on iDroid and the GPU. The hub shows compatible, may work or not supported, with the reason. |
-| **Android** | [AEmulator](https://github.com/uxazu/AEmulator), the open-source emulator. Integration planned. | Planned. The hub currently links to official AOSP GSI, LineageOS and Limbo pages. |
+| **iOS (iDroid)** | [iDroid](https://github.com/tiann/iDroid) (`dev.idroid.panel`), installed from its official GitHub release. The "iOS (global)" firmware is downloaded inside iDroid from Apple's servers. | Depends on iDroid and the GPU; the hub shows Compatible, Peut fonctionner or Incompatible for your phone. |
+| **Android** | [AEmulator](https://github.com/uxazu/AEmulator) (GPL-3.0), the open-source emulator that boots real Android 2.3 to 17 images, and the Multi-Android Emulator app with the firmware catalogue and direct downloads. The hub installs both from their official releases. | Compatible on arm64 Android 8+ phones; the hub downloads the official AEmulator APK and opens it. Official AOSP GSI, LineageOS and Limbo pages are also listed. |
 | **Linux** | DroidLux, Andronix, Linux-For-Android, DroidNative, Termux + proot-distro or UserLAnd. No root; native ARM speed. | Works on arm64 Android 11+. About 2 to 3 GB free per distribution. |
-| **Windows** | Winlator and Mobox (Wine + Box64/Box86, no root) for Windows apps and older games. Full Windows is not possible on a stock phone yet. | May work. Needs 8 to 16 GB free. Windows files come from the user or the projects, not from the hub. Full Windows is planned and will show "En développement" (in development) in the app. |
+| **Windows** | Winlator and Mobox (Wine + Box64/Box86, no root) for Windows apps and older games. Full Windows is not possible on a stock phone yet. | Windows apps and games: may work, 8 to 16 GB free. Full Windows: incompatible; its button reads "En développement" and is disabled, with links to Winlator and Mobox. |
 
 ## Install
 
-1. Open the [releases page](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.1-enhanced) and install the **hub APK** (`droid-harmony-hub-0.1.0-debug.apk`) first.
+1. Open the [releases page](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.2-enhanced) and install the **hub APK** (`multi-android-hub-0.2.0-debug.apk`) first.
 2. Open **Multi-Android**, go through the one-time setup, then choose a system. The hub downloads the engine or the other apps from their official releases, shows the SHA-256, and opens Android's installer.
 3. For HarmonyOS, open the engine, check **Requirements**, create a container and start it. Save open work first: the first start on a MediaTek Mali phone can restart the phone.
 
@@ -43,7 +43,7 @@ Multi-Android is a fork of [NarYuki/Droidmony](https://github.com/NarYuki/Droidm
 
 ## Compatibility
 
-The hub checks your phone (SoC, GPU, RAM, free storage) and shows a status on each card: compatible, may work, or not supported, with the reason. Any system that is not compatible with the phone's chip or GPU is marked **not supported** in the hub. The full phone matrix, the Vivo X200 Pro section and the test checklist are in [docs/devices.md](docs/devices.md).
+The hub checks your phone (SoC, GPU, RAM, free storage) and shows exactly one label per system and per item: **Compatible**, **Peut fonctionner** or **Incompatible**. An Incompatible item has its download button disabled, with a short reason and "Téléchargement bloqué"; no download starts. The full phone matrix, the Vivo X200 Pro section and the test checklist are in [docs/devices.md](docs/devices.md).
 
 ## Build
 

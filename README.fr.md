@@ -28,14 +28,14 @@ Multi-Android est un fork de [NarYuki/Droidmony](https://github.com/NarYuki/Droi
 | Système | Fonctionnement | État sur ce téléphone |
 |---|---|---|
 | **HarmonyOS** | Moteur Droidmony (ce fork) avec son téléchargeur de firmware intégré depuis les serveurs HUAWEI. Tourne sur le processeur du téléphone ; sans root, sans machine virtuelle. Firmware : 7 Go téléphone, 12 Go bureau. | Fonctionne sur Snapdragon/Adreno (testé). Mali/Immortalis en test : Xiaomi 15T Pro démarre ; Vivo X200 Pro attendu, non testé. |
-| **iOS (iDroid)** | [iDroid](https://github.com/tiann/iDroid) (`dev.idroid.panel`), installé depuis sa version officielle GitHub. Le firmware « iOS (global) » est téléchargé dans iDroid depuis les serveurs Apple. | Dépend d'iDroid et du GPU. Le hub affiche compatible, peut fonctionner ou non compatible, avec la raison. |
-| **Android** | [AEmulator](https://github.com/uxazu/AEmulator), l'émulateur open source. Intégration prévue. | Prévu. Le hub donne pour l'instant les liens officiels AOSP GSI, LineageOS et Limbo. |
+| **iOS (iDroid)** | [iDroid](https://github.com/tiann/iDroid) (`dev.idroid.panel`), installé depuis sa version officielle GitHub. Le firmware « iOS (global) » est téléchargé dans iDroid depuis les serveurs Apple. | Dépend d'iDroid et du GPU ; le hub affiche Compatible, Peut fonctionner ou Incompatible pour votre téléphone. |
+| **Android** | [AEmulator](https://github.com/uxazu/AEmulator) (GPL-3.0), l'émulateur open source qui démarre de vraies images Android 2.3 à 17, et l'app Multi-Android Emulator avec le catalogue de firmwares et les téléchargements directs. Le hub installe les deux depuis leurs versions officielles. | Compatible sur les téléphones arm64 Android 8+ ; le hub télécharge l'APK officiel d'AEmulator et l'ouvre. Les pages officielles AOSP GSI, LineageOS et Limbo sont aussi listées. |
 | **Linux** | DroidLux, Andronix, Linux-For-Android, DroidNative, Termux + proot-distro ou UserLAnd. Sans root ; vitesse native ARM. | Fonctionne sur Android 11+ arm64. Environ 2 à 3 Go libres par distribution. |
-| **Windows** | Winlator et Mobox (Wine + Box64/Box86, sans root) pour les apps Windows et les jeux anciens. Windows complet n'est pas possible sur un téléphone non modifié pour l'instant. | Peut fonctionner. Il faut 8 à 16 Go libres. Les fichiers Windows viennent de l'utilisateur ou des projets, pas du hub. Windows complet est prévu et s'affichera « En développement » dans l'app. |
+| **Windows** | Winlator et Mobox (Wine + Box64/Box86, sans root) pour les apps Windows et les jeux anciens. Windows complet n'est pas possible sur un téléphone non modifié pour l'instant. | Apps et jeux Windows : peut fonctionner, 8 à 16 Go libres. Windows complet : incompatible ; le bouton affiche « En développement » et il est désactivé, avec les liens Winlator et Mobox. |
 
 ## Installation
 
-1. Ouvrez la [page des versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.1-enhanced) et installez d'abord l'**APK du hub** (`droid-harmony-hub-0.1.0-debug.apk`).
+1. Ouvrez la [page des versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.2-enhanced) et installez d'abord l'**APK du hub** (`multi-android-hub-0.2.0-debug.apk`).
 2. Ouvrez **Multi-Android**, faites la configuration unique, puis choisissez un système. Le hub télécharge le moteur ou les autres apps depuis leurs versions officielles, affiche le SHA-256 et ouvre l'installateur Android.
 3. Pour HarmonyOS, ouvrez le moteur, vérifiez **Configuration requise**, créez un conteneur et démarrez-le. Sauvegardez votre travail : le premier démarrage sur un téléphone MediaTek Mali peut redémarrer le téléphone.
 
@@ -43,7 +43,7 @@ Multi-Android est un fork de [NarYuki/Droidmony](https://github.com/NarYuki/Droi
 
 ## Compatibilité
 
-Le hub vérifie votre téléphone (SoC, GPU, RAM, espace libre) et affiche un état sur chaque carte : compatible, peut fonctionner ou non compatible, avec la raison. Tout système non compatible avec la puce ou le GPU du téléphone est marqué **non compatible** dans le hub. Le tableau complet des téléphones, la section Vivo X200 Pro et la liste de vérification sont dans [docs/devices.md](docs/devices.md).
+Le hub vérifie votre téléphone (SoC, GPU, RAM, espace libre) et affiche exactement une étiquette par système et par élément : **Compatible**, **Peut fonctionner** ou **Incompatible**. Un élément Incompatible a son bouton de téléchargement désactivé, avec une raison courte et « Téléchargement bloqué » ; aucun téléchargement ne démarre. Le tableau complet des téléphones, la section Vivo X200 Pro et la liste de vérification sont dans [docs/devices.md](docs/devices.md).
 
 ## Compilation
 
