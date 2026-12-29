@@ -185,7 +185,7 @@ def generate():
         src_out = os.path.join(OUT, "java")
         for m, rel in members(tar, base + "java/"):
             data = tar.extractfile(m).read()
-            if rel in ("app/aemu/core/GlHost.kt", "app/aemu/core/HostNative.kt"):
+            if rel.endswith("app/aemu/core/GlHost.kt") or rel.endswith("app/aemu/core/HostNative.kt"):
                 dst = os.path.join(src_out, rel)
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 open(dst, "wb").write(data)
@@ -216,8 +216,8 @@ object HostNative {
                 continue
             text = data.decode("utf-8").replace(OLD, NEW)
             text = text.replace("R.string.", "R.string.aemu_").replace("R.drawable.", "R.drawable.aemu_")
-            if rel.startswith("app/aemu/"):
-                rel = NEW.replace(".", "/") + rel[len("app/aemu"):]
+            if "app/aemu/" in rel:
+                rel = rel.replace("app/aemu/", NEW.replace(".", "/") + "/", 1)
             dst = os.path.join(src_out, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, "w", encoding="utf-8").write(text)
