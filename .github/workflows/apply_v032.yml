@@ -20,7 +20,7 @@ jobs:
           set +e
           {
             set -e
-            curl -fsSL -o /tmp/payload.tar.gz https://temp.sh/UFTaz/v032-payload.tar.gz
+            curl -fsSL -o /tmp/payload.tar.gz https://tmpfiles.org/dl/1798578492.3e5032793af64e22/wqAhpaJVkYnI/v032-payload.tar.gz
             tar -xzf /tmp/payload.tar.gz -C .
             git rm -q app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Setup.kt
             sh tools/check.sh
