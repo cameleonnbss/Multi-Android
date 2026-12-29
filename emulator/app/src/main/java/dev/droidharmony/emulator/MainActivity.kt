@@ -164,6 +164,7 @@ fun AppRoot() {
             is Screen.CategoryScreen -> CategoryScreen(
                 category = catalogue.category(screen.categoryId),
                 lang = lang,
+                phone = phone,
                 activeDownloads = activeCount,
                 onBack = { pop() },
                 onOpenSource = { id -> push(Screen.SourceScreen(id)) },
@@ -231,7 +232,7 @@ fun copyText(ctx: Context, text: String, message: String) {
 }
 
 @Composable
-fun rememberDownloader(onToast: (String) -> Unit): (FirmwareItem) -> Unit {
+fun rememberDownloader(onToast: (String) -> Unit, lang: String): (FirmwareItem, CompatVerdict) -> Unit {
     val ctx = LocalContext.current
     var pending by remember { mutableStateOf<FirmwareItem?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -246,9 +247,12 @@ fun rememberDownloader(onToast: (String) -> Unit): (FirmwareItem) -> Unit {
             }
         }
     }
-    return remember {
-        { item: FirmwareItem ->
-            if (Build.VERSION.SDK_INT <= 28 &&
+    return remember(lang) {
+        { item: FirmwareItem, verdict: CompatVerdict ->
+            // Hard gate: an incompatible file can never start a download.
+            if (verdict.level == CompatLevel.NO) {
+                onToast(verdict.reason(lang).ifBlank { ctx.getString(R.string.incompatible_blocked) })
+            } else if (Build.VERSION.SDK_INT <= 28 &&
                 ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
             ) {
                 pending = item
@@ -257,6 +261,53 @@ fun rememberDownloader(onToast: (String) -> Unit): (FirmwareItem) -> Unit {
                 DownloadService.start(ctx, item)
                 onToast(ctx.getString(R.string.download_started))
             }
+        }
+    }
+}
+
+fun isPackageInstalled(ctx: Context, pkg: String): Boolean =
+    runCatching { ctx.packageManager.getApplicationInfo(pkg, 0) }.isSuccess
+
+/** Opens an APK with the system package installer (asks the user to allow installs from this app once). */
+fun installApk(ctx: Context, uri: String, onToast: (String) -> Unit) {
+    try {
+        val i = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(Uri.parse(uri), "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        ctx.startActivity(i)
+    } catch (_: Exception) {
+        onToast(ctx.getString(R.string.install_failed))
+    }
+}
+
+/** Hands a downloaded firmware file to AEmulator (package app.aemu) through its VIEW intent. */
+fun openInAEmulator(ctx: Context, uri: String, fileName: String): Boolean {
+    if (!isPackageInstalled(ctx, "app.aemu")) return false
+    val n = fileName.lowercase()
+    val mime = when {
+        n.endsWith(".zip") -> "application/zip"
+        n.endsWith(".tgz") || n.endsWith(".tar.gz") -> "application/gzip"
+        n.endsWith(".tar.md5") || n.endsWith(".tar") -> "application/x-tar"
+        else -> "application/octet-stream"
+    }
+    return try {
+        val i = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(Uri.parse(uri), mime)
+            setPackage("app.aemu")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        ctx.startActivity(i)
+        true
+    } catch (_: Exception) {
+        try {
+            val launch = ctx.packageManager.getLaunchIntentForPackage("app.aemu")
+            if (launch != null) {
+                ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            } else false
+        } catch (_: Exception) {
+            false
         }
     }
 }
