@@ -16,7 +16,7 @@
     <package android:name="dev.idroid.panel"/>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
   </queries>
-  <application android:label="Droid Harmony Enhanced" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+  <application android:label="Multi-Android" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|locale">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>

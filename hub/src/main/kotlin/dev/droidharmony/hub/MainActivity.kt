@@ -129,7 +129,7 @@ private fun HubApp() {
         var step by rememberSaveable { mutableIntStateOf(0) }
         val at = steps[step]
         Column(Modifier.fillMaxSize().padding(16.dp)) {
-            Text("Droid Harmony Enhanced", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Multi-Android", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(s("Configuration unique · ${step + 1}/${steps.size}", "One-time setup · ${step + 1}/${steps.size}"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
                 when (at) {
@@ -147,7 +147,7 @@ private fun HubApp() {
                     }
                     "autostart" -> {
                         Text(s("Démarrage automatique / arrière-plan", "Auto-start / background"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        StatusRow(s("À vérifier à la main", "Check by hand"), null, s("Vivo, Xiaomi, OPPO, Samsung et Huawei cachent ce réglage. Autorisez Droid Harmony Enhanced et le moteur choisi à démarrer en arrière-plan.", "Vivo, Xiaomi, OPPO, Samsung and Huawei hide this setting. Allow Droid Harmony Enhanced and the chosen engine to start in the background."))
+                        StatusRow(s("À vérifier à la main", "Check by hand"), null, s("Vivo, Xiaomi, OPPO, Samsung et Huawei cachent ce réglage. Autorisez Multi-Android et le moteur choisi à démarrer en arrière-plan.", "Vivo, Xiaomi, OPPO, Samsung and Huawei hide this setting. Allow Multi-Android and the chosen engine to start in the background."))
                         Button({ AutoStart.open(c) }, Modifier.fillMaxWidth()) { Text(s("Ouvrir les réglages du fabricant", "Open the maker's settings")) }
                     }
                     "processes" -> {
@@ -204,7 +204,7 @@ private fun HubApp() {
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Droid Harmony Enhanced", Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Multi-Android", Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 TextButton({ onboarding = true }) { Text(s("Assistant", "Setup")) }
             }
             Text("${phone.maker} ${phone.model} · ${phone.socText} · ${phone.gpu} · RAM ${"%.0f".format(phone.ramGb)} Go · libre ${"%.1f".format(phone.freeGb)} Go", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
