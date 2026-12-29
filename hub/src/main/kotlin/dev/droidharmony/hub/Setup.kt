@@ -12,9 +12,21 @@ import kotlinx.coroutines.withContext
 fun installedApps(c: Context): Set<String> =
     try { c.packageManager.getInstalledPackages(0).map { it.packageName }.toSet() } catch (_: Throwable) { emptySet() }
 
+/** Application context kept by the hub UI so the Open buttons can launch installed apps. */
+var hubCtx: Context? = null
+
+/** Opens an installed app: explicit activity when known (AEmulator, emulator app), else its launch intent. */
+fun openApp(app: StoreApp): Boolean {
+    val c = hubCtx ?: return false
+    val pkg = app.pkg ?: return false
+    if (!installedApps(c).contains(pkg)) return false
+    return Installer.open(c, pkg, app.activity)
+}
+
 /** One-time phone checks shown at the top of the hub. It only reads state and never sends data. */
 object Setup {
     suspend fun run(c: Context, p: Phone, fr: Boolean): Pair<Map<String, Boolean>, String> = withContext(Dispatchers.IO) {
+        hubCtx = c.applicationContext
         val battery = try { c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName) } catch (_: Throwable) { false }
         val unknown = try { c.packageManager.canRequestPackageInstalls() } catch (_: Throwable) { false }
         val perms = listOf(
