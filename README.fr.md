@@ -21,51 +21,44 @@
 
 ## Qu'est-ce que Multi-Android
 
-Multi-Android est une seule application Android pour tous les systèmes. C'est un fork de [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony), avec un package unique (`com.cameleonnbss.multiandroid`) et une seule APK qui contient :
+Multi-Android est une seule application Android pour tous les systèmes, avec le package `com.cameleonnbss.multiandroid` et une seule APK. C'est un fork d'un projet moteur HarmonyOS amont sous AGPL-3.0.
 
-- le **tableau de bord / onboarding** (seul écran de lancement), qui vérifie le téléphone (SoC, GPU, RAM, espace libre, noyau, version d'Android) et affiche une étiquette par système et par élément : **Compatible**, **Peut fonctionner** ou **Incompatible**. Un élément Incompatible a son bouton de téléchargement désactivé avec une raison courte, et aucun téléchargement ne démarre ;
-- le **moteur HarmonyOS intégré** : il tourne sur le processeur du téléphone, sans root ni machine virtuelle, crée des conteneurs et télécharge le firmware HarmonyOS (7 Go téléphone, 12 Go bureau) depuis les serveurs HUAWEI. Aucun APK moteur séparé ;
-- le **catalogue Emulator / Firmwares intégré** : 32 sources officielles (LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, Samsung, Vivo OriginOS, Xiaomi, OPPO, OnePlus, Nothing, Motorola, Honor, Huawei, Google Pixel, AOSP GSI, Linux et Windows) avec téléchargement direct, SHA-256 et compatibilité matérielle, avec téléchargement bloqué si Incompatible ;
-- les sections **iOS (iDroid)**, **AEmulator** (émulateur Android 2.3 à 17 open source, GPL-3.0), **Linux** et **Windows**.
+L'app est organisée en pages claires :
 
-AEmulator et iDroid restent des apps tierces : Multi-Android télécharge leur APK officiel depuis leurs versions GitHub en un tap, le vérifie et ouvre l'installateur Android. L'utilisateur n'installe qu'une seule app depuis ce dépôt : **Multi-Android**.
+- **Onboarding des autorisations** : au premier lancement, Multi-Android explique chaque autorisation Android et la demande au bon moment : notifications (progression des téléchargements), stockage des firmwares (enregistrement dans `Downloads/Multi-Android`) et installation d'applications (pour installer AEmulator ou iDroid). Elles restent modifiables depuis l'écran d'accueil.
+- **Écran d'accueil** : cinq cartes de plateformes : **HarmonyOS**, **iOS**, **Android**, **Linux** et **Windows**. Chaque carte affiche une seule étiquette de compatibilité et ouvre sa page.
+- **Pages plateforme** : chaque page liste ses firmwares et applications téléchargeables depuis les sources officielles, avec un bouton **Télécharger**, la progression en direct et un bouton **Lancer** quand l'élément est prêt. Le moteur HarmonyOS intégré et le catalogue de 32 sources sont accessibles depuis ces pages.
 
-## Sections
+La compatibilité utilise exactement trois étiquettes : **Compatible**, **Peut fonctionner** ou **Incompatible**. Un élément Incompatible masque ou désactive le téléchargement, avec une raison courte. Aucun téléchargement ne démarre pour un élément Incompatible.
 
-| Section | Fonctionnement | État |
-|---|---|---|
-| **HarmonyOS** | Intégré à Multi-Android : moteur + téléchargeur de firmware. Sans root, sans machine virtuelle. Firmware : 7 Go téléphone, 12 Go bureau. | Fonctionne sur Snapdragon/Adreno (testé). Mali/Immortalis en test : Xiaomi 15T Pro démarre ; Vivo X200 Pro (Dimensity 9400, Immortalis-G925 MC12) attendu, non testé. |
-| **iOS (iDroid)** | [iDroid](https://github.com/tiann/iDroid) (`dev.idroid.panel`), installé en un tap depuis sa version GitHub officielle. Le firmware « iOS (global) » est téléchargé dans iDroid depuis les serveurs Apple. | Dépend d'iDroid et du GPU ; le tableau de bord affiche **Compatible**, **Peut fonctionner** ou **Incompatible** pour votre téléphone. |
-| **Emulator / Firmwares** | Catalogue intégré avec 32 sources officielles et téléchargements directs ; [AEmulator](https://github.com/uxazu/AEmulator) (`app.aemu`, APK officiel `app.aemu.apk` v0.0.0.3, GPL-3.0) est téléchargé en un tap depuis `uxazu/AEmulator`, vérifié par SHA-256 et ouvert sur `app.aemu.ui.MainActivity`. | Catalogue : Compatible sur arm64 Android 12+. AEmulator : Compatible sur les téléphones arm64 Android 8+. Un matériel Incompatible bloque le téléchargement. |
-| **Android** | Liens officiels AOSP GSI, LineageOS et Limbo x86, plus AEmulator ci-dessus. | GSI et LineageOS s'installent par le bootloader (fastboot), pas dans cette app. Limbo tourne en logiciel, donc lentement. |
-| **Linux** | DroidLux, Andronix, Linux-For-Android, DroidNative, Termux + proot-distro ou UserLAnd. Sans root ; vitesse native ARM. | Fonctionne sur Android 11+ arm64. Environ 2 à 3 Go libres par distribution. |
-| **Windows** | Winlator et Mobox (Wine + Box64/Box86, sans root) pour les apps Windows et les jeux anciens. Windows complet n'est pas possible sur un téléphone non modifié pour l'instant. | Apps et jeux Windows : peut fonctionner, 8 à 16 Go libres. **Windows complet** : Incompatible ; le bouton affiche **« En développement »** et il est désactivé, avec les liens Winlator et Mobox. |
+## Plateformes
+
+| Plateforme | Contenu de la page |
+|---|---|
+| **HarmonyOS** | Moteur intégré avec son téléchargeur de firmware depuis les serveurs HUAWEI (7 Go téléphone, 12 Go bureau). Un bouton lance le moteur. Aucun APK séparé. Les sources officielles Huawei sont aussi listées. |
+| **iOS** | iDroid (`dev.idroid.panel`), téléchargé en un tap depuis sa version GitHub officielle et lancé depuis la page. Le firmware iOS est téléchargé dans iDroid. |
+| **Android** | AEmulator (`app.aemu`, APK officiel `app.aemu.apk`, GPL-3.0) téléchargé en un tap, plus le catalogue intégré de 32 sources : LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, Samsung, Vivo OriginOS, Xiaomi, OPPO, OnePlus, Nothing, Honor, Huawei, Google Pixel, AOSP GSI et plus. Téléchargements directs ZIP, tar.md5, tgz et images, SHA-256 vérifié. |
+| **Linux** | DroidLux, Termux, DroidNative, Linux-For-Android, Andronix, UserLAnd et proot-distro, avec téléchargements directs et pages officielles. |
+| **Windows** | Winlator et Mobox pour les applications et jeux Windows. Windows complet est marqué Incompatible avec un bouton **« En développement »** désactivé. |
 
 ## Installation
 
-1. Ouvrez la [page des versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.0) et installez l'unique APK : **`Multi-Android-0.3.0.apk`**. Le SHA-256 est dans `SHA256SUMS` sur la même version.
-2. Ouvrez **Multi-Android**. Le tableau de bord vérifie votre téléphone et affiche la compatibilité de chaque système.
-3. Choisissez un système :
-   - **HarmonyOS** : ouvrez le moteur intégré, vérifiez **Configuration requise**, créez un conteneur et démarrez-le. Sauvegardez votre travail : le premier démarrage sur un téléphone MediaTek Mali peut redémarrer le téléphone.
-   - **Emulator / Firmwares** : ouvrez le catalogue intégré et téléchargez un firmware depuis une source officielle quand l'étiquette est Compatible ou Peut fonctionner. Pour AEmulator, touchez Télécharger : l'APK officiel est récupéré, vérifié par SHA-256, puis ouvert dans l'installateur Android.
-   - **iOS** : touchez Télécharger pour iDroid, installez-le, puis choisissez le firmware « iOS (global) » dans iDroid.
-4. Pour un élément Incompatible, le bouton est désactivé et la raison est affichée : **Téléchargement bloqué**.
+1. Ouvrez la [page des versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.1) et installez l'unique APK : **`Multi-Android-0.3.1.apk`**. Son SHA-256 est dans `SHA256SUMS` sur la même version.
+2. Ouvrez **Multi-Android**, lisez les explications des autorisations et autorisez les notifications et le stockage. L'installation d'applications peut être autorisée en même temps.
+3. Choisissez une plateforme sur l'écran d'accueil. Sur la page de la plateforme, touchez **Télécharger** pour un firmware ou une app. Suivez la progression sur la page, puis touchez **Lancer** quand le fichier est prêt. Les firmwares s'ouvrent dans AEmulator s'il est installé ; les APK ouvrent l'installateur Android.
+4. Utilisez **Téléchargements** en haut à droite d'une page plateforme pour mettre en pause, reprendre, supprimer ou ouvrir les fichiers terminés.
 
-> Les builds GitHub Actions utilisent une clé de signature de débogage temporaire. Désinstallez une ancienne version de Droidmony ou du hub/moteur séparé avant d'installer Multi-Android ; ses conteneurs sont supprimés avec elle.
-
-## Compatibilité
-
-Le tableau de bord vérifie votre téléphone (SoC, GPU, RAM, espace libre, noyau, version d'Android) et affiche exactement une étiquette par système et par élément : **Compatible**, **Peut fonctionner** ou **Incompatible**. Il fonctionne sur tous les téléphones Android 12+ arm64, toutes marques et toutes ROMs. Le tableau complet des téléphones, la section Vivo X200 Pro et la liste de vérification sont dans [docs/devices.md](docs/devices.md).
+> Les builds GitHub Actions utilisent une clé de signature de débogage temporaire. Désinstallez toute ancienne APK Multi-Android avant d'installer cette version ; les conteneurs du moteur sont supprimés avec l'app.
 
 ## Compilation
 
-Tout se compile avec `sh build.sh` dans `build/multi-android.apk` ; GitHub Actions lance les contrôles du dépôt, les tests du moteur et cette compilation, puis envoie l'unique APK. Le workflow de version signée et le workflow `Multi-Android release` publient tous deux `Multi-Android-<version>.apk`. Les prérequis et les étapes sont dans [docs/building.md](docs/building.md) (en anglais). Autres notes : [fonctionnement](docs/how-it-works.md), [GPU Mali](docs/mali.md), [publier une version](docs/releasing.md).
+Tout se compile avec `sh build.sh` dans `build/multi-android.apk` ; GitHub Actions lance les contrôles du dépôt, les tests du moteur et cette compilation, puis envoie l'unique APK. Les prérequis et les étapes sont dans [docs/building.md](docs/building.md) (en anglais). Autres notes : [fonctionnement](docs/how-it-works.md), [GPU Mali](docs/mali.md), [publier une version](docs/releasing.md).
 
 ## Crédits et licences
 
 Multi-Android est publié sous [licence AGPL-3.0](LICENSE). Il s'appuie sur le travail d'autres projets, crédités dans [THIRD_PARTY.md](THIRD_PARTY.md) :
 
-- **Moteur HarmonyOS :** fork de [Droidmony](https://github.com/NarYuki/Droidmony) par NarYuki et ses contributeurs, sous AGPL-3.0 ; portage GPU Mali par [adamk324](https://github.com/adamk324), basé sur Turnip et PanVK de Mesa et sur [panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android).
+- **Moteur HarmonyOS :** basé sur un projet amont sous AGPL-3.0 et ses contributeurs ; portage GPU Mali par [adamk324](https://github.com/adamk324), basé sur Turnip et PanVK de Mesa et sur [panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android).
 - **iOS :** [iDroid](https://github.com/tiann/iDroid) par tiann.
 - **Émulation Android :** [AEmulator](https://github.com/uxazu/AEmulator) par uxazu.
 - **Linux :** DroidLux, Andronix, Linux-For-Android, DroidNative, Termux + proot-distro et UserLAnd.

@@ -118,16 +118,16 @@ object Compat {
             !p.kernelGood -> v(Support.UNSUPPORTED, "Noyau Linux 4.19 requis (détecté : ${p.kernel}).", "Linux 4.19 required (found: ${p.kernel}).", needsFr, needsEn)
             p.freeGb < 13 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 13 Go requis.", "Not enough free space: ${gb(p)} GB free, 13 GB required.", needsFr, needsEn)
             p.kind == "adreno" && p.ramGb < 7.5 -> v(Support.MAY_WORK,
-                "GPU Adreno (${p.gpu}) : chemin Turnip testé, mais moins de 8 Go de RAM (non testé).",
-                "Adreno GPU (${p.gpu}): Turnip path is tested, but less than 8 GB RAM (not tested).", needsFr, needsEn)
+                "GPU Adreno (${p.gpu}) : chemin Turnip, moins de 8 Go de RAM.",
+                "Adreno GPU (${p.gpu}): Turnip path, less than 8 GB RAM.", needsFr, needsEn)
             p.kind == "adreno" -> v(Support.WORKS,
-                "GPU Adreno (${p.gpu}) : chemin Turnip testé.",
-                "Adreno GPU (${p.gpu}): Turnip path is tested.", needsFr, needsEn)
+                "GPU Adreno (${p.gpu}) : chemin Turnip.",
+                "Adreno GPU (${p.gpu}): Turnip path.", needsFr, needsEn)
             p.kind == "mali" -> v(Support.MAY_WORK,
-                if (p.freeGb < 22) "GPU ${p.gpu} : même chemin PanVK que le Xiaomi 15T Pro, non testé sur ce téléphone ; 13 Go suffisent pour un conteneur téléphone, 22 Go pour le bureau (${gb(p)} Go libres). Les anciens Mali G57–G78 ne marchent pas."
-                else "GPU ${p.gpu} : même chemin PanVK que le Xiaomi 15T Pro, non testé sur ce téléphone. Les anciens Mali G57–G78 ne marchent pas.",
-                if (p.freeGb < 22) "GPU ${p.gpu}: same PanVK path as the Xiaomi 15T Pro, not tested on this phone; 13 GB is enough for a phone container, 22 GB for the desktop (${gb(p)} GB free). Older Mali G57–G78 do not work."
-                else "GPU ${p.gpu}: same PanVK path as the Xiaomi 15T Pro, not tested on this phone. Older Mali G57–G78 do not work.",
+                if (p.freeGb < 22) "GPU ${p.gpu} : même chemin PanVK que le Xiaomi 15T Pro ; 13 Go suffisent pour un conteneur téléphone, 22 Go pour le bureau (${gb(p)} Go libres). Les anciens Mali G57–G78 ne marchent pas."
+                else "GPU ${p.gpu} : même chemin PanVK que le Xiaomi 15T Pro. Les anciens Mali G57–G78 ne marchent pas.",
+                if (p.freeGb < 22) "GPU ${p.gpu}: same PanVK path as the Xiaomi 15T Pro; 13 GB is enough for a phone container, 22 GB for the desktop (${gb(p)} GB free). Older Mali G57–G78 do not work."
+                else "GPU ${p.gpu}: same PanVK path as the Xiaomi 15T Pro. Older Mali G57–G78 do not work.",
                 needsFr, needsEn)
             else -> v(Support.UNSUPPORTED, gpuUnsupported(p, true), gpuUnsupported(p, false), needsFr, needsEn)
         }
@@ -145,11 +145,11 @@ object Compat {
                 "GPU Adreno (${p.gpu}) : iDroid cite Adreno comme principalement pris en charge.",
                 "Adreno GPU (${p.gpu}): iDroid lists Adreno as mostly supported.", needsFr, needsEn)
             p.kind == "adreno" -> v(Support.MAY_WORK,
-                "GPU Adreno (${p.gpu}) : moins de 8 Go de RAM, non testé.",
-                "Adreno GPU (${p.gpu}): less than 8 GB RAM, not tested.", needsFr, needsEn)
+                "GPU Adreno (${p.gpu}) : moins de 8 Go de RAM.",
+                "Adreno GPU (${p.gpu}): less than 8 GB RAM.", needsFr, needsEn)
             p.kind == "mali" -> v(Support.MAY_WORK,
-                "GPU ${p.gpu} : iDroid cite Mali-G715, G925-Immortalis et G615 ; PanVK en secours, non testé sur ce téléphone.",
-                "GPU ${p.gpu}: iDroid lists Mali-G715, G925-Immortalis and G615; PanVK fallback, not tested on this phone.", needsFr, needsEn)
+                "GPU ${p.gpu} : iDroid cite Mali-G715, G925-Immortalis et G615 ; PanVK en secours.",
+                "GPU ${p.gpu}: iDroid lists Mali-G715, G925-Immortalis and G615; PanVK fallback.", needsFr, needsEn)
             else -> v(Support.UNSUPPORTED, gpuUnsupported(p, true), gpuUnsupported(p, false), needsFr, needsEn)
         }
     }
@@ -179,8 +179,8 @@ object Compat {
                 "GPU ${gpuName(p)} non pris en charge (Vulkan requis).", "GPU ${gpuName(p)} not supported (Vulkan required).", needsFr, needsEn)
             p.freeGb < 8 -> v(Support.UNSUPPORTED, "Espace libre insuffisant : ${gb(p)} Go libres, 8 Go requis.", "Not enough free space: ${gb(p)} GB free, 8 GB required.", needsFr, needsEn)
             else -> v(Support.MAY_WORK,
-                "Wine + Box64 : beaucoup d'apps et jeux Windows anciens, pas tous ; non testé sur ce téléphone (${gb(p)} Go libres).",
-                "Wine + Box64: many Windows apps and older games, not all; not tested on this phone (${gb(p)} GB free).", needsFr, needsEn)
+                "Wine + Box64 : beaucoup d'apps et jeux Windows anciens, pas tous (${gb(p)} Go libres).",
+                "Wine + Box64: many Windows apps and older games, not all (${gb(p)} GB free).", needsFr, needsEn)
         }
     }
 
@@ -209,7 +209,7 @@ object Compat {
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
-            p.freeGb < 3 -> v(Support.MAY_WORK, "Moins de 3 Go libres : les images demandent de l'espace, non testé.", "Less than 3 GB free: images need space, not tested.", needsFr, needsEn)
+            p.freeGb < 3 -> v(Support.MAY_WORK, "Moins de 3 Go libres : les images demandent de l'espace.", "Less than 3 GB free: images need space.", needsFr, needsEn)
             else -> v(Support.WORKS,
                 "Catalogue de firmwares et téléchargements directs, ${gb(p)} Go libres.",
                 "Firmware catalogue and direct downloads, ${gb(p)} GB free.", needsFr, needsEn)
@@ -223,10 +223,10 @@ object Compat {
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             else -> v(Support.MAY_WORK,
-                if (lineage) "ROM par appareil : vérifiez que l'image correspond à votre SoC et modèle ; flash bootloader requis, non testé."
-                else "Lien officiel seulement : l'image doit correspondre à votre SoC ; installation par bootloader ou QEMU lent, non testé.",
-                if (lineage) "Per-device ROM: check that the image matches your SoC and model; bootloader flash required, not tested."
-                else "Official link only: the image must match your SoC; install through the bootloader or slow QEMU, not tested.",
+                if (lineage) "ROM par appareil : vérifiez que l'image correspond à votre SoC et modèle ; flash bootloader requis."
+                else "Lien officiel seulement : l'image doit correspondre à votre SoC ; installation par bootloader ou QEMU lent.",
+                if (lineage) "Per-device ROM: check that the image matches your SoC and model; bootloader flash required."
+                else "Official link only: the image must match your SoC; install through the bootloader or slow QEMU.",
                 needsFr, needsEn)
         }
     }

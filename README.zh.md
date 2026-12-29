@@ -3,91 +3,54 @@
 </p>
 
 <p align="center">
-  <b>Multi-Android</b> — 在Android手机上运行HarmonyOS的Droidmony增强分支，无需root，也不使用虚拟机。
+  在 Android 手机上运行 HarmonyOS、iOS（iDroid）、Android、Linux 和 Windows。一个应用、一个包名、一个 APK。
 </p>
 
 <p align="center">
-  <a href="#开始使用">开始使用</a> ·
-  <a href="docs/devices.md">支持的手机</a> ·
-  <a href="#工作原理">工作原理</a> ·
-  <a href="docs/building.zh.md">构建</a> ·
-  <a href="README.md">English</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.ja.md">日本語</a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License: AGPL-3.0"></a>
+  <a href="https://github.com/cameleonnbss/Multi-Android/releases"><img src="https://img.shields.io/github/v/release/cameleonnbss/Multi-Android?include_prereleases&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Android%2012%2B%20%C2%B7%20arm64-3ddc84?logo=android&logoColor=white" alt="Platform: Android 12+ · arm64">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.ja.md">日本語</a> · <b>简体中文</b>
 </p>
 
 ---
 
-**Multi-Android** 是 [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) 的社区分支。它保留Droidmony的许可证（AGPL-3.0）、署名和运行时，并专注于支持更多手机：Snapdragon/Adreno手机，以及MediaTek Dimensity + Mali/Immortalis手机（首个目标：Vivo X200 Pro，PD2405 / V2405A，Dimensity 9400 MT6991 + Immortalis-G925 MC12）。对于暂时不能运行的手机，也会清楚说明原因。它还新增入口应用，把HarmonyOS、[iDroid](https://github.com/tiann/iDroid)（Android上的iOS）、Linux和Windows集中在一起。
+## 什么是 Multi-Android
 
-Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直接在手机的CPU上运行，内核的工作由Droidmony的运行时承担。除了Pura 70 Pro+的HarmonyOS，也可以运行MateBook Pro的桌面版HarmonyOS。
+Multi-Android 是一个整合所有系统的 Android 应用，包名为 `com.cameleonnbss.multiandroid`，只有一个 APK。它基于一个 AGPL-3.0 的上游 HarmonyOS 引擎项目。
 
-> **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前支持搭载Snapdragon芯片的手机；Mali和Immortalis GPU正在试验中（[列表](docs/mali.md)）。在Xiaomi 15T Pro（Dimensity 9400+、Immortalis-G925 MC12）上可以启动，初始设置、锁屏、桌面和设置都能正常显示。Vivo X200 Pro（Dimensity 9400、Immortalis-G925 MC12）预计可以通过相同路径运行，但尚未测试。详情见[支持的手机](docs/devices.md)。
+- **权限引导**：首次启动时，应用会用简短说明并在合适的时机请求通知（下载进度）、固件存储（保存到 `Downloads/Multi-Android`）以及应用安装（用于 AEmulator 和 iDroid）。可在首页重新管理。
+- **首页**：显示五张平台卡片：HarmonyOS、iOS、Android、Linux、Windows。点击卡片进入对应页面。
+- **平台页面**：列出官方来源的可下载固件和应用，带**下载**按钮、实时进度和准备就绪后的**启动**按钮。内置的 HarmonyOS 引擎和 32 个来源的固件目录也可从这里进入。
 
-## 功能
+兼容性只有三个标签：**Compatible**、**Peut fonctionner** 和 **Incompatible**。Incompatible 项目会隐藏或阻止下载，并给出简短原因。
 
-- **多个容器。** 手机版和桌面版HarmonyOS可以并存，应用和数据各自独立。
-- **GPU渲染。** 画面、玻璃效果和WebGL都由手机的GPU绘制，并支持120 Hz屏幕。
-- **声音和相机。** HarmonyOS可以使用Android的扬声器、麦克风和相机。
-- **与Android同步。** 网络、SIM卡状态、电量、屏幕亮度、时间和时区会随Android变化。
-- **安装`.hap`。** 未签名的包也可以安装，Droidmony会在手机上为它签名。
-- **编辑系统。** 可以更改型号和序列号，打开root Shell、日志以及HUAWEI原装的恢复模式。
-- **三指菜单。** 从屏幕顶部向下滑动，可以打开电脑布局的键盘、性能显示和电源菜单。也可以改用屏幕上的按钮打开。
+## 平台
 
-## 尚未支持
+| 平台 | 页面内容 |
+|---|---|
+| **HarmonyOS** | 内置引擎及其从 HUAWEI 服务器下载固件的功能（手机 7 GB，桌面版 12 GB）。一个按钮即可启动引擎，无需单独 APK。 |
+| **iOS** | iDroid（`dev.idroid.panel`），从官方 GitHub 发布一键下载并从页面启动。iOS 固件在 iDroid 内下载。 |
+| **Android** | AEmulator（`app.aemu`，官方 `app.aemu.apk`，GPL-3.0）一键下载，以及内置的 32 个官方来源目录：LineageOS、Evolution X、/e/OS、GrapheneOS、crDroid、Samsung、Vivo OriginOS、Xiaomi、OPPO、OnePlus、Nothing、Honor、Huawei、Google Pixel、AOSP GSI 等。直接下载 ZIP、tar.md5、tgz 和镜像，并校验 SHA-256。 |
+| **Linux** | DroidLux、Termux、DroidNative、Linux-For-Android、Andronix、UserLAnd 和 proot-distro，提供直接下载和官方页面。 |
+| **Windows** | 使用 Winlator 和 Mobox 运行 Windows 应用和游戏。完整 Windows 标记为 Incompatible，并显示禁用的“En développement”按钮。 |
 
-以下是接下来想要实现的内容，没有固定的先后顺序，也欢迎参与。
+## 安装
 
-- **Adreno和较新的Mali/Immortalis以外的GPU。** 搭载Xclipse或PowerVR的手机，以及G57、G68、G77、G78等较旧的Mali GPU（[列表和原因](docs/devices.md)、[Mali详情](docs/mali.md)），还无法运行HarmonyOS。
-- **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书，因此无法使用。HUAWEI ID可以登录，应用可以通过Droidmony安装 `.hap` 文件。
-- **通话和短信。** 可以显示SIM卡状态，但无法在HarmonyOS中打电话或收发短信。
-- **蓝牙、NFC和定位。**
-- **运动传感器、振动和指纹识别。**
-- **USB。** HarmonyOS无法识别连接到USB接口的设备，只有键盘和鼠标可以通过Android使用。调试只能通过Wi-Fi进行，且尚未充分测试。
-- **休眠时的闹钟。** HarmonyOS无法唤醒休眠中的Android。
-- **在HarmonyOS中更新系统。** 尚未确认能否正常更新。
-- **相机拍摄模式。** 人像、夜景和专业模式拍出的照片与普通拍照模式相同。
-- **HDR。** 可以开启，但仍在试验阶段。
-- **同时运行多个容器。** 可以创建多个容器，但同一时间只能运行一个。
-- **其他机型的固件。** 目前只测试过Pura 70 Pro+和MateBook Pro。
+1. 打开[发布页面](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.1)，安装唯一的 APK：**`Multi-Android-0.3.1.apk`**。SHA-256 位于同一发布的 `SHA256SUMS` 中。
+2. 打开 **Multi-Android**，阅读权限说明并允许通知和存储。也可以同时允许安装应用。
+3. 在首页选择平台，在平台页面点击**下载**。查看进度，文件就绪后点击**启动**。固件在已安装 AEmulator 时于其中打开；APK 打开 Android 安装程序。
+4. 通过平台页面右上角的 **Téléchargements** 暂停、继续、删除或打开已完成的文件。
 
-## 工作原理
+> GitHub Actions 构建使用临时调试密钥签名。安装此版本前请先卸载旧的 Multi-Android APK；引擎容器也会随应用一起删除。
 
-HarmonyOS的每个进程都作为应用内的普通Linux进程运行。Android内核没有的功能，以及应用无权使用的系统调用，都由Droidmony的运行时代为处理。
+## 许可与致谢
 
-图形部分使用Mesa的Turnip驱动（Adreno）或PanVK驱动（Mali/Immortalis，Arm kbase内核驱动），加上为HarmonyOS编写的适配层，交给手机的GPU绘制。画面、触摸、声音、视频、相机、Wi-Fi和SIM卡通过专用驱动与Android连接。
+Multi-Android 以 [AGPL-3.0 许可](LICENSE)发布。它基于其他项目的成果，详见 [THIRD_PARTY.md](THIRD_PARTY.md)：AGPL-3.0 上游 HarmonyOS 引擎项目及其贡献者、Mali GPU 移植 [adamk324](https://github.com/adamk324)、[iDroid](https://github.com/tiann/iDroid)、[AEmulator](https://github.com/uxazu/AEmulator)、DroidLux、Andronix、Linux-For-Android、DroidNative、Termux + proot-distro、UserLAnd、Winlator、Mobox。
 
-详情请参阅[docs/how-it-works.md](docs/how-it-works.md)（英文）。
+## 免责声明
 
-## 开始使用
-
-1. 从[发布页面](https://github.com/cameleonnbss/Multi-Android/releases)下载APK并安装，也可以[自行构建](docs/building.zh.md)。
-2. 打开Droidmony，在初次设置中解除电池和进程数的限制。HarmonyOS会使用100多个进程。
-3. 创建容器。应用会从HUAWEI的服务器下载固件（7 GB，桌面版为12 GB），也可以使用已有的更新包。创建容器需要13 GB可用空间，桌面版需要22 GB。
-4. 启动容器，完成初始设置。
-
-需要Android 12或更高版本，以及4.19或更高版本的内核。**在较新的Mali/MediaTek手机上首次启动时，手机可能会重启。** 请先保存其他应用中的工作。支持机型见[docs/devices.md](docs/devices.md)。
-
-## 入口应用
-
-`hub/` 中是单独的“Multi-Android”入口应用（另一个APK）。它先一次性完成电池、后台、子进程限制、权限和未知来源安装设置，然后显示“选择系统”页面：HarmonyOS、iOS（iDroid）、Linux、Windows和Android信息。APK只从各项目的官方GitHub发布直接下载并显示SHA-256；固件由各引擎从官方服务器自行下载，入口应用不打包也不重新分发固件。
-
-## 参与项目
-
-问题、建议和机型测试结果请提交到[issue](https://github.com/cameleonnbss/Multi-Android/issues/new/choose)。提交Pull Request的方法见[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。也欢迎翻译应用（[翻译方法](docs/translating.zh.md)）。安全漏洞请[私下报告](SECURITY.md#安全)。
-
-## 权利声明
-
-Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。Multi-Android是独立分支，与Huawei、Google、Vivo、MediaTek、Arm和Apple没有关联。本仓库不包含HUAWEI的固件，也不包含Apple的软件。
-
-图标中的机器人由Google创建并共享的Android机器人修改而成，依照[知识共享 署名3.0](https://creativecommons.org/licenses/by/3.0/)许可证使用。
-
-## 许可证
-
-[AGPL-3.0](LICENSE)。他人的成果适用各自的许可证（[THIRD_PARTY.md](THIRD_PARTY.md)）。
-
-## 致谢
-
-Droidmony的灵感来自[iDroid](https://github.com/tiann/iDroid)，在此衷心感谢Droidmony的作者NarYuki及所有贡献者。
-
-Mali GPU的移植由[adamk324](https://github.com/adamk324)完成，基于Mesa的PanVK以及[panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android)针对Arm内核驱动的补丁。
+Multi-Android 是独立项目，与 Huawei、Google、Apple、Vivo、MediaTek 或 Arm 无关。HarmonyOS、HUAWEI、Pura、MateBook 和 AppGallery 是 Huawei 的商标；Android 是 Google LLC 的商标；iOS 是 Apple Inc. 的商标。本仓库不包含 HUAWEI 固件、Apple 软件或 Google 专有镜像。

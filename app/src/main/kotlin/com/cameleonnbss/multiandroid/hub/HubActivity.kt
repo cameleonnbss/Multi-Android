@@ -1,19 +1,59 @@
 package com.cameleonnbss.multiandroid.hub
 
-import android.content.ClipData
-import android.content.ClipboardManager
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,13 +62,33 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cameleonnbss.multiandroid.emulator.Catalogue
+import com.cameleonnbss.multiandroid.emulator.CatalogueStore
+import com.cameleonnbss.multiandroid.emulator.Compat as ECompat
+import com.cameleonnbss.multiandroid.emulator.CompatLevel
+import com.cameleonnbss.multiandroid.emulator.Device
+import com.cameleonnbss.multiandroid.emulator.DownloadCenter
+import com.cameleonnbss.multiandroid.emulator.DownloadService
+import com.cameleonnbss.multiandroid.emulator.DownloadTask
+import com.cameleonnbss.multiandroid.emulator.DownloadsScreen
+import com.cameleonnbss.multiandroid.emulator.FirmwareItem
+import com.cameleonnbss.multiandroid.emulator.Source
+import com.cameleonnbss.multiandroid.emulator.SourceScreen
+import com.cameleonnbss.multiandroid.emulator.Sources
+import com.cameleonnbss.multiandroid.emulator.TaskStatus
+import com.cameleonnbss.multiandroid.emulator.formatBytes
+import com.cameleonnbss.multiandroid.emulator.installApk
+import com.cameleonnbss.multiandroid.emulator.isPackageInstalled
+import com.cameleonnbss.multiandroid.emulator.openBrowser
+import com.cameleonnbss.multiandroid.emulator.openInAEmulator
+import com.cameleonnbss.multiandroid.emulator.progressPercent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
-/** Single entry point of Multi-Android: dashboard, compatibility and built-in systems. */
+/** Single entry point of Multi-Android: onboarding, platform home, platform pages and downloads. */
 class HubActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,123 +97,531 @@ class HubActivity : ComponentActivity() {
     }
 }
 
-private data class Progress(val pct: Int?)
+private data class PlatformInfo(
+    val id: String,
+    val title: String,
+    val glyph: String,
+    val descFr: String,
+    val descEn: String,
+    val categories: List<String>,
+    val accent: Color,
+)
+
+private val PLATFORMS = listOf(
+    PlatformInfo(
+        "harmony", "HarmonyOS", "H",
+        "Moteur intégré et firmware HarmonyOS depuis les serveurs HUAWEI.",
+        "Built-in engine and HarmonyOS firmware from HUAWEI servers.",
+        listOf("harmonyos"), Color(0xFF6FA8FF),
+    ),
+    PlatformInfo(
+        "ios", "iOS", "i",
+        "iDroid installé en un tap, puis firmware iOS téléchargé par iDroid.",
+        "iDroid installed in one tap, then iOS firmware downloaded by iDroid.",
+        listOf("ios"), Color(0xFFB7A6FF),
+    ),
+    PlatformInfo(
+        "android", "Android", "A",
+        "AEmulator, ROMs personnalisées, GSI AOSP et firmwares constructeur.",
+        "AEmulator, custom ROMs, AOSP GSI and OEM firmware.",
+        listOf("emulator", "custom_roms", "stock"), Color(0xFF7BD88F),
+    ),
+    PlatformInfo(
+        "linux", "Linux", "L",
+        "Distributions et outils Linux sans root : DroidLux, Termux, Andronix.",
+        "Linux distributions and tools without root: DroidLux, Termux, Andronix.",
+        listOf("linux"), Color(0xFFFFC857),
+    ),
+    PlatformInfo(
+        "windows", "Windows", "W",
+        "Applications et jeux Windows avec Winlator et Mobox. Windows complet : En développement.",
+        "Windows apps and games with Winlator and Mobox. Full Windows: En développement.",
+        listOf("windows"), Color(0xFF4DD0E1),
+    ),
+)
+
+private data class Entry(val source: Source, val item: FirmwareItem)
+
+private sealed interface Screen {
+    data object Home : Screen
+    data class Platform(val id: String) : Screen
+    data class Source(val id: String) : Screen
+    data object Downloads : Screen
+}
+
+private const val PREFS = "multiandroid_hub"
+private const val KEY_ONBOARDED = "onboarded_v2"
+
+private fun notifGranted(c: Context): Boolean =
+    Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+private fun storageGranted(c: Context): Boolean =
+    Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()
+
+private fun installGranted(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
+
+private fun launchSource(id: String): String? = when (id) {
+    "harmony", "multiandroid_engine" -> "com.cameleonnbss.multiandroid.Home"
+    "ios", "idroid" -> "dev.idroid.panel"
+    "aemulator" -> "app.aemu"
+    else -> null
+}
+
+private fun packageForSource(id: String): String? = when (id) {
+    "idroid" -> "dev.idroid.panel"
+    "aemulator" -> "app.aemu"
+    "termux" -> "com.termux"
+    "winlator" -> "com.winlator"
+    else -> null
+}
+
+private fun activityForSource(id: String): String? =
+    if (id == "aemulator") "app.aemu.ui.MainActivity" else if (id == "idroid") "dev.idroid.panel.MainActivity" else null
+
+private fun mimeFor(fileName: String): String {
+    val n = fileName.lowercase()
+    return when {
+        n.endsWith(".apk") -> "application/vnd.android.package-archive"
+        n.endsWith(".zip") -> "application/zip"
+        n.endsWith(".tgz") || n.endsWith(".tar.gz") -> "application/gzip"
+        n.endsWith(".tar.md5") || n.endsWith(".tar") -> "application/x-tar"
+        else -> "application/octet-stream"
+    }
+}
+
+private fun openFirmwareFile(c: Context, uri: String, fileName: String): Boolean = try {
+    val i = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(Uri.parse(uri), mimeFor(fileName))
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    c.startActivity(i)
+    true
+} catch (_: Throwable) {
+    false
+}
 
 @Composable
 private fun App(c: Context) {
-    val scope = rememberCoroutineScope()
     val fr = remember { Locale.getDefault().language == "fr" }
+    val lang = if (fr) "fr" else "en"
+    val prefs = remember { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    val scope = rememberCoroutineScope()
     val phone = remember { Phone.of(c) }
-    val ctx = c.applicationContext
-    val progress = remember { mutableStateMapOf<String, Progress?>() }
-    val messages = remember { mutableStateMapOf<String, String>() }
-    val installedState = remember { mutableStateMapOf<String, Boolean>() }
-    fun installed(app: StoreApp) = app.mode == Mode.BUILTIN || (app.pkg != null && installedApps(ctx).contains(app.pkg))
+    val emuPhone = remember { Device.detect() }
+    var catalogue by remember { mutableStateOf(CatalogueStore.load(c)) }
+    var onboarded by remember { mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false)) }
+    var forcePermissions by remember { mutableStateOf(false) }
+    var toast by remember { mutableStateOf<String?>(null) }
+    var pendingStorage by remember { mutableStateOf<FirmwareItem?>(null) }
+    var pendingInstall by remember { mutableStateOf(false) }
+    var permTick by remember { mutableStateOf(0) }
+    val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
+    val tasks by DownloadCenter.tasks.collectAsState()
+    val activeCount = tasks.count {
+        it.status == TaskStatus.RUNNING || it.status == TaskStatus.QUEUED ||
+            it.status == TaskStatus.VERIFYING || it.status == TaskStatus.SAVING
+    }
 
-    LaunchedEffect(phone) { for (a in Catalog.engines + Catalog.linux + Catalog.windowsApps + Catalog.androidApps) installedState[a.id] = installed(a) }
-    fun grab(app: StoreApp, verdict: Verdict) {
-        if (verdict.support == Support.UNSUPPORTED) {
-            messages[app.id] = if (fr) "Téléchargement bloqué : ${verdict.lineFr}" else "Download blocked: ${verdict.lineEn}"
-            return
+    fun push(s: Screen) { stack.add(s) }
+    fun pop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    BackHandler(enabled = stack.size > 1 && onboarded && !forcePermissions) { pop() }
+
+    fun openSettings(action: String, pkg: Boolean = true) {
+        try {
+            val i = if (pkg) Intent(action, Uri.parse("package:" + c.packageName)) else Intent(action)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            c.startActivity(i)
+        } catch (_: Throwable) {
+            try {
+                c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Throwable) {
+            }
         }
-        when (app.mode) {
-            Mode.DEVELOPMENT -> return
-            Mode.BUILTIN -> {
-                if (!openApp(app)) messages[app.id] = if (fr) "Impossible d'ouvrir cette section." else "Cannot open this section."
+    }
+
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permTick++ }
+    val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { permTick++ }
+    val installLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { permTick++ }
+
+    fun askStorage() {
+        val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            storageLauncher.launch(i)
+        } catch (_: Throwable) {
+            try {
+                storageLauncher.launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Throwable) {
+                openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            }
+        }
+    }
+
+    fun askInstall() {
+        try {
+            installLauncher.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Throwable) {
+            openSettings(Settings.ACTION_SECURITY_SETTINGS, pkg = false)
+        }
+    }
+
+    fun launchInstalledApp(sourceId: String): Boolean {
+        val pkg = packageForSource(sourceId) ?: return false
+        if (!isPackageInstalled(c, pkg)) return false
+        return Installer.open(c, pkg, activityForSource(sourceId))
+    }
+
+    fun launchTask(item: FirmwareItem, task: DownloadTask) {
+        val uri = task.savedUri ?: return
+        val name = item.fileName ?: task.fileName
+        if (name.endsWith(".apk", true)) {
+            val pkg = packageForSource(item.sourceId)
+            if (pkg != null && isPackageInstalled(c, pkg)) {
+                Installer.open(c, pkg, activityForSource(item.sourceId))
                 return
             }
-            Mode.LINK -> { Installer.openUrl(c, app.page); return }
-            Mode.DOWNLOAD -> {}
-        }
-        val owner = app.owner; val repo = app.repo
-        if (owner == null || repo == null) { Installer.openUrl(c, app.page); return }
-        if (progress[app.id] != null) return
-        scope.launch {
-            progress[app.id] = Progress(null); messages[app.id] = ""
-            try {
-                val asset = withContext(Dispatchers.IO) { GitHub.latestApk(owner, repo, app.match, app.prefer, app.exclude) }
-                val dir = File(c.cacheDir, "apk").apply { mkdirs() }
-                val file = File(dir, asset.name)
-                val sha = withContext(Dispatchers.IO) {
-                    GitHub.download(asset, file) { p -> progress[app.id] = Progress((p * 100).toInt()) }
-                }
-                progress[app.id] = null
-                messages[app.id] = "${asset.name} · SHA-256 $sha"
-                installedState[app.id] = Installer.install(c, file)
-            } catch (e: Throwable) {
-                progress[app.id] = null
-                messages[app.id] = (if (fr) "Échec du téléchargement : " else "Download failed: ") + (e.message ?: "?")
+            if (!installGranted(c)) {
+                pendingInstall = true
+                return
             }
+            installApk(c, uri) { msg -> toast = msg }
+            return
+        }
+        if (isPackageInstalled(c, "app.aemu") && ECompat.aemuUse(name).usable) {
+            if (openInAEmulator(c, uri, name)) return
+        }
+        if (!openFirmwareFile(c, uri, name)) {
+            toast = if (fr) "Impossible d'ouvrir ce fichier." else "Cannot open this file."
+        }
+    }
+
+    fun startDownload(item: FirmwareItem) {
+        val verdict = ECompat.firmware(item, catalogue.source(item.sourceId) ?: Source(item.sourceId, item.sourceName, "static", com.cameleonnbss.multiandroid.emulator.LocalizedText(), ""), emuPhone, null)
+        if (verdict.level == CompatLevel.NO) {
+            toast = verdict.reason(lang).ifBlank { if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible." }
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
+            pendingStorage = item
+            return
+        }
+        DownloadService.start(c, item)
+        toast = if (fr) "Téléchargement démarré." else "Download started."
+    }
+
+    LaunchedEffect(Unit) {
+        refreshCatalogue@ run {
+            val res = withContext(Dispatchers.IO) { runCatching { CatalogueStore.refresh(c) } }
+            res.onSuccess { catalogue = it }
+        }
+    }
+
+    LaunchedEffect(toast) {
+        // The message is shown in a small card at the bottom; clear it after a while.
+        if (toast != null) {
+            kotlinx.coroutines.delay(4500)
+            toast = null
         }
     }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF6FA8FF))) {
-        Surface(color = Color(0xFF0E1117)) {
-            LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                item {
-                    Column {
-                        Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6FA8FF))
-                        Text(if (fr) "Plusieurs systèmes sur votre téléphone Android, dans une seule app." else "Several systems on your Android phone, in one single app.", color = Color(0xFFA9B4C4))
-                    }
-                }
-                item { PhoneCard(phone, fr) }
-                item { SetupCard(phone, fr) }
-
-                item { SectionTitle("HarmonyOS") }
-                val hv = Compat.harmony(phone)
-                items(Catalog.engines.filter { it.id == "harmony" }) { app ->
-                    AppRow(app, hv, fr, progress[app.id], messages[app.id], true, progress[app.id] != null,
-                        onDownload = { grab(app, hv) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
-                }
-
-                item { SectionTitle("iOS", Compat.idroid(phone)) }
-                items(Catalog.engines.filter { it.id == "idroid" }) { app ->
-                    val v = Compat.idroid(phone)
-                    AppRow(app, v, fr, progress[app.id], messages[app.id], installedState[app.id] == true || installed(app), progress[app.id] != null,
-                        onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
-                }
-
-                item { SectionTitle("Emulator / Firmwares") }
-                items(Catalog.androidApps) { app ->
-                    val v = if (app.id == "firmware") Compat.firmwareCatalogue(phone) else Compat.aemulator(phone)
-                    AppRow(app, v, fr, progress[app.id], messages[app.id], installedState[app.id] == true || installed(app), progress[app.id] != null,
-                        onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
-                }
-
-                item { SectionTitle("Android", Compat.androidImages(phone)) }
-                items(Catalog.androidLinks) { app ->
-                    val v = Compat.androidImages(phone, app.id == "lineage")
-                    AppRow(app, v, fr, progress[app.id], messages[app.id], installedState[app.id] == true || installed(app), progress[app.id] != null,
-                        onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
-                }
-
-                item { SectionTitle("Linux", Compat.linux(phone)) }
-                item { SystemSection(Catalog.linux, Compat.linux(phone), fr, { installed(it) }, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
-
-                item { SectionTitle("Windows") }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val wv = Compat.windowsApps(phone)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(if (fr) "Applications et jeux Windows" else "Windows apps and games", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
-                            Badge(wv.label)
+        Surface(color = Color(0xFF0B0F14)) {
+            if (!onboarded || forcePermissions) {
+                PermissionScreen(
+                    fr = fr,
+                    tick = permTick,
+                    onAskNotifications = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                    onAskStorage = { askStorage() },
+                    onAskInstall = { askInstall() },
+                    onDone = {
+                        prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
+                        onboarded = true
+                        forcePermissions = false
+                    },
+                )
+            } else {
+                when (val screen = stack.last()) {
+                    is Screen.Home -> HomeScreen(
+                        c = c, fr = fr, phone = phone, catalogue = catalogue, tick = permTick,
+                        onOpen = { id -> push(Screen.Platform(id)) },
+                        onPermissions = { forcePermissions = true },
+                        onRefresh = {
+                            scope.launch {
+                                val res = withContext(Dispatchers.IO) { runCatching { CatalogueStore.refresh(c) } }
+                                res.onSuccess { catalogue = it; toast = if (fr) "Catalogue mis à jour." else "Catalogue updated." }
+                                res.onFailure { toast = if (fr) "Catalogue local conservé." else "Local catalogue kept." }
+                            }
+                        },
+                    )
+                    is Screen.Platform -> {
+                        val info = PLATFORMS.firstOrNull { it.id == screen.id }
+                        if (info == null) {
+                            LaunchedEffect(Unit) { pop() }
+                        } else {
+                            PlatformScreen(
+                                info = info, c = c, fr = fr, lang = lang, phone = phone, emuPhone = emuPhone,
+                                catalogue = catalogue, tasks = tasks, activeDownloads = activeCount,
+                                onBack = { pop() },
+                                onSource = { push(Screen.Source(it)) },
+                                onDownloads = { push(Screen.Downloads) },
+                                onDownload = { startDownload(it) },
+                                onLaunchTask = { item, task -> launchTask(item, task) },
+                                onOpenEngine = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
+                                onOpenInstalled = { launchInstalledApp(it) },
+                                onInstallPermission = { pendingInstall = true },
+                            )
                         }
-                        Text(if (fr) "Winlator et Mobox : utilisables avec des limites (Wine + Box64, sans root)." else "Winlator and Mobox: usable with limits (Wine + Box64, no root).", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                        AppList(Catalog.windowsApps, wv, fr, { installed(it) }, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
-                        SpecialSection(Catalog.windowsFull, Compat.windowsFull(), fr, onPage = { Installer.openUrl(c, it) })
                     }
+                    is Screen.Source -> {
+                        val source = catalogue.source(screen.id)
+                        if (source == null) {
+                            LaunchedEffect(Unit) { pop() }
+                        } else {
+                            SourceScreen(
+                                source = source, lang = lang, phone = emuPhone, initialCodename = null,
+                                activeDownloads = activeCount, onBack = { pop() },
+                                onOpenDownloads = { push(Screen.Downloads) }, onToast = { toast = it },
+                            )
+                        }
+                    }
+                    is Screen.Downloads -> DownloadsScreen(lang = lang, onBack = { pop() }, onToast = { toast = it })
                 }
+            }
 
-                item {
-                    Column(Modifier.padding(top = 8.dp)) {
-                        Text(if (fr) "Règles" else "Rules", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3))
-                        Text(if (fr) "Multi-Android est une seule app : le moteur HarmonyOS et le catalogue de firmwares sont intégrés. AEmulator et iDroid sont téléchargés depuis leurs versions GitHub officielles, jamais une copie. Les firmwares sont téléchargés par les apps elles-mêmes depuis les serveurs des éditeurs. Une étiquette Incompatible désactive le bouton et aucun téléchargement ne démarre."
-                        else "Multi-Android is one app: the HarmonyOS engine and the firmware catalogue are built in. AEmulator and iDroid are downloaded from their official GitHub releases, never a copy. Firmwares are downloaded by the apps themselves from vendors' servers. An Incompatible label disables the button and no download starts.", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                    }
+            val message = toast
+            if (message != null && !message.isBlank()) {
+                BoxedToast(message)
+            }
+
+            val storageItem = pendingStorage
+            if (storageItem != null) {
+                AlertDialog(
+                    onDismissRequest = { pendingStorage = null },
+                    title = { Text(if (fr) "Stockage pour les firmwares" else "Storage for firmwares") },
+                    text = {
+                        Text(
+                            if (fr) "Autorisez Multi-Android à enregistrer les firmwares dans Téléchargements/Multi-Android. Sans cette autorisation, le fichier va dans la zone de l'app."
+                            else "Allow Multi-Android to save firmwares in Downloads/Multi-Android. Without this permission, the file goes to the app's own folder."
+                        )
+                    },
+                    confirmButton = {
+                        Button(onClick = { pendingStorage = null; askStorage() }) { Text(if (fr) "Autoriser" else "Allow") }
+                    },
+                    dismissButton = {
+                        Row {
+                            TextButton(onClick = {
+                                pendingStorage = null
+                                DownloadService.start(c, storageItem)
+                                toast = if (fr) "Téléchargement démarré." else "Download started."
+                            }) { Text(if (fr) "Télécharger quand même" else "Download anyway") }
+                            TextButton(onClick = { pendingStorage = null }) { Text(if (fr) "Annuler" else "Cancel") }
+                        }
+                    },
+                )
+            }
+
+            if (pendingInstall) {
+                AlertDialog(
+                    onDismissRequest = { pendingInstall = false },
+                    title = { Text(if (fr) "Installer une application" else "Install an app") },
+                    text = {
+                        Text(
+                            if (fr) "Pour installer AEmulator ou iDroid, autorisez Multi-Android à installer des applications inconnues. Android ouvrira l'écran de réglage."
+                            else "To install AEmulator or iDroid, allow Multi-Android to install unknown apps. Android opens the settings screen."
+                        )
+                    },
+                    confirmButton = {
+                        Button(onClick = { pendingInstall = false; askInstall() }) { Text(if (fr) "Autoriser" else "Allow") }
+                    },
+                    dismissButton = { TextButton(onClick = { pendingInstall = false }) { Text(if (fr) "Annuler" else "Cancel") } },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxedToast(message: String) {
+    BoxedToastSurface(message)
+}
+
+@Composable
+private fun BoxedToastSurface(message: String) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), verticalArrangement = Arrangement.Bottom) {
+        Surface(
+            color = Color(0xFF1E293B), shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+        ) {
+            Text(message, color = Color(0xFFE6EDF3), modifier = Modifier.padding(12.dp), fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable
+private fun PermissionScreen(
+    fr: Boolean,
+    tick: Int,
+    onAskNotifications: () -> Unit,
+    onAskStorage: () -> Unit,
+    onAskInstall: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val c = LocalContext.current
+    val notif = remember(tick) { notifGranted(c) }
+    val storage = remember(tick) { storageGranted(c) }
+    val install = remember(tick) { installGranted(c) }
+    val canStart = notif && storage
+
+    Surface(color = Color(0xFF0B0F14)) {
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)
+                .verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6FA8FF))
+            Text(
+                if (fr) "Bienvenue. Multi-Android a besoin de quelques autorisations pour télécharger et lancer des firmwares en toute sécurité."
+                else "Welcome. Multi-Android needs a few permissions to download and launch firmwares safely.",
+                color = Color(0xFFA9B4C4), fontSize = 14.sp,
+            )
+            PermissionCard(
+                title = if (fr) "Notifications" else "Notifications",
+                desc = if (fr) "Pour suivre la progression des téléchargements de firmwares et vous prévenir à la fin."
+                else "To show firmware download progress and tell you when a download is done.",
+                granted = notif, fr = fr, onAsk = onAskNotifications,
+            )
+            PermissionCard(
+                title = if (fr) "Stockage des firmwares" else "Firmware storage",
+                desc = if (fr) "Pour enregistrer les firmwares dans Téléchargements/Multi-Android, avec assez de place pour les archives ZIP et tar."
+                else "To save firmwares in Downloads/Multi-Android, with enough room for ZIP and tar archives.",
+                granted = storage, fr = fr, onAsk = onAskStorage,
+            )
+            PermissionCard(
+                title = if (fr) "Installation d'applications" else "App installation",
+                desc = if (fr) "Pour installer AEmulator et iDroid en un tap depuis leurs versions officielles."
+                else "To install AEmulator and iDroid in one tap from their official releases.",
+                granted = install, fr = fr, onAsk = onAskInstall,
+            )
+            Spacer(Modifier.height(4.dp))
+            Button(onClick = onDone, enabled = canStart, modifier = Modifier.fillMaxWidth()) {
+                Text(if (fr) "Commencer" else "Get started")
+            }
+            if (!canStart) {
+                Text(
+                    if (fr) "Autorisez les notifications et le stockage pour continuer. L'installation d'applications reste facultative."
+                    else "Allow notifications and storage to continue. App installation stays optional.",
+                    color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionCard(title: String, desc: String, granted: Boolean, fr: Boolean, onAsk: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                Badge(if (granted) (if (fr) "Autorisée" else "Allowed") else (if (fr) "À autoriser" else "To allow"), if (granted) Color(0xFF7BD88F) else Color(0xFFFFC857))
+            }
+            Text(desc, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+            if (!granted) {
+                Button(onClick = onAsk, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                    Text(if (fr) "Autoriser" else "Allow")
                 }
             }
         }
     }
+}
+
+@Composable
+private fun HomeScreen(
+    c: Context,
+    fr: Boolean,
+    phone: Phone,
+    catalogue: Catalogue,
+    tick: Int,
+    onOpen: (String) -> Unit,
+    onPermissions: () -> Unit,
+    onRefresh: () -> Unit,
+) {
+    val notif = remember(tick) { notifGranted(c) }
+    val storage = remember(tick) { storageGranted(c) }
+    val install = remember(tick) { installGranted(c) }
+    LazyColumn(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            Column {
+                Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6FA8FF))
+                Text(
+                    if (fr) "Toutes les plateformes dans une seule application." else "Every platform in one single app.",
+                    color = Color(0xFFA9B4C4), fontSize = 14.sp,
+                )
+            }
+        }
+        item { PhoneCard(phone, fr) }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (fr) "Autorisations" else "Permissions", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                        TextButton(onClick = onPermissions) { Text(if (fr) "Gérer" else "Manage") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Badge(if (fr) "Notifications" else "Notifications", if (notif) Color(0xFF7BD88F) else Color(0xFFFFC857))
+                        Badge(if (fr) "Stockage" else "Storage", if (storage) Color(0xFF7BD88F) else Color(0xFFFFC857))
+                        Badge(if (fr) "Installation" else "Install", if (install) Color(0xFF7BD88F) else Color(0xFFFFC857))
+                    }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(if (fr) "Plateformes" else "Platforms", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                TextButton(onClick = onRefresh) { Text(if (fr) "Actualiser" else "Refresh") }
+            }
+        }
+        items(PLATFORMS, key = { it.id }) { p ->
+            val verdict = platformVerdict(p, phone)
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22)),
+                modifier = Modifier.fillMaxWidth().clickable { onOpen(p.id) },
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Surface(color = p.accent.copy(alpha = 0.18f), shape = RoundedCornerShape(12.dp)) {
+                            Text(p.glyph, color = p.accent, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(p.title, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color(0xFFE6EDF3))
+                            Text(if (fr) p.descFr else p.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Badge(verdict.label)
+                        Text(if (fr) verdict.lineFr else verdict.lineEn, color = Color(0xFFA9B4C4), fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text("→", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                if (fr) "Catalogue : ${catalogue.allSources.size} sources officielles." else "Catalogue: ${catalogue.allSources.size} official sources.",
+                color = Color(0xFF6B7280), fontSize = 11.sp,
+            )
+        }
+    }
+}
+
+private fun platformVerdict(p: PlatformInfo, phone: Phone): Verdict = when (p.id) {
+    "harmony" -> Compat.harmony(phone)
+    "ios" -> Compat.idroid(phone)
+    "android" -> Compat.firmwareCatalogue(phone)
+    "linux" -> Compat.linux(phone)
+    else -> Compat.windowsApps(phone)
 }
 
 @Composable
@@ -168,32 +636,357 @@ private fun PhoneCard(p: Phone, fr: Boolean) {
             }
             Text("${p.maker} ${p.model} · ${p.socText}", color = Color(0xFFA9B4C4), fontSize = 12.sp)
             Text(p.driver, color = Color(0xFFA9B4C4), fontSize = 12.sp)
-            Text(if (fr) "Noyau ${p.kernel} · %.1f Go de RAM · %.1f Go libres".format(p.ramGb, p.freeGb) else "Kernel ${p.kernel} · %.1f GB RAM · %.1f GB free".format(p.ramGb, p.freeGb), color = Color(0xFFA9B4C4), fontSize = 12.sp)
+            Text(
+                if (fr) "Noyau ${p.kernel} · %.1f Go de RAM · %.1f Go libres".format(p.ramGb, p.freeGb)
+                else "Kernel ${p.kernel} · %.1f GB RAM · %.1f GB free".format(p.ramGb, p.freeGb),
+                color = Color(0xFFA9B4C4), fontSize = 12.sp,
+            )
         }
     }
 }
 
 @Composable
-private fun SetupCard(p: Phone, fr: Boolean) {
-    var status by remember { mutableStateOf(if (fr) "Vérification du téléphone…" else "Checking the phone…") }
-    val c = LocalContext.current
+private fun PlatformScreen(
+    info: PlatformInfo,
+    c: Context,
+    fr: Boolean,
+    lang: String,
+    phone: Phone,
+    emuPhone: com.cameleonnbss.multiandroid.emulator.PhoneInfo,
+    catalogue: Catalogue,
+    tasks: List<DownloadTask>,
+    activeDownloads: Int,
+    onBack: () -> Unit,
+    onSource: (String) -> Unit,
+    onDownloads: () -> Unit,
+    onDownload: (FirmwareItem) -> Unit,
+    onLaunchTask: (FirmwareItem, DownloadTask) -> Unit,
+    onOpenEngine: () -> Boolean,
+    onOpenInstalled: (String) -> Boolean,
+    onInstallPermission: () -> Unit,
+) {
+    val verdict = platformVerdict(info, phone)
+    val blocked = verdict.support == Support.UNSUPPORTED
+    val sources = remember(info.id, catalogue) {
+        catalogue.categories.filter { it.id in info.categories }.flatMap { it.sources }
+    }
+    var entries by remember(info.id, catalogue) { mutableStateOf<List<Entry>?>(null) }
+    var loadError by remember(info.id, catalogue) { mutableStateOf<String?>(null) }
+    var tick by remember { mutableStateOf(0) }
+
+    LaunchedEffect(info.id, catalogue, tick) {
+        entries = null
+        loadError = null
+        val res = withContext(Dispatchers.IO) {
+            runCatching {
+                val out = ArrayList<Entry>()
+                for (s in sources) {
+                    if (s.isStaticSource) {
+                        for (p in s.items) {
+                            if (!p.portal && p.fileName != null) {
+                                out.add(
+                                    Entry(
+                                        s,
+                                        FirmwareItem(
+                                            id = Sources.stableId(p.url),
+                                            title = p.name.get(lang),
+                                            sourceId = s.id,
+                                            sourceName = s.name,
+                                            fileName = p.fileName,
+                                            url = p.url,
+                                            size = p.size,
+                                            version = p.version,
+                                            android = p.android,
+                                            date = p.date,
+                                            sha256 = p.sha256,
+                                            notes = p.notes?.get(lang),
+                                            portalOnly = false,
+                                            pageUrl = s.homepage,
+                                        ),
+                                    )
+                                )
+                            }
+                        }
+                    } else if (s.isReleaseSource) {
+                        runCatching { Sources.loadReleaseItems(s, lang) }.getOrNull()?.forEach { out.add(Entry(s, it)) }
+                    }
+                }
+                out
+            }
+        }
+        res.onSuccess { entries = it }
+        res.onFailure { loadError = it.message ?: it.javaClass.simpleName }
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Text("← " + (if (fr) "Accueil" else "Home"), fontSize = 15.sp) }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onDownloads) { Text((if (fr) "Téléchargements" else "Downloads") + if (activeDownloads > 0) " ($activeDownloads)" else "") }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(color = info.accent.copy(alpha = 0.18f), shape = RoundedCornerShape(12.dp)) {
+                        Text(info.glyph, color = info.accent, fontWeight = FontWeight.Bold, fontSize = 24.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(info.title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Badge(verdict.label)
+                            Text(if (fr) info.descFr else info.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                        }
+                    }
+                }
+                Text(
+                    if (fr) verdict.lineFr else verdict.lineEn,
+                    color = when (verdict.support) {
+                        Support.WORKS -> Color(0xFF7BD88F)
+                        Support.MAY_WORK -> Color(0xFFFFC857)
+                        Support.UNSUPPORTED -> Color(0xFFFF6B6B)
+                    }, fontSize = 13.sp,
+                )
+                if (verdict.needsFr.isNotEmpty()) {
+                    Text(if (fr) verdict.needsFr else verdict.needsEn, color = Color(0xFF6B7280), fontSize = 11.sp)
+                }
+            }
+        }
+
+        if (info.id == "harmony") {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(if (fr) "Moteur HarmonyOS intégré" else "Built-in HarmonyOS engine", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                            Badge(verdict.label)
+                        }
+                        Text(
+                            if (fr) "Le moteur est dans Multi-Android. Créez un conteneur : il télécharge le firmware HarmonyOS depuis les serveurs HUAWEI. Aucun APK séparé."
+                            else "The engine is inside Multi-Android. Create a container: it downloads HarmonyOS firmware from HUAWEI servers. No separate APK.",
+                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        )
+                        Button(onClick = { onOpenEngine() }, enabled = !blocked) { Text(if (fr) "Lancer le moteur" else "Launch engine") }
+                        if (blocked) Text(if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+
+        if (info.id == "windows") {
+            item {
+                val wf = Catalog.windowsFull
+                val wv = Compat.windowsFull()
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(if (fr) "Windows complet" else "Full Windows", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                            Badge(wv.label)
+                        }
+                        Text(if (fr) wf.descFr else wf.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                        Button(onClick = { }, enabled = false) { Text("En développement") }
+                    }
+                }
+            }
+        }
+
+        if (blocked) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF2A1215))) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(if (fr) "Téléchargement bloqué" else "Download blocked", fontWeight = FontWeight.SemiBold, color = Color(0xFFFF6B6B))
+                        Text(
+                            if (fr) "Cette plateforme est Incompatible avec ce téléphone. Les téléchargements et le lancement sont désactivés."
+                            else "This platform is Incompatible with this phone. Downloads and launching are disabled.",
+                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        )
+                    }
+                }
+            }
+        } else {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (fr) "Firmwares téléchargeables" else "Downloadable firmwares", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                    TextButton(onClick = { tick++ }) { Text(if (fr) "Recharger" else "Reload") }
+                }
+            }
+            val error = loadError
+            val list = entries
+            when {
+                error != null -> item {
+                    Text(
+                        (if (fr) "Impossible de charger la liste : " else "Cannot load the list: ") + error,
+                        color = Color(0xFFFF6B6B), fontSize = 12.sp,
+                    )
+                }
+                list == null -> item {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LinearProgressIndicator(Modifier.weight(1f))
+                        Text(if (fr) "Chargement…" else "Loading…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                    }
+                }
+                list.isEmpty() -> item {
+                    Text(
+                        if (fr) "Aucun fichier direct pour cette plateforme. Ouvrez une source officielle ci-dessous pour voir ses firmwares."
+                        else "No direct file for this platform. Open an official source below to see its firmwares.",
+                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                    )
+                }
+                else -> items(list, key = { it.item.id + "|" + it.source.id }) { e ->
+                    FirmwareRow(
+                        entry = e, fr = fr, lang = lang, emuPhone = emuPhone, tasks = tasks,
+                        onDownload = { onDownload(e.item) },
+                        onLaunch = { item, task ->
+                            if (item.sourceId == "multiandroid_engine" && item.fileName?.endsWith(".apk", true) == true) {
+                                if (!onOpenEngine()) onLaunchTask(item, task)
+                            } else onLaunchTask(item, task)
+                        },
+                    )
+                }
+            }
+
+            item {
+                Text(if (fr) "Applications et sources officielles" else "Apps and official sources", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
+            }
+            items(sources, key = { "src-" + it.id }) { s ->
+                val sv = ECompat.source(s, emuPhone)
+                val installed = remember(tick, s.id) { packageForSource(s.id)?.let { isPackageInstalled(c, it) } == true }
+                SourceRow(
+                    s = s, fr = fr, lang = lang, verdict = sv, installed = installed,
+                    onOpen = { onSource(s.id) },
+                    onSite = { openBrowser(c, s.homepage) },
+                    onLaunch = { onOpenInstalled(s.id) },
+                    onInstallPermission = onInstallPermission,
+                )
+            }
+        }
+        item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+@Composable
+private fun SourceRow(
+    s: Source,
+    fr: Boolean,
+    lang: String,
+    verdict: com.cameleonnbss.multiandroid.emulator.CompatVerdict,
+    installed: Boolean,
+    onOpen: () -> Unit,
+    onSite: () -> Unit,
+    onLaunch: () -> Boolean,
+    onInstallPermission: () -> Unit,
+) {
+    val label = when (verdict.level) {
+        CompatLevel.OK -> "Compatible"
+        CompatLevel.MAYBE -> "Peut fonctionner"
+        CompatLevel.NO -> "Incompatible"
+    }
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (fr) "Configuration unique" else "One-time setup", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3))
-            Text(status, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(s.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
+                Badge(label)
+            }
+            Text(s.description.get(lang), color = Color(0xFFA9B4C4), fontSize = 12.sp)
+            if (verdict.level == CompatLevel.NO) {
+                Text(verdict.reason(lang), color = Color(0xFFFF6B6B), fontSize = 12.sp)
+                Text(if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            } else {
+                Text(verdict.reason(lang), color = Color(0xFFA9B4C4), fontSize = 11.sp)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (verdict.level != CompatLevel.NO) {
+                    Button(onClick = onOpen, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                        Text(if (fr) "Voir les firmwares" else "View firmwares")
+                    }
+                    if (installed) {
+                        Button(onClick = { if (!onLaunch()) onInstallPermission() }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                            Text(if (fr) "Lancer" else "Launch")
+                        }
+                    }
+                }
+                OutlinedButton(onClick = onSite, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text(if (fr) "Site officiel" else "Official site")
+                }
+            }
         }
-    }
-    LaunchedEffect(Unit) {
-        val r = withContext(Dispatchers.IO) { Setup.run(c, p, fr) }
-        status = r.second
     }
 }
 
 @Composable
-private fun SectionTitle(text: String, verdict: Verdict? = null) {
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
-        if (verdict != null) Badge(verdict.label)
+private fun FirmwareRow(
+    entry: Entry,
+    fr: Boolean,
+    lang: String,
+    emuPhone: com.cameleonnbss.multiandroid.emulator.PhoneInfo,
+    tasks: List<DownloadTask>,
+    onDownload: (FirmwareItem) -> Unit,
+    onLaunch: (FirmwareItem, DownloadTask) -> Unit,
+) {
+    val item = entry.item
+    val verdict = ECompat.firmware(item, entry.source, emuPhone, null)
+    val label = when (verdict.level) {
+        CompatLevel.OK -> "Compatible"
+        CompatLevel.MAYBE -> "Peut fonctionner"
+        CompatLevel.NO -> "Incompatible"
+    }
+    val task = tasks.firstOrNull { it.id == item.id }
+    val active = task != null && (task.status == TaskStatus.RUNNING || task.status == TaskStatus.QUEUED || task.status == TaskStatus.VERIFYING || task.status == TaskStatus.SAVING || task.status == TaskStatus.PAUSED)
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(item.title, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f), fontSize = 14.sp)
+                Badge(label)
+            }
+            item.fileName?.let { Text(it, color = Color(0xFFA9B4C4), fontSize = 11.sp, fontFamily = FontFamily.Monospace) }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                item.size?.let { Badge(formatBytes(it), Color(0xFF6FA8FF)) }
+                item.version?.let { Badge("v" + it.removePrefix("v"), Color(0xFFB7A6FF)) }
+                Badge(entry.source.name, Color(0xFF6B7280))
+            }
+            if (verdict.level == CompatLevel.NO) {
+                Text(verdict.reason(lang).ifBlank { if (fr) "Incompatible avec ce téléphone." else "Incompatible with this phone." }, color = Color(0xFFFF6B6B), fontSize = 12.sp)
+                Text(if (fr) "Téléchargement bloqué." else "Download blocked.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            } else {
+                if (verdict.reason(lang).isNotBlank()) Text(verdict.reason(lang), color = Color(0xFFA9B4C4), fontSize = 11.sp)
+                if (task != null && active) {
+                    val fraction = if (task.totalBytes > 0) (task.downloadedBytes.toFloat() / task.totalBytes.toFloat()).coerceIn(0f, 1f) else 0f
+                    if (task.totalBytes > 0) LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+                    else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    val pct = if (task.totalBytes > 0) progressPercent(task.downloadedBytes, task.totalBytes) else 0
+                    Text(
+                        if (task.status == TaskStatus.PAUSED) (if (fr) "En pause · $pct %" else "Paused · $pct %")
+                        else (if (fr) "Téléchargement… $pct % · ${formatBytes(task.downloadedBytes)} / ${formatBytes(task.totalBytes)}" else "Downloading… $pct % · ${formatBytes(task.downloadedBytes)} / ${formatBytes(task.totalBytes)}"),
+                        color = Color(0xFFA9B4C4), fontSize = 11.sp,
+                    )
+                }
+                if (task != null && task.status == TaskStatus.FAILED) {
+                    Text((if (fr) "Échec : " else "Failed: ") + (task.error ?: "?"), color = Color(0xFFFF6B6B), fontSize = 11.sp)
+                }
+                if (task != null && task.status == TaskStatus.DONE && task.savedUri != null) {
+                    Text((if (fr) "Téléchargé : " else "Saved: ") + (task.savedLabel ?: ""), color = Color(0xFF7BD88F), fontSize = 11.sp)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (task == null || task.status == TaskStatus.FAILED || task.status == TaskStatus.CANCELED) {
+                        Button(onClick = { onDownload(item) }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                            Text(if (fr) "Télécharger" else "Download")
+                        }
+                    }
+                    if (task != null && task.status == TaskStatus.DONE && task.savedUri != null) {
+                        Button(onClick = { onLaunch(item, task) }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                            Text(when {
+                                item.fileName?.endsWith(".apk", true) == true -> if (fr) "Installer / Lancer" else "Install / Launch"
+                                else -> if (fr) "Lancer" else "Launch"
+                            })
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -209,121 +1002,4 @@ private fun Badge(text: String, tone: Color? = null) {
     Surface(color = c.copy(alpha = 0.16f), shape = RoundedCornerShape(6.dp)) {
         Text(text, color = c, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
     }
-}
-
-/** One card per downloadable item or built-in section: title, exact label, verdict line, progress, buttons. */
-@Composable
-private fun AppRow(
-    app: StoreApp, v: Verdict, fr: Boolean,
-    prog: Progress?, msg: String?, isInstalled: Boolean, downloading: Boolean,
-    onDownload: () -> Unit, onOpen: () -> Boolean, onPage: (String) -> Unit,
-) {
-    val ctx = LocalContext.current
-    val blocked = v.support == Support.UNSUPPORTED
-    val line = if (fr) v.lineFr else v.lineEn
-    val needs = if (fr) v.needsFr else v.needsEn
-    var showNeeds by remember { mutableStateOf(false) }
-    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(app.title, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
-                Badge(v.label)
-            }
-            Text(if (fr) app.descFr else app.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
-            Text(line, color = when (v.support) { Support.UNSUPPORTED -> Color(0xFFFF6B6B); Support.MAY_WORK -> Color(0xFFFFC857); Support.WORKS -> Color(0xFF7BD88F) }, fontSize = 12.sp)
-            if (blocked) Text(if (fr) "Téléchargement bloqué." else "Download blocked.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            if (prog != null) {
-                val pct = prog.pct
-                if (pct == null) LinearProgressIndicator(Modifier.fillMaxWidth()) else LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
-                Text(if (pct == null) (if (fr) "Recherche de la dernière version…" else "Finding the latest release…") else if (fr) "Téléchargement… $pct %" else "Downloading… $pct %", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-            }
-            if (!msg.isNullOrEmpty()) {
-                val mono = msg.contains("SHA-256")
-                val bad = msg.contains("Échec") || msg.contains("failed") || msg.contains("bloqué") || msg.contains("blocked") || msg.contains("Impossible") || msg.contains("Cannot")
-                Text(msg, color = if (bad) Color(0xFFFF6B6B) else Color(0xFFA9B4C4), fontSize = 11.sp, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default)
-                if (mono) TextButton(onClick = { copy(ctx, msg.substringAfter("SHA-256 ").trim()) }) { Text(if (fr) "Copier le SHA-256" else "Copy SHA-256") }
-            }
-            if (needs.isNotEmpty()) {
-                TextButton(onClick = { showNeeds = !showNeeds }, contentPadding = PaddingValues(0.dp)) { Text(if (showNeeds) (if (fr) "Masquer les prérequis" else "Hide requirements") else (if (fr) "Prérequis" else "Requirements"), fontSize = 12.sp) }
-                if (showNeeds) Text(needs, color = Color(0xFFA9B4C4), fontSize = 12.sp)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                when (app.mode) {
-                    Mode.DOWNLOAD -> Button(onDownload, enabled = !blocked && !downloading && prog == null, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text(when {
-                            isInstalled -> if (fr) "Réinstaller" else "Reinstall"
-                            downloading || prog != null -> if (fr) "Téléchargement…" else "Downloading…"
-                            else -> if (fr) "Télécharger" else "Download"
-                        })
-                    }
-                    Mode.LINK -> Button(onDownload, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text(when { app.id == "limbo" -> if (fr) "Télécharger" else "Download"; blocked -> if (fr) "Lien officiel" else "Official link"; else -> if (fr) "Ouvrir la page" else "Open page" })
-                    }
-                    Mode.DEVELOPMENT -> Button(onDownload, enabled = false, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text("En développement") }
-                    Mode.BUILTIN -> Button(onDownload, enabled = !blocked, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text(when (app.id) {
-                            "harmony" -> if (fr) "Ouvrir le moteur" else "Open engine"
-                            "firmware" -> if (fr) "Ouvrir le catalogue" else "Open catalogue"
-                            else -> if (fr) "Ouvrir" else "Open"
-                        })
-                    }
-                }
-                if (app.mode != Mode.BUILTIN && isInstalled && app.pkg != null) Button(onClick = { onOpen() }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(if (fr) "Ouvrir" else "Open") }
-                TextButton(onClick = { onPage(app.page) }) { Text("GitHub") }
-            }
-            if (app.links.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((name, url) in app.links) TextButton(onClick = { onPage(url) }) { Text(name) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SystemSection(
-    apps: List<StoreApp>, v: Verdict, fr: Boolean, installed: (StoreApp) -> Boolean,
-    progress: Map<String, Progress?>, messages: Map<String, String>,
-    onDownload: (StoreApp, Verdict) -> Unit, onOpen: (StoreApp) -> Boolean, onPage: (String) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (fr) v.lineFr else v.lineEn, color = when (v.support) { Support.UNSUPPORTED -> Color(0xFFFF6B6B); Support.MAY_WORK -> Color(0xFFFFC857); Support.WORKS -> Color(0xFF7BD88F) }, fontSize = 12.sp)
-        AppList(apps, v, fr, installed, progress, messages, onDownload, onOpen, onPage)
-    }
-}
-
-@Composable
-private fun AppList(
-    apps: List<StoreApp>, v: Verdict, fr: Boolean, installed: (StoreApp) -> Boolean,
-    progress: Map<String, Progress?>, messages: Map<String, String>,
-    onDownload: (StoreApp, Verdict) -> Unit, onOpen: (StoreApp) -> Boolean, onPage: (String) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (app in apps) AppRow(app, v, fr, progress[app.id], messages[app.id], installed(app), downloading = progress[app.id] != null, onDownload = { onDownload(app, v) }, onOpen = { onOpen(app) }, onPage = onPage)
-    }
-}
-
-/** A row that cannot run directly on a stock phone: plain text, "En développement" disabled button, official links. */
-@Composable
-private fun SpecialSection(app: StoreApp, v: Verdict, fr: Boolean, onPage: (String) -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(app.title, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
-                Badge(v.label)
-            }
-            Text(if (fr) app.descFr else app.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
-            Text(if (fr) v.lineFr else v.lineEn, color = Color(0xFFFF6B6B), fontSize = 12.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = { }, enabled = false, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text("En développement") }
-                for ((name, url) in app.links) TextButton(onClick = { onPage(url) }) { Text(name) }
-                TextButton(onClick = { onPage(app.page) }) { Text("GitHub") }
-            }
-        }
-    }
-}
-
-private fun copy(c: Context, s: String) {
-    val cm = c.getSystemService(ClipboardManager::class.java)
-    cm.setPrimaryClip(ClipData.newPlainText("sha256", s))
 }

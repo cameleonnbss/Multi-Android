@@ -3,91 +3,54 @@
 </p>
 
 <p align="center">
-  <b>Multi-Android</b> — HarmonyOSをAndroidスマホで動かすDroidmonyの拡張フォークです。rootも仮想マシンも使いません。
+  HarmonyOS、iOS（iDroid）、Android、Linux、Windows を Android スマホで動かす。1 つのアプリ、1 つのパッケージ、1 つの APK。
 </p>
 
 <p align="center">
-  <a href="#はじめかた">はじめかた</a> ·
-  <a href="docs/devices.md">対応するスマホ</a> ·
-  <a href="#仕組み">仕組み</a> ·
-  <a href="docs/building.md">ビルド</a> ·
-  <a href="README.md">English</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.zh.md">简体中文</a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License: AGPL-3.0"></a>
+  <a href="https://github.com/cameleonnbss/Multi-Android/releases"><img src="https://img.shields.io/github/v/release/cameleonnbss/Multi-Android?include_prereleases&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Android%2012%2B%20%C2%B7%20arm64-3ddc84?logo=android&logoColor=white" alt="Platform: Android 12+ · arm64">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <b>日本語</b> · <a href="README.zh.md">简体中文</a>
 </p>
 
 ---
 
-**Multi-Android** は [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) のコミュニティフォークです。Droidmonyのライセンス（AGPL-3.0）とクレジット、ランタイムはそのままに、より多くのスマホへの対応を目指します。Snapdragon/Adreno搭載機、MediaTek Dimensity + Mali/Immortalis搭載機（最初の対象は Vivo X200 Pro、PD2405 / V2405A、Dimensity 9400 MT6991 + Immortalis-G925 MC12）を対象とし、動かないスマホについても理由をはっきり示します。HarmonyOSと [iDroid](https://github.com/tiann/iDroid)（Android上のiOS）、Linux、Windowsを1つの入口から選べるハブアプリも追加します。
+## Multi-Android とは
 
-Droidmonyは、HUAWEI純正のHarmonyOS 7をAndroidスマホで起動します。プログラムはスマホのCPUで直接動き、カーネルの役目はDroidmonyのランタイムが引き受けます。Pura 70 Pro+のHarmonyOSに加えて、MateBook ProのデスクトップHarmonyOSも動きます。
+Multi-Android は、すべてのシステムを 1 つにまとめた Android アプリです。パッケージは `com.cameleonnbss.multiandroid`、APK は 1 つだけです。AGPL-3.0 の HarmonyOS エンジンの上流プロジェクトを基にしたフォークです。
 
-> **開発中です。** 動かない機能や表示の不具合が残っています。Snapdragon搭載スマホに対応しています。Mali・ImmortalisのGPUは試験中です（[一覧](docs/mali.md)）。Xiaomi 15T Pro（Dimensity 9400+、Immortalis-G925 MC12）では起動し、初期設定、ロック画面、ホーム画面、設定が表示できます。Vivo X200 Pro（Dimensity 9400、Immortalis-G925 MC12）は同じ経路で動く見込みですが、まだ試していません。詳しくは [対応するスマホ](docs/devices.md) をご覧ください。
+- **権限オンボーディング**：初回起動時に通知（ダウンロード進捗）、ファームウェア保存（`Downloads/Multi-Android`）、アプリインストール（AEmulator と iDroid 用）を、短い説明とともに適切なタイミングで求めます。ホーム画面から再設定できます。
+- **ホーム画面**：HarmonyOS、iOS、Android、Linux、Windows の 5 つのプラットフォームカードを表示します。カードをタップすると各ページへ移動します。
+- **プラットフォームページ**：公式ソースからダウンロードできるファームウェアとアプリを一覧表示し、**ダウンロード**ボタン、リアルタイムの進捗、準備完了時の**起動**ボタンを備えます。内蔵の HarmonyOS エンジンと 32 ソースのカタログもここから利用できます。
 
-## できること
+互換性ラベルは **Compatible**、**Peut fonctionner**、**Incompatible** の 3 つだけです。Incompatible の項目は短い理由とともにダウンロードをブロックします。
 
-- **複数のコンテナ。** スマホ用とデスクトップ用のHarmonyOSを並べて、アプリもデータも別々に持てます。
-- **GPU描画。** 画面、ガラス表現、WebGLをスマホのGPUで描きます。120Hzの画面にも対応しています。
-- **音とカメラ。** HarmonyOSから、Androidのスピーカー、マイク、カメラを使えます。
-- **Androidと連動。** ネットワーク、SIMの状態、電池、画面の明るさ、時計、タイムゾーンはAndroidに合わせて変わります。
-- **`.hap` をインストール。** 未署名でも、Droidmonyがスマホ上で署名して入れます。
-- **システムの編集。** 型番やシリアル番号を変えたり、rootシェルやログ、HUAWEI純正のリカバリーを開いたりできます。
-- **3本指メニュー。** 上からスワイプすると、PC配列のキーボード、パフォーマンス表示、電源メニューが出ます。画面上のボタンでも開けます。
+## プラットフォーム
 
-## 未対応・これから
+| プラットフォーム | ページの内容 |
+|---|---|
+| **HarmonyOS** | 内蔵エンジンと HUAWEI サーバーからのファームウェアダウンロード（スマホ 7 GB、デスクトップ 12 GB）。ボタン 1 つでエンジンを起動します。別 APK は不要です。 |
+| **iOS** | iDroid（`dev.idroid.panel`）を公式 GitHub リリースからワンタップで取得し、ページから起動します。iOS ファームウェアは iDroid 内で取得します。 |
+| **Android** | AEmulator（`app.aemu`、公式 `app.aemu.apk`、GPL-3.0）をワンタップで取得。LineageOS、Evolution X、/e/OS、GrapheneOS、crDroid、Samsung、Vivo OriginOS、Xiaomi、OPPO、OnePlus、Nothing、Honor、Huawei、Google Pixel、AOSP GSI など 32 の公式ソースを内蔵し、ZIP、tar.md5、tgz、イメージを直接ダウンロードして SHA-256 を確認します。 |
+| **Linux** | DroidLux、Termux、DroidNative、Linux-For-Android、Andronix、UserLAnd、proot-distro を直接ダウンロードまたは公式ページから利用します。 |
+| **Windows** | Winlator と Mobox で Windows アプリとゲームを実行します。完全な Windows は Incompatible で、無効な **「En développement」** ボタンを表示します。 |
 
-これから取り組みたいものです。順番は決めていません。協力も歓迎します。
+## インストール
 
-- **Adrenoと、新しいMali・Immortalis以外のGPU。** XclipseやPowerVRを積んだスマホと、G57・G68・G77・G78などの古いMaliではまだ動きません（[一覧と理由](docs/devices.md)、[Maliの詳細](docs/mali.md)）。
-- **AppGalleryからのダウンロード。** HUAWEIの実機だけが持つ証明書を求められるため、使えません。HUAWEI IDのログインはできます。アプリは `.hap` ファイルをDroidmonyからインストールできます。
-- **通話とSMS。** SIMの状態は表示されますが、HarmonyOSから電話やSMSは使えません。
-- **Bluetooth、NFC、位置情報。**
-- **モーションセンサー、振動、指紋認証。**
-- **USB。** USB端子につないだ機器は、HarmonyOSからは見えません。キーボードとマウスだけは、Android経由で使えます。デバッグはWi-Fi経由だけで、まだ十分に試していません。
-- **スリープ中のアラーム。** HarmonyOSからAndroidのスリープを解除できません。
-- **HarmonyOS内からのシステム更新。** 正しく更新できるかどうかは、まだ確認していません。
-- **カメラの撮影モード。** ポートレート、夜景、プロの各モードで撮っても、通常の写真と同じ仕上がりになります。
-- **HDR。** オンにできますが、まだ試験中です。
-- **複数コンテナの同時起動。** コンテナはいくつでも作れますが、動かせるのは1つずつです。
-- **ほかの機種のファームウェア。** 試したのはPura 70 Pro+とMateBook Proだけです。
+1. [リリースページ](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.1) を開き、唯一の APK **`Multi-Android-0.3.1.apk`** をインストールします。SHA-256 は同じリリースの `SHA256SUMS` にあります。
+2. **Multi-Android** を開き、権限の説明を読んで通知とストレージを許可します。アプリのインストールも同時に許可できます。
+3. ホーム画面でプラットフォームを選択し、ページで **ダウンロード** をタップします。進捗を確認し、準備ができたら **起動** をタップします。ファームウェアは AEmulator がインストールされていればそこで開き、APK は Android のインストーラーを開きます。
+4. プラットフォームページ右上の **Téléchargements** で一時停止、再開、削除、完了ファイルを開く操作ができます。
 
-## 仕組み
+> GitHub Actions のビルドは一時的なデバッグ鍵で署名されます。このバージョンをインストールする前に古い Multi-Android APK をアンインストールしてください。エンジンのコンテナも一緒に削除されます。
 
-HarmonyOSのプロセスは、1つずつがアプリの中の普通のLinuxプロセスとして動きます。Androidのカーネルに無い機能や、アプリには許されないシステムコールは、Droidmonyのランタイムが代わりに処理します。
+## ライセンスとクレジット
 
-描画はMesaのTurnipドライバ（Adreno）かPanVKドライバ（Mali・Immortalis、Armのkbaseカーネルドライバ）にHarmonyOS用の層を重ねて、スマホのGPUに渡します。画面、タッチ、音、動画、カメラ、Wi-Fi、SIMは専用のドライバがAndroidにつなぎます。
+Multi-Android は [AGPL-3.0 ライセンス](LICENSE) で公開されています。他のプロジェクトの成果を基にしており、[THIRD_PARTY.md](THIRD_PARTY.md) に記載しています：AGPL-3.0 の上流 HarmonyOS エンジンプロジェクトと貢献者、Mali GPU ポートの [adamk324](https://github.com/adamk324)、[iDroid](https://github.com/tiann/iDroid)、[AEmulator](https://github.com/uxazu/AEmulator)、DroidLux、Andronix、Linux-For-Android、DroidNative、Termux + proot-distro、UserLAnd、Winlator、Mobox。
 
-詳しくは [docs/how-it-works.md](docs/how-it-works.md)（英語）へ。
+## 免責事項
 
-## はじめかた
-
-1. [リリース](https://github.com/cameleonnbss/Multi-Android/releases)からAPKをダウンロードして、インストールします。[自分でビルド](docs/building.md)することもできます。
-2. Droidmonyを開き、初回セットアップで電池とプロセス数の制限を外します。HarmonyOSは100個以上のプロセスを使います。
-3. コンテナを作ります。ファームウェアはアプリがHUAWEIのサーバーからダウンロードします（7GB、デスクトップは12GB）。手持ちのアップデートファイルも使えます。コンテナの作成には13GB（デスクトップは22GB）の空き容量が必要です。
-4. 起動して、初期設定を進めます。
-
-Android 12以降、カーネル4.19以上が必要です。**新しいMali・MediaTekスマホでの初回起動は、スマホが再起動することがあります。** ほかのアプリの作業を先に保存してください。対応機種は [docs/devices.md](docs/devices.md) をご覧ください。
-
-## ハブアプリ
-
-`hub/` には別APKの「Multi-Android」ハブアプリがあります。最初に電池・バックグラウンド・子プロセス制限・権限・不明なアプリのインストールを一度だけ設定し、その後「システムを選ぶ」画面で HarmonyOS、iOS（iDroid）、Linux、Windows、Androidの情報を選べます。APKは各プロジェクトの公式GitHubリリースから直接ダウンロードし、SHA-256を表示します。ファームウェアは各エンジンが配布元から直接取得し、ハブはファームウェアを同梱・再配布しません。
-
-## 参加する
-
-不具合、要望、スマホでの動作報告は[issue](https://github.com/cameleonnbss/Multi-Android/issues/new/choose)へお願いします。プルリクエストの送り方は[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)にあります。アプリの翻訳も受け付けています（[翻訳のしかた](docs/translating.ja.md)）。脆弱性は[非公開で報告](SECURITY.md#セキュリティ)してください。
-
-## 権利表記
-
-Droidmonyは独立したプロジェクトで、HuaweiやGoogleとは関係ありません。HarmonyOS、HUAWEI、Pura、MateBook、AppGalleryはHuaweiの商標、AndroidはGoogle LLCの商標です。Multi-Androidは独立したフォークで、Huawei、Google、Vivo、MediaTek、Arm、Appleとは関係ありません。このリポジトリにHUAWEIのファームウェアやAppleのソフトウェアは含まれていません。
-
-アイコンのドロイドは、Googleが作成・公開したAndroidロボットを改変したもので、[クリエイティブ・コモンズ 表示3.0](https://creativecommons.org/licenses/by/3.0/)に従って使っています。
-
-## ライセンス
-
-[AGPL-3.0](LICENSE)。他の人の成果物はそれぞれのライセンスに従います（[THIRD_PARTY.md](THIRD_PARTY.md)）。
-
-## 謝辞
-
-Droidmonyは[iDroid](https://github.com/tiann/iDroid)に着想を得ました。Droidmonyを作ったNarYukiと貢献者の皆さんに心から感謝いたします。
-
-Mali GPUへの移植は[adamk324](https://github.com/adamk324)によるものです。MesaのPanVKと、Armのカーネルドライバ向けの[panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android)のパッチを土台にしています。
+Multi-Android は独立したプロジェクトであり、Huawei、Google、Apple、Vivo、MediaTek、Arm とは関係ありません。HarmonyOS、HUAWEI、Pura、MateBook、AppGallery は Huawei の商標、Android は Google LLC の商標、iOS は Apple Inc. の商標です。このリポジトリには HUAWEI のファームウェア、Apple のソフトウェア、Google の独自イメージは含まれていません。

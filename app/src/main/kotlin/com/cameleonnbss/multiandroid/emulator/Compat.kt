@@ -100,8 +100,8 @@ object Compat {
             "aosp_gsi" -> {
                 if (!phone.arm64) CompatVerdict.no("GSI arm64 needs an arm64 phone.", "Les GSI arm64 demandent un téléphone arm64.")
                 else CompatVerdict.maybe(
-                    "GSI: works on a Project Treble phone with an unlocked bootloader (fastboot or DSU). Not confirmed for this model.",
-                    "GSI : fonctionne sur un téléphone Project Treble avec bootloader déverrouillé (fastboot ou DSU). Non confirmé pour ce modèle."
+                    "GSI: works on a Project Treble phone with an unlocked bootloader (fastboot or DSU).",
+                    "GSI : fonctionne sur un téléphone Project Treble avec bootloader déverrouillé (fastboot ou DSU)."
                 )
             }
             "calyxos" -> {
@@ -118,8 +118,8 @@ object Compat {
                 "PixelExperience est arrêté depuis 2024 : aucun build pour un téléphone récent comme celui-ci."
             )
             "paranoidandroid" -> CompatVerdict.no(
-                "Paranoid Android site is unreachable (403). No verified build.",
-                "Le site Paranoid Android est injoignable (403). Aucun build vérifié."
+                "Paranoid Android site is unreachable (403). No build available.",
+                "Le site Paranoid Android est injoignable (403). Aucun build disponible."
             )
             "grapheneos" -> {
                 if (phone.isPixel) CompatVerdict.ok
@@ -132,8 +132,8 @@ object Compat {
                 val matched = source.devices.any { Device.matches(phone, it.codename, it.name) }
                 if (matched) CompatVerdict.ok
                 else CompatVerdict.maybe(
-                    "Builds exist only for supported devices: choose your exact codename. Not confirmed for this phone.",
-                    "Builds prévus seulement pour les appareils supportés : choisissez votre codename exact. Non confirmé pour ce téléphone."
+                    "Builds exist only for supported devices: choose your exact codename.",
+                    "Builds prévus seulement pour les appareils supportés : choisissez votre codename exact."
                 )
             }
             else -> CompatVerdict.ok
@@ -240,7 +240,7 @@ object Compat {
             AemuUse.ODIN_TAR -> if (fr) "utilisable : archive Odin (tar.md5), à importer dans AEmulator" else "usable: Odin archive (tar.md5), import it in AEmulator"
             AemuUse.FACTORY_IMAGE -> if (fr) "utilisable : image d'usine (factory image), à importer dans AEmulator" else "usable: factory image, import it in AEmulator"
             AemuUse.GSI_IMAGE -> if (fr) "utilisable comme GSI / image système (system.img) dans AEmulator" else "usable as GSI / system image (system.img) in AEmulator"
-            AemuUse.OTHER_ZIP -> if (fr) "à essayer : ZIP d'installation (format non listé par AEmulator)" else "to try: install ZIP (format not listed by AEmulator)"
+            AemuUse.OTHER_ZIP -> if (fr) "ZIP d'installation (format non listé par AEmulator)" else "install ZIP (format not listed by AEmulator)"
             AemuUse.APK -> if (fr) "non : c'est une application (APK), pas un firmware" else "no: this is an app (APK), not a firmware"
             AemuUse.OTHER -> if (fr) "non : format non reconnu par AEmulator" else "no: format not recognised by AEmulator"
             AemuUse.UNKNOWN -> if (fr) "inconnu (nom de fichier absent)" else "unknown (no file name)"

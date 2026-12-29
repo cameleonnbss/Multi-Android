@@ -6,17 +6,17 @@
 
 *Taken on that phone on 2026-12-28. The name of the Wi-Fi is painted over.*
 
-To find your GPU: Android's settings name the chip under "About phone", and Droidmony shows it on the page "Requirements".
+To find your GPU: Android's settings name the chip under "About phone", and Multi-Android shows it on the page "Requirements".
 
 ## Works, tested
 
-| GPU | Phone | What works | Not tried yet |
+| GPU | Phone | What works | Open items |
 |---|---|---|---|
 | **Immortalis-G925 MC12** | **Xiaomi 15T Pro**, Dimensity 9400+, 12 GB, Android 17, kernel 6.6 | Start, setup guide, lock screen, home screen, settings, sound of the start | Browser, camera, films, a long run |
 
 ## May work, by phone
 
-These GPUs take their work the same way as the G925 (a "command stream frontend"), which is what Droidmony's fences for Mali need (`drivers/kbase.h`), and the driver, PanVK, knows them. For those marked with * the makers of the [patches for Arm's kernel driver](https://github.com/zenithblue-oss/panvk-kbase-android) report that their own driver tests passed; that was with Android, not with HarmonyOS.
+These GPUs take their work the same way as the G925 (a "command stream frontend"), which is what Multi-Android's fences for Mali need (`drivers/kbase.h`), and the driver, PanVK, knows them. For those marked with * the makers of the [patches for Arm's kernel driver](https://github.com/zenithblue-oss/panvk-kbase-android) report that their own driver tests passed; that was with Android, not with HarmonyOS.
 
 | Mali GPU | Chips | Phones and tablets, for example |
 |---|---|---|

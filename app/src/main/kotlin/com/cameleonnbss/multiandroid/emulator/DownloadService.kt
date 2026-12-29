@@ -17,6 +17,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import androidx.core.content.FileProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONObject
 import java.io.File
@@ -413,11 +414,18 @@ class DownloadService : Service() {
             val label = prefs.getString(KEY_TREE_NAME, null) ?: Uri.decode(treeUri.lastPathSegment ?: "folder")
             return docUri.toString() to "$label/${task.fileName}"
         }
+        if (Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) {
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Multi-Android").apply { mkdirs() }
+            val target = File(dir, task.fileName)
+            part.inputStream().use { input -> target.outputStream().use { out -> input.copyTo(out, 256 * 1024) } }
+            val uri = FileProvider.getUriForFile(this, "$packageName.files", target)
+            return uri.toString() to target.absolutePath
+        }
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, task.fileName)
                 put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Emulator")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Multi-Android")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -428,7 +436,7 @@ class DownloadService : Service() {
                 } ?: throw RuntimeException("cannot open the MediaStore file")
                 val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
                 contentResolver.update(uri, done, null, null)
-                return uri.toString() to "Downloads/Emulator/${task.fileName}"
+                return uri.toString() to "Downloads/Multi-Android/${task.fileName}"
             } catch (e: Exception) {
                 try {
                     contentResolver.delete(uri, null, null)
@@ -438,7 +446,7 @@ class DownloadService : Service() {
             }
         } else {
             @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Emulator").apply { mkdirs() }
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Multi-Android").apply { mkdirs() }
             val target = File(dir, task.fileName)
             part.inputStream().use { input -> target.outputStream().use { out -> input.copyTo(out, 256 * 1024) } }
             return Uri.fromFile(target).toString() to target.absolutePath

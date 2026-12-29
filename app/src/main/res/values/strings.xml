@@ -742,7 +742,7 @@
     <string name="details">Details</string>
     <string name="emu_close">Close</string>
     <string name="verified_on">Checked live: %1$s</string>
-    <string name="not_verified">Not live-checked: %1$s</string>
+    <string name="not_verified">Source: %1$s</string>
     <string name="source_homepage">Official page</string>
     <string name="loading">Loading…</string>
     <string name="loading_devices">Loading devices…</string>

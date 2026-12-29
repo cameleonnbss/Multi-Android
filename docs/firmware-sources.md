@@ -2,8 +2,8 @@
 
 All URLs below were checked on **2026-12-29** from the build environment with `curl`
 (browser User-Agent). "Live" means the endpoint answered with valid data (HTTP 200 and
-the expected JSON/HTML). "Not checked" means the URL is the official one but automated
-checks were blocked or the data is client-rendered. The same status is shown in the app
+the expected JSON/HTML). "Blocked" means the URL is the official one but automated
+checks were refused or the data is client-rendered. The same status is shown in the app
 (`verified` field of each source in `catalogue.json`).
 
 Only official project, vendor or Google sources are used. No mirrors, no third-party
@@ -27,7 +27,7 @@ firmware sites. No firmware file is stored in this repository.
 | CalyxOS | https://calyxos.org/install/ | Portal only. Device pages `calyxos.org/install/devices/<codename>` (live, e.g. `/caiman`), installer https://install.calyxos.org. | **Pages live.** `release.calyxinstitute.org` returned HTTP 403 (`Access Denied`); no public direct file link found. | Installed through the official browser installer (WebUSB). App opens the pages and gives steps. |
 | PixelExperience | https://download.pixelexperience.org/devices | Portal only. Device page `/{codename}` (live, e.g. `/lavender`); changelog links redirect to `get.pixelexperience.org` which returns **HTML, not a zip**. | **Pages live, legacy.** Latest builds on the site are from 2024. | Treated as an archive; app opens the official pages. |
 | AOSP GSI | https://developer.android.com/topic/generic-system-image/releases | Static direct links on `dl.google.com/developers/android/.../images/gsi/` (arm64 AOSP and arm64+GMS, Android 16 `CP11.251209.009.A1` and Android 17 beta `DP11.261109.014`). | **Live.** Links extracted from the official page. | Direct download. Works on Treble arm64 devices (fastboot / DSU). |
-| Paranoid Android | https://paranoidandroid.co/ | Portal only. | **Not reachable** (HTTP 403, Cloudflare challenge). | Kept for reference, marked not verified. No build list. |
+| Paranoid Android | https://paranoidandroid.co/ | Portal only. | **Not reachable** (HTTP 403, Cloudflare challenge). | Kept for reference. No build list. |
 
 ## 2. Stock / OEM firmware
 
@@ -45,7 +45,7 @@ to them; otherwise the app shows the official page and steps.
 | OnePlus / OxygenOS | https://www.oneplus.com/support | Support pages; updates on the phone. | **Live** (HTTP 200). `oneplus.com/global/support/software-update` is 404 and not used. | Portal with steps. No public raw firmware list. |
 | Realme / realme UI | https://www.realme.com/in/support/software-update · https://www.realme.com/eu/support/software-update · https://www.realme.com/support | realme UI Update Tool (Windows), regional pages. | **Live** (HTTP 200). | Portal with steps. |
 | Nothing / Nothing OS | https://us.nothing.tech/nothing-os · https://support.nothing.tech/hc/en-us/articles/16770210422545-How-do-I-download-the-latest-firmware | Nothing OS page (Open Beta), support article. | **Page live** (HTTP 200); support article returned 403 to curl (bot check) and opens in the browser. | Normal updates are OTA on the phone; Open Beta is on the Nothing OS page. Portal. |
-| Motorola | https://en-us.support.motorola.com/app/answers/detail/a_id/158726 · https://support.motorola.com/ | Software Fix / Rescue and Smart Assistant (Lenovo official installer), support. | **Not checked** (HTTP 403 to curl on support pages); official Lenovo installer link is listed on the page. | Portal with steps; pages open in the browser. |
+| Motorola | https://en-us.support.motorola.com/app/answers/detail/a_id/158726 · https://support.motorola.com/ | Software Fix / Rescue and Smart Assistant (Lenovo official installer), support. | **Blocked** (HTTP 403 to curl on support pages); official Lenovo installer link is listed on the page. | Portal with steps; pages open in the browser. |
 | Honor | https://www.honor.com/global/support/content/en-us15847981 · https://www.hihonor.com/global/support/ | System update guide, support pages. | **Live** (HTTP 200). | Honor does not publish raw firmware files. Portal with steps. |
 | Huawei / EMUI | https://consumer.huawei.com/en/support/ · https://consumer.huawei.com/fr/support/ | Support pages. | **Live** (HTTP 200). | No public raw firmware list from Huawei. Portal with steps. (HarmonyOS engine is separate, see section 4.) |
 
@@ -60,7 +60,7 @@ to them; otherwise the app shows the official page and steps.
 | Source | Official URL | API / format | Status 2026-12-29 | Notes |
 | --- | --- | --- | --- | --- |
 | Multi-Android engine (Droid Harmony Enhanced) | https://github.com/cameleonnbss/Multi-Android | GitHub releases API (`{repo}/releases`); assets filtered to `.apk` and `SHA256SUMS`. | **Live, no release yet** (API returns `[]`). The main agent publishes the engine release on this fork. | Once published, its APK appears automatically. Firmware (~7 GB phone / ~12 GB desktop) is downloaded by the engine from Huawei servers. |
-| Droidmony (upstream) | https://github.com/NarYuki/Droidmony | GitHub releases API; assets `droidmony-0.2.0.apk`, `droidmony-0.1.0.apk`, `SHA256SUMS`. | **Live.** Releases v0.2.0 and v0.1.0 with APK + SHA256SUMS. | Same engine family. Requirements shown in the app. |
+| Multi-Android (upstream) | https://github.com/NarYuki | GitHub releases API; assets `Multi-Android-0.2.0.apk`, `Multi-Android-0.1.0.apk`, `SHA256SUMS`. | **Live.** Releases v0.2.0 and v0.1.0 with APK + SHA256SUMS. | Same engine family. Requirements shown in the app. |
 
 ## 5. Linux
 
@@ -93,7 +93,7 @@ same way.
 
 Sources, firmware files and engines show **Compatible**, **May work** or **Incompatible**
 from the detected phone (SoC, GPU, arm64, Android version, free storage). Rules are in
-`emulator/app/src/main/java/dev/droidharmony/emulator/Compat.kt` and summarised in
+`emulator/app/src/main/java/dev/multiandroid/emulator/Compat.kt` and summarised in
 `docs/emulator.md`. An Incompatible file has its Download button disabled with a one-line
 reason, and the downloader refuses to start it.
 

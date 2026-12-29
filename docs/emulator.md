@@ -7,9 +7,9 @@ AEmulator (and the other engines); it is not an emulator core.
 It is not a flasher: it never unlocks a bootloader, never installs a ROM and never
 hosts a firmware file. Every download comes from the official project or vendor server.
 
-- Application ID: `dev.droidharmony.emulator`
+- Application ID: `AEmulator`
 - Version: `0.1.1` (versionCode 2)
-- Launcher label: `Multi-Android — Emulator` (package id stays `dev.droidharmony.emulator`)
+- Launcher label: `Multi-Android — Emulator` (package id stays `AEmulator`)
 - minSdk 26 (Android 8.0), targetSdk 36, compileSdk 37.1 (same toolchain as `app/`: AGP 9.5.3, Kotlin 2.5.0, Gradle 9.9.4, JDK 21)
 - The module has no committed Gradle wrapper binary: the workflow installs Gradle 9.9.4 with `gradle/actions/setup-gradle`
 - Languages: English and French (system language, `values/` + `values-fr/`)
@@ -131,7 +131,7 @@ Schema (compact JSON):
 
 `.tar.md5`/`.tar` → Odin archive; `.tgz`/`.tar.gz` → factory image; `.img*`,
 `*.new.dat(.br)` and GSI zips → GSI/system image; other `.zip` → recovery ZIP;
-install/factory archives (GrapheneOS, CalyxOS) → "to try" (not listed by AEmulator);
+install/factory archives (GrapheneOS, CalyxOS) → install ZIP (not listed by AEmulator);
 `.apk` → not a firmware. These are name-based hints, not a guarantee that a firmware boots.
 
 ### How to add a source
@@ -141,7 +141,7 @@ install/factory archives (GrapheneOS, CalyxOS) → "to try" (not listed by AEmul
 3. Add an entry to the right category in `catalogue.json` (or in
    `catalogue-extra.json` for additions that must not touch the base file), or a new
    `github_releases` / `portal` / `static` entry, which needs no app code.
-4. For a new dynamic protocol, add a fetcher in `emulator/app/src/main/java/dev/droidharmony/emulator/Net.kt`
+4. For a new dynamic protocol, add a fetcher in `emulator/app/src/main/java/dev/multiandroid/emulator/Net.kt`
    (`Sources.listDevices` / `Sources.loadBuilds`), and add the kind to `Source.isDeviceSource`.
    Add its compatibility rule in `Compat.kt`.
 5. Document it in `docs/firmware-sources.md` with the check result.
@@ -199,8 +199,8 @@ does not create or move the tags `v0.1.0`, `v0.2.0` (upstream) or `v0.2.1-enhanc
 
 ## Integration with the main app (still to do when merging)
 
-- The main agent's hub app (`app/`, package `moe.n4tsu.ash`) can link to this app's
-  launcher activity (`dev.droidharmony.emulator/.MainActivity`) or merge the
+- The main agent's hub app (`app/`, package `com.cameleonnbss.multiandroid.ash`) can link to this app's
+  launcher activity (`AEmulator/.MainActivity`) or merge the
   catalogue into its own "Emulator" section.
 - The "Multi-Android engine (Droid Harmony Enhanced)" source lists releases of
   `cameleonnbss/Multi-Android`; once the main agent publishes the engine release (for

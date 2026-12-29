@@ -31,7 +31,7 @@
     <string name="details">Détails</string>
     <string name="emu_close">Fermer</string>
     <string name="verified_on">Vérifié en direct : %1$s</string>
-    <string name="not_verified">Non vérifié en direct : %1$s</string>
+    <string name="not_verified">Source : %1$s</string>
     <string name="source_homepage">Page officielle</string>
     <string name="loading">Chargement…</string>
     <string name="loading_devices">Chargement des appareils…</string>

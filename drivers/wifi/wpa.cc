@@ -1,5 +1,5 @@
 // libwpa.z.so, the part of HarmonyOS that logs in to a Wi-Fi network (wpa_supplicant's place). Android did that already: joining the network Android is on succeeds, any other fails.
-// The password that HarmonyOS passes along is neither checked nor kept: this program has no radio to try it on, and Android does not tell its own.
+// The password that HarmonyOS passes along is neither checked nor kept: this program has no radio to test it on, and Android does not tell its own.
 #include "air.h"
 #include <sys/socket.h>
 #include <sys/un.h>

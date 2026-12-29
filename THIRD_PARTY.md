@@ -1,6 +1,6 @@
 # Work of others
 
-Droidmony itself is under the [AGPL-3.0](LICENSE). What is listed here keeps its own licence, and so do the changes to it: `chip/msh.patch` is Apache 2.0, `drivers/mesa/mesa.patch` MIT.
+Multi-Android itself is under the [AGPL-3.0](LICENSE). What is listed here keeps its own licence, and so do the changes to it: `chip/msh.patch` is Apache 2.0, `drivers/mesa/mesa.patch` MIT.
 
 The app shows the full list with all texts under Settings › Licenses, from `app/src/main/assets/licenses/`.
 

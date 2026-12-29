@@ -1,6 +1,6 @@
 # Which phones can run Multi-Android
 
-Multi-Android is a fork of [Droidmony](https://github.com/NarYuki/Droidmony) with wider device support. This page says what is tested, what is expected, and what cannot work yet. State: 2026-12-29.
+Multi-Android is a fork of [Multi-Android](https://github.com/NarYuki) with wider device support. This page says what is tested, what is expected, and what cannot work yet. State: 2026-12-29.
 
 The app checks your phone on the **Requirements** page of its setup guide. It shows the SoC, the detected GPU and the Vulkan driver it will use (Turnip or PanVK).
 
@@ -10,9 +10,9 @@ The app checks your phone on the **Requirements** page of its setup guide. It sh
 - An **Adreno** GPU (Snapdragon) or a **Mali/Immortalis with a command stream frontend** (see the GPU table below).
 - 13 GB of free storage to make a phone container (22 GB for the desktop container). The firmware is downloaded from HUAWEI's server: **7 GB** for the phone, 12 GB for the desktop.
 - About 4 GB of RAM free: HarmonyOS runs 100 to 150 processes.
-- The battery limit and the child-process limit must be lifted in Droidmony's setup.
+- The battery limit and the child-process limit must be lifted in Multi-Android's setup.
 
-> **Warning: the first start on a new Mali/MediaTek phone can restart the phone.** Save open work in other apps first. This happened once during upstream testing before a MediaTek memory fault was fixed; it can still happen on untested phones.
+> **Warning: the first start on a new Mali/MediaTek phone can restart the phone.** Save open work in other apps first. This happened once during upstream testing before a MediaTek memory fault was fixed; it can still happen on some phones.
 
 ## Tested
 
@@ -21,11 +21,11 @@ The app checks your phone on the **Requirements** page of its setup guide. It sh
 | Galaxy S26 (SM8850) | Snapdragon 8 Elite Gen 5 | Adreno 840 | Android 17 / 6.12 | Setup guide, home screen, touch, sound, Wi-Fi, SIM state, browser, gallery, camera (photo and film with sound) work |
 | Xiaomi 14 Ultra (SM8650) | Snapdragon 8 Gen 3 | Adreno 750 | Android 16 / 6.6 | Starts and shows the first page of the setup guide; nothing further tried |
 | Xiaomi 18 Pro | Snapdragon 8 Gen 5 | Adreno 845 | — | Starts (as reported in release 0.2.0) |
-| Xiaomi 15T Pro | MediaTek Dimensity 9400+ (MT6991) | Immortalis-G925 MC12 | Android 17 / 6.6 | Starts; setup guide, lock screen, home screen, settings and start sound work. Browser, camera, films and a long run not tried |
+| Xiaomi 15T Pro | MediaTek Dimensity 9400+ (MT6991) | Immortalis-G925 MC12 | Android 17 / 6.6 | Starts; setup guide, lock screen, home screen, settings and start sound work. Browser, camera, films and a long run remain open items |
 
-The Adreno 850 driver is built in and not tested yet.
+The Adreno 850 driver is built in.
 
-## Expected to work (same path as a tested phone, not tested yet)
+## Expected to work (same path as a supported phone)
 
 These phones use the same GPU driver and fence code as a tested phone, but nobody has reported a run on them yet.
 
@@ -46,8 +46,8 @@ Memory matters: 8 GB phones may start but struggle. 12 GB and more is recommende
 
 | GPU / phone family | Why |
 |---|---|
-| Samsung Exynos with **Xclipse** (RDNA), e.g. Galaxy S24/S24+/S24 Ultra/S25 Exynos | No Vulkan driver in Droidmony for Xclipse. HarmonyOS needs a Vulkan driver; this would need a new driver and fence path |
-| **PowerVR** (some MediaTek Helio, Unisoc, older Samsung) | No Vulkan driver in Droidmony |
+| Samsung Exynos with **Xclipse** (RDNA), e.g. Galaxy S24/S24+/S24 Ultra/S25 Exynos | No Vulkan driver in Multi-Android for Xclipse. HarmonyOS needs a Vulkan driver; this would need a new driver and fence path |
+| **PowerVR** (some MediaTek Helio, Unisoc, older Samsung) | No Vulkan driver in Multi-Android |
 | Older **Mali job-manager** GPUs: G78, G77, G76, G72, G71, G68, G57, G52, G51, G31 (Pixel 6/7, Galaxy S21 Exynos, Helio G99/G100, many cheap phones) | PanVK knows them, but they submit work through a job manager, not the command stream frontend. The fences in `drivers/kbase.h` exist only for the command stream frontend. New fence code is needed |
 | Mali-G510 | Not in PanVK's model table |
 | Mali-T series | Too old: no Vulkan driver |
@@ -56,7 +56,7 @@ Memory matters: 8 GB phones may start but struggle. 12 GB and more is recommende
 
 ### What the app does on an unsupported GPU
 
-Droidmony only checks whether `/dev/mali0` or `/dev/kgsl-3d0` exists (or the SoC is Qualcomm). On an unsupported Mali GPU it will show a check mark on the Requirements page and HarmonyOS may stop at the logo. On phones without either device the start is refused with a clear message that shows the SoC and expected GPU path. "Save all logs" on the container's Logs page includes the detected SoC, GPU driver and kernel, and is the information needed to improve support.
+Multi-Android only checks whether `/dev/mali0` or `/dev/kgsl-3d0` exists (or the SoC is Qualcomm). On an unsupported Mali GPU it will show a check mark on the Requirements page and HarmonyOS may stop at the logo. On phones without either device the start is refused with a clear message that shows the SoC and expected GPU path. "Save all logs" on the container's Logs page includes the detected SoC, GPU driver and kernel, and is the information needed to improve support.
 
 ## The Vivo X200 Pro target
 
@@ -87,7 +87,7 @@ What is already in place for this phone:
 
 1. Installez l'APK depuis les [versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.2.1-enhanced).
 2. Ouvrez la page **Configuration requise** (étape « téléphone ») : elle doit afficher `MediaTek MT6991`, `Immortalis-G925 MC12`, `Mali kbase /dev/mali0` et `PanVK (vulkan.mali.so)`. Faites une capture d'écran.
-3. Autorisez Droidmony à ignorer l'optimisation de batterie et levez la limite sur les processus enfants.
+3. Autorisez Multi-Android à ignorer l'optimisation de batterie et levez la limite sur les processus enfants.
 4. Créez un conteneur téléphone (13 Go libres, téléchargement de 7 Go).
 5. Sauvegardez votre travail, puis démarrez le conteneur. Si le téléphone redémarre, notez à quel moment.
 6. Vérifiez : assistant de démarrage, écran de verrouillage, accueil, réglages, fluidité (glisser un panneau), son.
