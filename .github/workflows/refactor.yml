@@ -26,6 +26,7 @@ jobs:
       - name: Commit and push
         run: |
           set -e
+          git checkout HEAD -- .github/workflows
           git rm -q tools/merge_all.py.b64 .github/workflows/refactor.yml
           git config user.name "cameleonnbss"
           git config user.email "cameleonnbss@users.noreply.github.com"
