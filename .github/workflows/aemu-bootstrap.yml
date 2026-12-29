@@ -24,6 +24,7 @@ jobs:
           base64 -d "$RUNNER_TEMP/aemu.patch.gz.b64" | gzip -dc > "$RUNNER_TEMP/aemu.patch"
           git apply --check "$RUNNER_TEMP/aemu.patch"
           git apply "$RUNNER_TEMP/aemu.patch"
+          git checkout HEAD -- .github/workflows/multiandroid-release.yml
           rm -f .github/workflows/aemu-bootstrap.yml
           git add -A
           git -c user.name=cameleonnbss -c user.email=cameleonbspro@gmail.com commit -m "Embed AEmulator as :aemu module and start it from the Android page"
