@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/header.svg" alt="Droidmony" width="880">
+  <img src="docs/branding/banner.svg" alt="Multi-Android" width="100%">
 </p>
 
 <p align="center">
-  <b>Droid Harmony Enhanced</b> — HarmonyOSをAndroidスマホで動かすDroidmonyの拡張フォークです。rootも仮想マシンも使いません。
+  <b>Multi-Android</b> — HarmonyOSをAndroidスマホで動かすDroidmonyの拡張フォークです。rootも仮想マシンも使いません。
 </p>
 
 <p align="center">
@@ -12,12 +12,13 @@
   <a href="#仕組み">仕組み</a> ·
   <a href="docs/building.md">ビルド</a> ·
   <a href="README.md">English</a> ·
+  <a href="README.fr.md">Français</a> ·
   <a href="README.zh.md">简体中文</a>
 </p>
 
 ---
 
-**Droid Harmony Enhanced** は [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) のコミュニティフォークです。Droidmonyのライセンス（AGPL-3.0）とクレジット、ランタイムはそのままに、より多くのスマホへの対応を目指します。Snapdragon/Adreno搭載機、MediaTek Dimensity + Mali/Immortalis搭載機（最初の対象は Vivo X200 Pro、PD2405 / V2405A、Dimensity 9400 MT6991 + Immortalis-G925 MC12）を対象とし、動かないスマホについても理由をはっきり示します。HarmonyOSと [iDroid](https://github.com/tiann/iDroid)（Android上のiOS）、Linux、Windowsを1つの入口から選べるハブアプリも追加します。
+**Multi-Android** は [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) のコミュニティフォークです。Droidmonyのライセンス（AGPL-3.0）とクレジット、ランタイムはそのままに、より多くのスマホへの対応を目指します。Snapdragon/Adreno搭載機、MediaTek Dimensity + Mali/Immortalis搭載機（最初の対象は Vivo X200 Pro、PD2405 / V2405A、Dimensity 9400 MT6991 + Immortalis-G925 MC12）を対象とし、動かないスマホについても理由をはっきり示します。HarmonyOSと [iDroid](https://github.com/tiann/iDroid)（Android上のiOS）、Linux、Windowsを1つの入口から選べるハブアプリも追加します。
 
 Droidmonyは、HUAWEI純正のHarmonyOS 7をAndroidスマホで起動します。プログラムはスマホのCPUで直接動き、カーネルの役目はDroidmonyのランタイムが引き受けます。Pura 70 Pro+のHarmonyOSに加えて、MateBook ProのデスクトップHarmonyOSも動きます。
 
@@ -69,7 +70,7 @@ Android 12以降、カーネル4.19以上が必要です。**新しいMali・Med
 
 ## ハブアプリ
 
-`hub/` には別APKの「Droid Harmony Enhanced」ハブアプリがあります。最初に電池・バックグラウンド・子プロセス制限・権限・不明なアプリのインストールを一度だけ設定し、その後「システムを選ぶ」画面で HarmonyOS、iOS（iDroid）、Linux、Windows、Androidの情報を選べます。APKは各プロジェクトの公式GitHubリリースから直接ダウンロードし、SHA-256を表示します。ファームウェアは各エンジンが配布元から直接取得し、ハブはファームウェアを同梱・再配布しません。
+`hub/` には別APKの「Multi-Android」ハブアプリがあります。最初に電池・バックグラウンド・子プロセス制限・権限・不明なアプリのインストールを一度だけ設定し、その後「システムを選ぶ」画面で HarmonyOS、iOS（iDroid）、Linux、Windows、Androidの情報を選べます。APKは各プロジェクトの公式GitHubリリースから直接ダウンロードし、SHA-256を表示します。ファームウェアは各エンジンが配布元から直接取得し、ハブはファームウェアを同梱・再配布しません。
 
 ## 参加する
 
@@ -77,7 +78,7 @@ Android 12以降、カーネル4.19以上が必要です。**新しいMali・Med
 
 ## 権利表記
 
-Droidmonyは独立したプロジェクトで、HuaweiやGoogleとは関係ありません。HarmonyOS、HUAWEI、Pura、MateBook、AppGalleryはHuaweiの商標、AndroidはGoogle LLCの商標です。Droid Harmony Enhancedは独立したフォークで、Huawei、Google、Vivo、MediaTek、Arm、Appleとは関係ありません。このリポジトリにHUAWEIのファームウェアやAppleのソフトウェアは含まれていません。
+Droidmonyは独立したプロジェクトで、HuaweiやGoogleとは関係ありません。HarmonyOS、HUAWEI、Pura、MateBook、AppGalleryはHuaweiの商標、AndroidはGoogle LLCの商標です。Multi-Androidは独立したフォークで、Huawei、Google、Vivo、MediaTek、Arm、Appleとは関係ありません。このリポジトリにHUAWEIのファームウェアやAppleのソフトウェアは含まれていません。
 
 アイコンのドロイドは、Googleが作成・公開したAndroidロボットを改変したもので、[クリエイティブ・コモンズ 表示3.0](https://creativecommons.org/licenses/by/3.0/)に従って使っています。
 

@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/header.svg" alt="Droidmony" width="880">
+  <img src="docs/branding/banner.svg" alt="Multi-Android" width="100%">
 </p>
 
 <p align="center">
-  <b>Droid Harmony Enhanced</b> — 在Android手机上运行HarmonyOS的Droidmony增强分支，无需root，也不使用虚拟机。
+  <b>Multi-Android</b> — 在Android手机上运行HarmonyOS的Droidmony增强分支，无需root，也不使用虚拟机。
 </p>
 
 <p align="center">
@@ -12,12 +12,13 @@
   <a href="#工作原理">工作原理</a> ·
   <a href="docs/building.zh.md">构建</a> ·
   <a href="README.md">English</a> ·
+  <a href="README.fr.md">Français</a> ·
   <a href="README.ja.md">日本語</a>
 </p>
 
 ---
 
-**Droid Harmony Enhanced** 是 [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) 的社区分支。它保留Droidmony的许可证（AGPL-3.0）、署名和运行时，并专注于支持更多手机：Snapdragon/Adreno手机，以及MediaTek Dimensity + Mali/Immortalis手机（首个目标：Vivo X200 Pro，PD2405 / V2405A，Dimensity 9400 MT6991 + Immortalis-G925 MC12）。对于暂时不能运行的手机，也会清楚说明原因。它还新增入口应用，把HarmonyOS、[iDroid](https://github.com/tiann/iDroid)（Android上的iOS）、Linux和Windows集中在一起。
+**Multi-Android** 是 [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) 的社区分支。它保留Droidmony的许可证（AGPL-3.0）、署名和运行时，并专注于支持更多手机：Snapdragon/Adreno手机，以及MediaTek Dimensity + Mali/Immortalis手机（首个目标：Vivo X200 Pro，PD2405 / V2405A，Dimensity 9400 MT6991 + Immortalis-G925 MC12）。对于暂时不能运行的手机，也会清楚说明原因。它还新增入口应用，把HarmonyOS、[iDroid](https://github.com/tiann/iDroid)（Android上的iOS）、Linux和Windows集中在一起。
 
 Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直接在手机的CPU上运行，内核的工作由Droidmony的运行时承担。除了Pura 70 Pro+的HarmonyOS，也可以运行MateBook Pro的桌面版HarmonyOS。
 
@@ -69,7 +70,7 @@ HarmonyOS的每个进程都作为应用内的普通Linux进程运行。Android�
 
 ## 入口应用
 
-`hub/` 中是单独的“Droid Harmony Enhanced”入口应用（另一个APK）。它先一次性完成电池、后台、子进程限制、权限和未知来源安装设置，然后显示“选择系统”页面：HarmonyOS、iOS（iDroid）、Linux、Windows和Android信息。APK只从各项目的官方GitHub发布直接下载并显示SHA-256；固件由各引擎从官方服务器自行下载，入口应用不打包也不重新分发固件。
+`hub/` 中是单独的“Multi-Android”入口应用（另一个APK）。它先一次性完成电池、后台、子进程限制、权限和未知来源安装设置，然后显示“选择系统”页面：HarmonyOS、iOS（iDroid）、Linux、Windows和Android信息。APK只从各项目的官方GitHub发布直接下载并显示SHA-256；固件由各引擎从官方服务器自行下载，入口应用不打包也不重新分发固件。
 
 ## 参与项目
 
@@ -77,7 +78,7 @@ HarmonyOS的每个进程都作为应用内的普通Linux进程运行。Android�
 
 ## 权利声明
 
-Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。Droid Harmony Enhanced是独立分支，与Huawei、Google、Vivo、MediaTek、Arm和Apple没有关联。本仓库不包含HUAWEI的固件，也不包含Apple的软件。
+Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。Multi-Android是独立分支，与Huawei、Google、Vivo、MediaTek、Arm和Apple没有关联。本仓库不包含HUAWEI的固件，也不包含Apple的软件。
 
 图标中的机器人由Google创建并共享的Android机器人修改而成，依照[知识共享 署名3.0](https://creativecommons.org/licenses/by/3.0/)许可证使用。
 
