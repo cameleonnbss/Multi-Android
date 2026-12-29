@@ -41,19 +41,13 @@ private fun App(c: Context) {
     val fr = remember { Locale.getDefault().language == "fr" }
     val phone = remember { Phone.of(c) }
     val ctx = c.applicationContext
-    val progress = remember { mutableStateMapOf<String, Progress>() }
+    val progress = remember { mutableStateMapOf<String, Progress?>() }
     val messages = remember { mutableStateMapOf<String, String>() }
     val installed = remember { mutableStateMapOf<String, Boolean>() }
     fun refresh(id: String, pkg: String?) { installed[id] = pkg != null && installedApps(ctx).contains(pkg) }
     fun installed(app: StoreApp) = app.pkg != null && installedApps(ctx).contains(app.pkg)
 
-    LaunchedEffect(phone) { for (a in Catalog.engines + Catalog.linux + Catalog.windowsApps + Catalog.androidApps + Catalog.androidLinks) refresh(a.id, a.pkg) }
-    fun say(app: StoreApp, en: String, frText: String) { messages[app.id] = if (fr) frText else en }
-    fun openApp(app: StoreApp): Boolean {
-        val pkg = app.pkg ?: return false
-        if (!installed(app)) return false
-        return Installer.open(c, pkg, app.activity)
-    }
+    LaunchedEffect(phone) { for (a in Catalog.engines + Catalog.linux + Catalog.windowsApps + Catalog.androidApps) refresh(a.id, a.pkg) }
     fun grab(app: StoreApp, verdict: Verdict) {
         if (verdict.support == Support.UNSUPPORTED) {
             messages[app.id] = if (fr) "Téléchargement bloqué : ${verdict.lineFr}" else "Download blocked: ${verdict.lineEn}"
@@ -73,7 +67,7 @@ private fun App(c: Context) {
                     GitHub.download(asset, file) { p -> progress[app.id] = Progress((p * 100).toInt()) }
                 }
                 progress[app.id] = null
-                messages[app.id] = (if (fr) "${asset.name} · SHA-256 $sha" else "${asset.name} · SHA-256 $sha")
+                messages[app.id] = "${asset.name} · SHA-256 $sha"
                 installed[app.id] = Installer.install(c, file)
             } catch (e: Throwable) {
                 progress[app.id] = null
@@ -88,31 +82,31 @@ private fun App(c: Context) {
                 item {
                     Column {
                         Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6FA8FF))
-                        Text(if (fr) "Plusieurs systèmes sur votre téléphone Android, avec un seul interphone." else "Several systems on your Android phone, behind one front door.", color = Color(0xFFA9B4C4))
+                        Text(if (fr) "Plusieurs systèmes sur votre téléphone Android, avec une seule entrée." else "Several systems on your Android phone, behind one front door.", color = Color(0xFFA9B4C4))
                     }
                 }
                 item { PhoneCard(phone, fr) }
                 item { SetupCard(phone, fr) }
 
-                item { SectionTitle(if (fr) "HarmonyOS" else "HarmonyOS") }
+                item { SectionTitle("HarmonyOS") }
                 val hv = Compat.harmony(phone)
-                items(Catalog.engines.filter { it.id == "harmony" }) { EngineCard(it, hv, phone, fr, progress[it.id], messages[it.id], installed[it.id] == true || installed(it)) { grab(it, hv) } }
+                items(Catalog.engines.filter { it.id == "harmony" }) { app -> val v = Compat.harmony(phone); EngineCard(app, v, phone, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app)) { grab(app, v) } }
 
-                item { SectionTitle(if (fr) "iOS" else "iOS", Compat.idroid(phone)) }
-                items(Catalog.engines.filter { it.id == "idroid" }) { app -> val v = Compat.idroid(phone); AppRow(app, v, phone, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), downloading = progress[app.id] != null, onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) }) }
+                item { SectionTitle("iOS", Compat.idroid(phone)) }
+                items(Catalog.engines.filter { it.id == "idroid" }) { app -> val v = Compat.idroid(phone); AppRow(app, v, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), downloading = progress[app.id] != null, onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) }) }
 
-                item { SectionTitle(if (fr) "Android" else "Android", Compat.aemulator(phone)) }
+                item { SectionTitle("Android", Compat.aemulator(phone)) }
                 val av = Compat.aemulator(phone)
                 items(Catalog.androidApps) { app ->
                     val v = if (app.id == "emulator") Compat.firmwareCatalogue(phone) else av
-                    AppRow(app, v, phone, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), downloading = progress[app.id] != null, onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
+                    AppRow(app, v, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), downloading = progress[app.id] != null, onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
                 }
-                items(Catalog.androidLinks) { app -> val v = Compat.androidImages(phone, app.id == "lineage"); AppRow(app, v, phone, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), downloading = progress[app.id] != null, onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) }) }
+                items(Catalog.androidLinks) { app -> val v = Compat.androidImages(phone, app.id == "lineage"); AppRow(app, v, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), downloading = progress[app.id] != null, onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) }) }
 
-                item { SectionTitle(if (fr) "Linux" else "Linux", Compat.linux(phone)) }
-                item { SystemSection(Catalog.linux, Compat.linux(phone), phone, fr, progress, messages, installed, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
+                item { SectionTitle("Linux", Compat.linux(phone)) }
+                item { SystemSection(Catalog.linux, Compat.linux(phone), fr, progress, messages, { app -> installed[app.id] == true }, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
 
-                item { SectionTitle(if (fr) "Windows" else "Windows") }
+                item { SectionTitle("Windows") }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         val wv = Compat.windowsApps(phone)
@@ -121,8 +115,8 @@ private fun App(c: Context) {
                             Badge(wv.label)
                         }
                         Text(if (fr) "Winlator et Mobox : utilisables avec des limites (Wine + Box64, sans root)." else "Winlator and Mobox: usable with limits (Wine + Box64, no root).", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                        AppList(Catalog.windowsApps, wv, phone, fr, progress, messages, installed, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
-                        SpecialSection(Catalog.windowsFull, Compat.windowsFull(), fr, onDownload = { }, onPage = { Installer.openUrl(c, it) })
+                        AppList(Catalog.windowsApps, wv, fr, progress, messages, { app -> installed[app.id] == true }, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
+                        SpecialSection(Catalog.windowsFull, Compat.windowsFull(), fr, onPage = { Installer.openUrl(c, it) })
                     }
                 }
 
@@ -157,10 +151,8 @@ private fun PhoneCard(p: Phone, fr: Boolean) {
 
 @Composable
 private fun SetupCard(p: Phone, fr: Boolean) {
-    var done by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
-    var status by remember { mutableStateOf(if (fr) "Préparation du téléphone…" else "Preparing the phone…") }
+    var status by remember { mutableStateOf(if (fr) "Vérification du téléphone…" else "Checking the phone…") }
     val c = LocalContext.current
-    val scope = rememberCoroutineScope()
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (fr) "Configuration unique" else "One-time setup", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3))
@@ -169,7 +161,7 @@ private fun SetupCard(p: Phone, fr: Boolean) {
     }
     LaunchedEffect(Unit) {
         val r = withContext(Dispatchers.IO) { Setup.run(c, p, fr) }
-        done = r.first; status = r.second
+        status = r.second
     }
 }
 
@@ -198,10 +190,11 @@ private fun Badge(text: String, tone: Color? = null) {
 /** One card per downloadable item: title, exact label, verdict line, progress, buttons. */
 @Composable
 private fun AppRow(
-    app: StoreApp, v: Verdict, p: Phone, fr: Boolean,
+    app: StoreApp, v: Verdict, fr: Boolean,
     prog: Progress?, msg: String?, isInstalled: Boolean, downloading: Boolean,
-    onDownload: () -> Unit, onOpen: () -> Unit, onPage: (String) -> Unit,
+    onDownload: () -> Unit, onOpen: () -> Boolean, onPage: (String) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val blocked = v.support == Support.UNSUPPORTED
     val line = if (fr) v.lineFr else v.lineEn
     val needs = if (fr) v.needsFr else v.needsEn
@@ -215,17 +208,16 @@ private fun AppRow(
             Text(if (fr) app.descFr else app.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
             Text(line, color = when (v.support) { Support.UNSUPPORTED -> Color(0xFFFF6B6B); Support.MAY_WORK -> Color(0xFFFFC857); Support.WORKS -> Color(0xFF7BD88F) }, fontSize = 12.sp)
             if (blocked) Text(if (fr) "Téléchargement bloqué." else "Download blocked.", color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            if (proto != null) {
-                if (prog != null) {
-                    val pct = prog.pct
-                    if (pct == null) LinearProgressIndicator(Modifier.fillMaxWidth()) else LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text(if (pct == null) (if (fr) "Recherche de la dernière version…" else "Finding the latest release…") else if (fr) "Téléchargement… $pct %" else "Downloading… $pct %", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                }
+            if (prog != null) {
+                val pct = prog.pct
+                if (pct == null) LinearProgressIndicator(Modifier.fillMaxWidth()) else LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
+                Text(if (pct == null) (if (fr) "Recherche de la dernière version…" else "Finding the latest release…") else if (fr) "Téléchargement… $pct %" else "Downloading… $pct %", color = Color(0xFFA9B4C4), fontSize = 12.sp)
             }
             if (!msg.isNullOrEmpty()) {
                 val mono = msg.contains("SHA-256")
-                Text(msg, color = if (msg.contains("Échec") || msg.contains("failed") || msg.contains("bloqué") || msg.contains("blocked")) Color(0xFFFF6B6B) else Color(0xFFA9B4C4), fontSize = 11.sp, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default)
-                if (mono) TextButton(onClick = { copy(c, msg.substringAfter("SHA-256 ").trim()) }) { Text(if (fr) "Copier le SHA-256" else "Copy SHA-256") }
+                val bad = msg.contains("Échec") || msg.contains("failed") || msg.contains("bloqué") || msg.contains("blocked")
+                Text(msg, color = if (bad) Color(0xFFFF6B6B) else Color(0xFFA9B4C4), fontSize = 11.sp, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default)
+                if (mono) TextButton(onClick = { copy(ctx, msg.substringAfter("SHA-256 ").trim()) }) { Text(if (fr) "Copier le SHA-256" else "Copy SHA-256") }
             }
             if (needs.isNotEmpty()) {
                 TextButton(onClick = { showNeeds = !showNeeds }, contentPadding = PaddingValues(0.dp)) { Text(if (showNeeds) (if (fr) "Masquer les prérequis" else "Hide requirements") else (if (fr) "Prérequis" else "Requirements"), fontSize = 12.sp) }
@@ -245,12 +237,12 @@ private fun AppRow(
                     }
                     Mode.DEVELOPMENT -> Button(onDownload, enabled = false, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text("En développement") }
                 }
-                if (isInstalled && app.pkg != null) Button(onOpen, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(if (fr) "Ouvrir" else "Open") }
-                TextButton({ onPage(app.page) }) { Text("GitHub") }
+                if (isInstalled && app.pkg != null) Button(onClick = { onOpen() }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(if (fr) "Ouvrir" else "Open") }
+                TextButton(onClick = { onPage(app.page) }) { Text("GitHub") }
             }
             if (app.links.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((name, url) in app.links) TextButton({ onPage(url) }) { Text(name) }
+                    for ((name, url) in app.links) TextButton(onClick = { onPage(url) }) { Text(name) }
                 }
             }
         }
@@ -259,6 +251,7 @@ private fun AppRow(
 
 @Composable
 private fun EngineCard(app: StoreApp, v: Verdict, p: Phone, fr: Boolean, prog: Progress?, msg: String?, isInstalled: Boolean, onDownload: () -> Unit) {
+    val c = LocalContext.current
     val blocked = v.support == Support.UNSUPPORTED
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -282,7 +275,7 @@ private fun EngineCard(app: StoreApp, v: Verdict, p: Phone, fr: Boolean, prog: P
                 Button(onDownload, enabled = !blocked && prog == null, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
                     Text(if (fr) "Installer le moteur" else "Install the engine")
                 }
-                TextButton({ Installer.openUrl(c, app.page) }) { Text("GitHub") }
+                TextButton(onClick = { Installer.openUrl(c, app.page) }) { Text("GitHub") }
             }
         }
     }
@@ -290,30 +283,30 @@ private fun EngineCard(app: StoreApp, v: Verdict, p: Phone, fr: Boolean, prog: P
 
 @Composable
 private fun SystemSection(
-    apps: List<StoreApp>, v: Verdict, p: Phone, fr: Boolean,
-    progress: Map<String, Progress>, messages: Map<String, String>, installed: Map<String, Boolean>,
+    apps: List<StoreApp>, v: Verdict, fr: Boolean,
+    progress: Map<String, Progress?>, messages: Map<String, String>, installed: (StoreApp) -> Boolean,
     onDownload: (StoreApp, Verdict) -> Unit, onOpen: (StoreApp) -> Boolean, onPage: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(if (fr) v.lineFr else v.lineEn, color = when (v.support) { Support.UNSUPPORTED -> Color(0xFFFF6B6B); Support.MAY_WORK -> Color(0xFFFFC857); Support.WORKS -> Color(0xFF7BD88F) }, fontSize = 12.sp)
-        AppList(apps, v, p, fr, progress, messages, { app -> installed[app.id] == true }, onDownload, onOpen, onPage)
+        AppList(apps, v, fr, progress, messages, installed, onDownload, onOpen, onPage)
     }
 }
 
 @Composable
 private fun AppList(
-    apps: List<StoreApp>, v: Verdict, p: Phone, fr: Boolean,
-    progress: Map<String, Progress>, messages: Map<String, String>, installed: (StoreApp) -> Boolean,
+    apps: List<StoreApp>, v: Verdict, fr: Boolean,
+    progress: Map<String, Progress?>, messages: Map<String, String>, installed: (StoreApp) -> Boolean,
     onDownload: (StoreApp, Verdict) -> Unit, onOpen: (StoreApp) -> Boolean, onPage: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (app in apps) AppRow(app, v, p, fr, progress[app.id], messages[app.id], installed(app), downloading = progress[app.id] != null, onDownload = { onDownload(app, v) }, onOpen = { onOpen(app) }, onPage = onPage)
+        for (app in apps) AppRow(app, v, fr, progress[app.id], messages[app.id], installed(app), downloading = progress[app.id] != null, onDownload = { onDownload(app, v) }, onOpen = { onOpen(app) }, onPage = onPage)
     }
 }
 
 /** A row that cannot run directly on a stock phone: plain text, "En développement" disabled button, official links. */
 @Composable
-private fun SpecialSection(app: StoreApp, v: Verdict, fr: Boolean, onDownload: () -> Unit, onPage: (String) -> Unit) {
+private fun SpecialSection(app: StoreApp, v: Verdict, fr: Boolean, onPage: (String) -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -323,9 +316,9 @@ private fun SpecialSection(app: StoreApp, v: Verdict, fr: Boolean, onDownload: (
             Text(if (fr) app.descFr else app.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
             Text(if (fr) v.lineFr else v.lineEn, color = Color(0xFFFF6B6B), fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onDownload, enabled = false, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text("En développement") }
-                for ((name, url) in app.links) TextButton({ onPage(url) }) { Text(name) }
-                TextButton({ onPage(app.page) }) { Text("GitHub") }
+                Button(onClick = { }, enabled = false, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text("En développement") }
+                for ((name, url) in app.links) TextButton(onClick = { onPage(url) }) { Text(name) }
+                TextButton(onClick = { onPage(app.page) }) { Text("GitHub") }
             }
         }
     }
