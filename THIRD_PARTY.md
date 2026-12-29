@@ -22,7 +22,8 @@ The app shows the full list with all texts under Settings › Licenses, from `ap
 | Gradle Wrapper | `gradle/wrapper/` | Apache 2.0 |
 | AEmulator: module name, firmware compatibility rules and format checks (engine core not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/emulator/Compat.kt` | GPL-3.0, uxazu, https://github.com/uxazu/AEmulator |
 | iDroid: module name and device compatibility notes (engine core not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Device.kt` | GPL-3.0, tiann, https://github.com/tiann/iDroid |
-| proot: module name and distribution notes (binary not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt` | GPL-2.0, https://proot-me.github.io/ |
+| proot (Termux package, aarch64) and its loader, bundled in the APK as `libproot.so`; Talloc (`libtalloc.so`) and libandroid-shmem (`libandroid-shmem.so`) | `tools/fetch_engines.sh`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/LinuxEngine.kt` | GPL-2.0, https://github.com/termux/proot ; LGPL-3.0, https://talloc.samba.org/ ; libandroid-shmem from Termux packages (https://github.com/termux/libandroid-shmem) |
+| Alpine Linux mini rootfs 3.25.1 (aarch64), extracted on the phone from `assets/engines/alpine.tar.gz` | `tools/fetch_engines.sh`, `app/src/main/assets/catalogue.json` | Alpine Linux and its packages' licences (free software; see https://alpinelinux.org/) |
 | Wine and Box64: module name and compatibility notes (runtime not embedded in this version) | `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Engines.kt`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/Device.kt` | LGPL-2.1, https://www.winehq.org/ ; MIT, https://github.com/ptitSeb/box64 |
 
 Nothing in this repository comes from a HUAWEI firmware.

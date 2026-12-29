@@ -40,7 +40,7 @@ Multi-Android 是一个整合所有系统的 Android 应用，包名为 `com.cam
 
 ## 安装
 
-1. 打开[发布页面](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.2)，安装唯一的 APK：**`Multi-Android-0.3.2.apk`**。SHA-256 位于同一发布版本的 `SHA256SUMS` 中。
+1. 打开[发布页面](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.3)，安装唯一的 APK：**`Multi-Android-0.3.3.apk`**。SHA-256 位于同一发布版本的 `SHA256SUMS` 中。
 2. 打开 **Multi-Android**，阅读权限说明并允许通知和存储权限。
 3. 在首页选择平台。在平台页面打开模块，或点击**下载**获取固件。查看进度，文件就绪后点击**启动**，文件会导入应用内模块。
 4. 平台页面右上角的 **Téléchargements** 可以暂停、继续或删除下载。模块页面也可以从手机导入文件。

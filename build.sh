@@ -9,6 +9,6 @@ V=${VARIANT:-release}; [ "$V" != debug ] || unset MULTIANDROID_KEY MULTIANDROID_
 if [ -n "$MULTIANDROID_KEY" ]; then need "the key" "$MULTIANDROID_KEY"; [ -z "$MULTIANDROID_KEY_PASS_FILE" ] || { need "the key's passphrase" "$MULTIANDROID_KEY_PASS_FILE"; MULTIANDROID_KEY_PASS=$(cat "$MULTIANDROID_KEY_PASS_FILE"); }; export MULTIANDROID_KEY MULTIANDROID_KEY_ALIAS=${MULTIANDROID_KEY_ALIAS:-multiandroid} MULTIANDROID_KEY_PASS; fi
 [ -n "$MULTIANDROID_KEY" ] || export MULTIANDROID_KEY=$PWD/build/debug.jks; [ -f "$MULTIANDROID_KEY" ] || "${JAVA_HOME:+$JAVA_HOME/bin/}keytool" -genkeypair -keystore "$MULTIANDROID_KEY" -storepass android -keypass android -alias msh -keyalg RSA -keysize 2048 -validity 9000 -dname CN=Multi-Android > /dev/null 2>&1
 case $V in release) T=Release;; debug) T=Debug;; *) echo "VARIANT is release or debug"; exit 1;; esac
-J=build/jni/arm64-v8a; mkdir -p $J build/assets; sh tools/pack.sh build/assets/msh.bin; cp build/msh $J/libmsh.so; cp build/lib/lib*.so $J/
+J=build/jni/arm64-v8a; mkdir -p $J build/assets; sh tools/pack.sh build/assets/msh.bin; cp build/msh $J/libmsh.so; cp build/lib/lib*.so $J/; sh tools/fetch_engines.sh
 rm -rf build/gradle/app/outputs/apk build/gradle/app/intermediates/incremental/package$T # Gradle otherwise puts changed parts into the old file and leaves holes of many megabytes
 ./gradlew --console=plain -q :shared:jvmTest :app:assemble$T; cp build/gradle/app/outputs/apk/$V/app-$V.apk build/multi-android.apk; ls -la build/multi-android.apk

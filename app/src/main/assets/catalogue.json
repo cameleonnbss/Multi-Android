@@ -1,1 +1,1046 @@
-{"version":1,"updated":"2026-12-29","categories":[{"id":"custom_roms","icon":"rom","name":{"en":"Android custom ROMs","fr":"ROM Android personnalisées"},"description":{"en":"Official projects: LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, CalyxOS, AOSP GSI and more.","fr":"Projets officiels : LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, CalyxOS, GSI AOSP et plus."},"sources":[{"id":"lineageos","name":"LineageOS","kind":"lineage","homepage":"https://download.lineageos.org/","api":"https://download.lineageos.org/api/v2","devicesPage":"https://wiki.lineageos.org/devices/","description":{"en":"Official LineageOS builds. Device list fetched live from wiki.lineageos.org, builds fetched live from the official API (SHA-256 provided).","fr":"Builds officiels LineageOS. Liste des appareils récupérée en direct depuis wiki.lineageos.org, builds récupérés en direct depuis l'API officielle (SHA-256 fourni)."},"verified":"2026-12-29"},{"id":"evolutionx","name":"Evolution X","kind":"evox","homepage":"https://evolution-x.org/devices","api":"https://raw.githubusercontent.com/Evolution-X/OTA/cnb/builds","repo":"Evolution-X/OTA","branch":"cnb","description":{"en":"Official Evolution X builds from the project's OTA repository (github.com/Evolution-X/OTA). Files are on cdn.evolution-x.org.","fr":"Builds officiels Evolution X depuis le dépôt OTA du projet (github.com/Evolution-X/OTA). Les fichiers sont sur cdn.evolution-x.org."},"note":{"en":"The Evolution X CDN uses Cloudflare protection and can refuse in-app downloads. If a download fails, use \"Open in browser\".","fr":"Le CDN Evolution X est protégé par Cloudflare et peut refuser les téléchargements depuis l'app. Si un téléchargement échoue, utilisez « Ouvrir dans le navigateur »."},"devices":[{"codename":"asteroids","name":"Nothing Phone (3a) / (3a) Pro","extra":"Asteroids"},{"codename":"pong","name":"Nothing Phone (2)","extra":"Pong"},{"codename":"rmx2061","name":"Realme 6 Pro","extra":"RMX2061"},{"codename":"spacewar","name":"Nothing Phone (1)","extra":"Spacewar"},{"codename":"a52sxq","name":"Samsung Galaxy A52s 5G","extra":"a52sxq"},{"codename":"bathena","name":"Motorola Defy 2021","extra":"bathena"},{"codename":"borneo","name":"Motorola Moto G Power 2021","extra":"borneo"},{"codename":"capri","name":"Motorola Moto G10 & G10 Power / Lenovo K13 Note","extra":"capri"},{"codename":"caprip","name":"Motorola Moto G30 / Lenovo K13 Pro","extra":"caprip"},{"codename":"cebu","name":"Motorola Moto G9 Power / Lenovo K12 Pro","extra":"cebu"},{"codename":"cerro","name":"nubia Z60 Ultra","extra":"cerro"},{"codename":"cheetah","name":"Google Pixel 7 Pro","extra":"cheetah"},{"codename":"devon","name":"Motorola Moto G32","extra":"devon"},{"codename":"dm1q","name":"Samsung Galaxy S23","extra":"dm1q"},{"codename":"dm2q","name":"Samsung Galaxy S23 Plus","extra":"dm2q"},{"codename":"dm3q","name":"Samsung Galaxy S23 Ultra","extra":"dm3q"},{"codename":"dodge","name":"OnePlus 13","extra":"dodge"},{"codename":"felix","name":"Google Pixel Fold","extra":"felix"},{"codename":"flame","name":"Xiaomi Redmi 14C 5G/Redmi 14R 5G/POCO M7 5G","extra":"flame"},{"codename":"garnet","name":"Xiaomi Redmi Note 13 Pro 5G / Poco X6 5G","extra":"garnet"},{"codename":"guam","name":"Motorola Moto E7 Plus / Lenovo K12","extra":"guam"},{"codename":"guamp","name":"Motorola Moto G9 & G9 Play / Lenovo K12 Note","extra":"guamp"},{"codename":"hawao","name":"Motorola Moto G42","extra":"hawao"},{"codename":"lynx","name":"Google Pixel 7a","extra":"lynx"},{"codename":"marble","name":"Xiaomi Poco F5 / Redmi Note 12 Turbo","extra":"marble"},{"codename":"mido","name":"Xiaomi Redmi Note 4/4X","extra":"mido"},{"codename":"myron","name":"REDMI K90 Pro Max / POCO F8 Ultra","extra":"myron"},{"codename":"op6893","name":"OnePlus Nord 2 5G / X7 Max 5G","extra":"op6893"},{"codename":"panther","name":"Google Pixel 7","extra":"panther"},{"codename":"raphael","name":"Xiaomi Mi 9T Pro / Redmi K20 Pro","extra":"raphael"},{"codename":"redwood","name":"Xiaomi Poco X5 Pro / Redmi Note 12 Pro Speed","extra":"redwood"},{"codename":"rhode","name":"Motorola Moto G52","extra":"rhode"},{"codename":"rhodep","name":"Motorola Moto G82 5G & G71s","extra":"rhodep"},{"codename":"rtwo","name":"motorola rtwo","extra":"rtwo"},{"codename":"spartan","name":"Realme GT Neo 3T","extra":"spartan"},{"codename":"spes","name":"Xiaomi Redmi Note 11","extra":"spes"},{"codename":"tangorpro","name":"Google Pixel Tablet","extra":"tangorpro"},{"codename":"taoyao","name":"Xiaomi 12 Lite","extra":"taoyao"},{"codename":"timelm","name":"LG V60 ThinQ 5G","extra":"timelm"},{"codename":"tissot","name":"Xiaomi Mi A1","extra":"tissot"},{"codename":"venus","name":"Xiaomi Mi 11","extra":"venus"},{"codename":"zorn","name":"Xiaomi POCO F7 Pro","extra":"zorn"}],"verified":"2026-12-29"},{"id":"eos","name":"/e/OS","kind":"eos","homepage":"https://doc.e.foundation/devices","api":"https://images.ecloud.global/api/v2","description":{"en":"Official /e/OS builds (Murena / e Foundation). Device list and builds fetched live from images.ecloud.global (SHA-256 provided).","fr":"Builds officiels /e/OS (Murena / e Foundation). Appareils et builds récupérés en direct depuis images.ecloud.global (SHA-256 fourni)."},"verified":"2026-12-29"},{"id":"grapheneos","name":"GrapheneOS","kind":"graphene","homepage":"https://grapheneos.org/releases","api":"https://grapheneos.org/releases","description":{"en":"Official GrapheneOS releases for Pixel devices. Stable, beta and alpha install/OTA packages listed live from grapheneos.org.","fr":"Versions officielles GrapheneOS pour appareils Pixel. Paquets install/OTA stable, beta et alpha listés en direct depuis grapheneos.org."},"note":{"en":"GrapheneOS publishes detached signatures (.sig), not SHA-256. Verify with the official signature.","fr":"GrapheneOS publie des signatures détachées (.sig), pas de SHA-256. Vérifiez avec la signature officielle."},"verified":"2026-12-29"},{"id":"crdroid","name":"crDroid","kind":"crdroid","homepage":"https://crdroid.net/devices","api":"https://crdroid.net","description":{"en":"Official crDroid builds. Devices and versions listed live from crdroid.net; files come from the official SourceForge project.","fr":"Builds officiels crDroid. Appareils et versions listés en direct depuis crdroid.net ; fichiers hébergés sur le projet SourceForge officiel."},"note":{"en":"SourceForge can refuse automated clients. If a download fails, use \"Open in browser\".","fr":"SourceForge peut refuser les clients automatiques. Si un téléchargement échoue, utilisez « Ouvrir dans le navigateur »."},"verified":"2026-12-29"},{"id":"calyxos","name":"CalyxOS","kind":"portal","homepage":"https://calyxos.org/install/","description":{"en":"CalyxOS installs through the official browser installer (WebUSB). No direct public file link.","fr":"CalyxOS s'installe via l'installateur officiel dans le navigateur (WebUSB). Pas de lien de fichier public direct."},"verified":"2026-12-29","items":[{"name":{"en":"CalyxOS browser installer (recommended)","fr":"Installateur CalyxOS dans le navigateur (recommandé)"},"url":"https://calyxos.org/install/","instructions":{"en":"Open in Chrome/Brave/Edge on a PC or use the CalyxOS installer instructions. Pick your device, then follow the WebUSB steps.","fr":"Ouvrir dans Chrome/Brave/Edge sur PC ou suivre les instructions de l'installateur CalyxOS. Choisir votre appareil, puis suivre les étapes WebUSB."}},{"name":{"en":"CalyxOS device list & install guides","fr":"Liste des appareils CalyxOS et guides d'installation"},"url":"https://calyxos.org/install/","instructions":{"en":"Device pages: calyxos.org/install/devices/<codename> (for example /caiman for Pixel 9 Pro).","fr":"Pages appareil : calyxos.org/install/devices/<codename> (par exemple /caiman pour Pixel 9 Pro)."}},{"name":{"en":"CalyxOS get page","fr":"Page d'installation CalyxOS"},"url":"https://calyxos.org/get"}]},{"id":"pixelexperience","name":"PixelExperience","kind":"portal","homepage":"https://download.pixelexperience.org/devices","description":{"en":"Legacy PixelExperience archive. Builds on the official site stop in 2024 and links open a download page, not a raw file.","fr":"Archive PixelExperience. Les builds du site officiel s'arrêtent en 2024 et les liens ouvrent une page, pas un fichier direct."},"note":{"en":"The project has published no new builds since 2024 (checked 2026-12-29). Treated as legacy.","fr":"Le projet n'a publié aucun nouveau build depuis 2024 (vérifié le 2026-12-29). Classé comme archive."},"verified":"2026-12-29","items":[{"name":{"en":"PixelExperience device list (archive)","fr":"Liste des appareils PixelExperience (archive)"},"url":"https://download.pixelexperience.org/devices","instructions":{"en":"Open the page, search your codename, then open its changelog/download page in the browser.","fr":"Ouvrir la page, chercher votre codename, puis ouvrir sa page changelog/téléchargement dans le navigateur."}},{"name":{"en":"PixelExperience legacy device example (lavender)","fr":"Exemple d'appareil PixelExperience (lavender)"},"url":"https://download.pixelexperience.org/lavender"}]},{"id":"aosp_gsi","name":"AOSP GSI (Google)","kind":"static","homepage":"https://developer.android.com/topic/generic-system-image/releases","api":"https://developer.android.com/topic/generic-system-image/releases","description":{"en":"Official Google Generic System Images (GSI) for Project Treble devices, hosted on dl.google.com. Direct download.","fr":"Images système génériques (GSI) officielles de Google pour appareils Project Treble, hébergées sur dl.google.com. Téléchargement direct."},"items":[{"name":{"en":"GSI AOSP arm64 (latest) - CP11.251209.009.A1","fr":"GSI AOSP arm64 (latest) - CP11.251209.009.A1"},"url":"https://dl.google.com/developers/android/baklava/images/gsi/aosp_arm64-exp-CP11.251209.009.A1-14840729-59a822d9.zip","fileName":"aosp_arm64-exp-CP11.251209.009.A1-14840729-59a822d9.zip","version":"CP11.251209.009.A1","android":"Android 16/17 (GSI)","notes":{"en":"Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.","fr":"Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."}},{"name":{"en":"GSI AOSP arm64 (Android 17 beta) - DP11.261109.014","fr":"GSI AOSP arm64 (Android 17 beta) - DP11.261109.014"},"url":"https://dl.google.com/developers/android/cinnamonbun/images/gsi/aosp_arm64-exp-DP11.261109.014-17195202-6a390c91.zip","fileName":"aosp_arm64-exp-DP11.261109.014-17195202-6a390c91.zip","version":"DP11.261109.014","android":"Android 16/17 (GSI)","notes":{"en":"Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.","fr":"Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."}},{"name":{"en":"GSI AOSP arm64 + GMS (latest) - CP11.251209.009.A1","fr":"GSI AOSP arm64 + GMS (latest) - CP11.251209.009.A1"},"url":"https://dl.google.com/developers/android/baklava/images/gsi/gsi_gms_arm64-exp-CP11.251209.009.A1-14840729-89298580.zip","fileName":"gsi_gms_arm64-exp-CP11.251209.009.A1-14840729-89298580.zip","version":"CP11.251209.009.A1","android":"Android 16/17 (GSI)","notes":{"en":"Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.","fr":"Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."}},{"name":{"en":"GSI AOSP arm64 + GMS (Android 17 beta) - DP11.261109.014","fr":"GSI AOSP arm64 + GMS (Android 17 beta) - DP11.261109.014"},"url":"https://dl.google.com/developers/android/cinnamonbun/images/gsi/gsi_gms_arm64-exp-DP11.261109.014-17195202-67b43e44.zip","fileName":"gsi_gms_arm64-exp-DP11.261109.014-17195202-67b43e44.zip","version":"DP11.261109.014","android":"Android 16/17 (GSI)","notes":{"en":"Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.","fr":"Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."}},{"name":{"en":"Official GSI release notes & complete list","fr":"Notes de version GSI officielles et liste complète"},"url":"https://developer.android.com/topic/generic-system-image/releases","portal":true,"instructions":{"en":"Google publishes all GSI builds (arm64, x86_64, with/without GMS) on this page.","fr":"Google publie toutes les images GSI (arm64, x86_64, avec/sans GMS) sur cette page."}}],"verified":"2026-12-29"},{"id":"paranoidandroid","name":"Paranoid Android","kind":"portal","homepage":"https://paranoidandroid.co/","description":{"en":"Paranoid Android project site. Not reachable from automated checks (HTTP 403 on 2026-12-29); kept for reference only.","fr":"Site du projet Paranoid Android. Inaccessible aux vérifications automatiques (HTTP 403 le 2026-12-29) ; conservé pour référence."},"note":{"en":"Site unreachable (HTTP 403). No build list is provided.","fr":"Site injoignable (HTTP 403). Aucune liste de builds fournie."},"items":[{"name":{"en":"Paranoid Android website","fr":"Site web Paranoid Android"},"url":"https://paranoidandroid.co/"}],"verified":"not reachable 2026-12-29"}]},{"id":"stock","icon":"stock","name":{"en":"Stock / OEM firmware","fr":"Firmware constructeur"},"description":{"en":"Vendor software pages. The app opens official pages and gives steps; only official domains are used.","fr":"Pages logicielles des constructeurs. L'app ouvre les pages officielles et donne les étapes ; seuls les domaines officiels sont utilisés."},"sources":[{"id":"google_pixel","name":"Google Pixel","kind":"portal","homepage":"https://developers.google.com/android/images","description":{"en":"Google Pixel factory images and full OTA images (official developers.google.com pages).","fr":"Images d'usine et OTA complètes Google Pixel (pages officielles developers.google.com)."},"note":{"en":"The table on developers.google.com is rendered by JavaScript, so the app cannot list the links. Open the page and pick your device (for example Pixel 9 Pro = caiman).","fr":"Le tableau sur developers.google.com est généré en JavaScript, l'app ne peut donc pas lister les liens. Ouvrez la page et choisissez votre appareil (ex. Pixel 9 Pro = caiman)."},"verified":"2026-12-29","items":[{"name":{"en":"Pixel factory images (official)","fr":"Images d'usine Pixel (officiel)"},"url":"https://developers.google.com/android/images","instructions":{"en":"Choose your device, then download the factory zip from dl.google.com. Flashing erases all data.","fr":"Choisir votre appareil, puis télécharger le zip d'usine depuis dl.google.com. Le flash efface toutes les données."}},{"name":{"en":"Pixel full OTA images (official)","fr":"Images OTA complètes Pixel (officiel)"},"url":"https://developers.google.com/android/ota","instructions":{"en":"Full OTA images can be sideloaded without unlocking the bootloader.","fr":"Les images OTA complètes se chargent en sideload sans déverrouiller le bootloader."}}]},{"id":"samsung","name":"Samsung Galaxy","kind":"portal","homepage":"https://www.samsung.com/us/support/owners/app/smart-switch/","description":{"en":"Samsung stock firmware through official tools only: Smart Switch (PC/Mobile) and FUS update servers. No public direct file link.","fr":"Firmware Samsung uniquement via les outils officiels : Smart Switch (PC/mobile) et serveurs FUS. Aucun lien direct public."},"note":{"en":"Samsung does not publish raw firmware files. Use Smart Switch or OTA.","fr":"Samsung ne publie pas de fichiers firmware bruts. Utilisez Smart Switch ou l'OTA."},"verified":"2026-12-29","items":[{"name":{"en":"Smart Switch (official page)","fr":"Smart Switch (page officielle)"},"url":"https://www.samsung.com/us/support/owners/app/smart-switch/","instructions":{"en":"Install Smart Switch on a PC, connect the phone by USB, then: More > Software update / device initialisation. Keep the model number (SM-XXXX) and CSC ready.","fr":"Installer Smart Switch sur PC, brancher le téléphone en USB, puis : Plus > Mise à jour logicielle / Initialisation de l'appareil. Gardez le numéro de modèle (SM-XXXX) et le CSC."}},{"name":{"en":"Samsung support (France)","fr":"Support Samsung (France)"},"url":"https://www.samsung.com/fr/support/"},{"name":{"en":"Samsung support (US)","fr":"Support Samsung (US)"},"url":"https://www.samsung.com/us/support/"}]},{"id":"vivo_originos","name":"Vivo / OriginOS","kind":"portal","homepage":"https://www.vivo.com/en/support/system-update","description":{"en":"Vivo X200 Pro (PD2405 / V2405A) and other vivo phones: OriginOS / Funtouch OS updates from official vivo pages.","fr":"Vivo X200 Pro (PD2405 / V2405A) et autres téléphones vivo : mises à jour OriginOS / Funtouch OS depuis les pages officielles vivo."},"note":{"en":"OriginOS packages for China are published on vivo.com.cn upgrade pages (direct .zip links on sysupwrdl.vivo.com.cn). Funtouch OS packages are on regional vivo support pages. Choose the exact model and region.","fr":"Les paquets OriginOS pour la Chine sont publiés sur les pages de mise à jour vivo.com.cn (liens .zip directs sur sysupwrdl.vivo.com.cn). Les paquets Funtouch OS sont sur les pages support vivo régionales. Choisissez le modèle et la région exacts."},"verified":"2026-12-29","items":[{"name":{"en":"Vivo X200 Pro - firmware page (India)","fr":"Vivo X200 Pro - page firmware (Inde)"},"url":"https://www.vivo.com/in/support/upgradePackageData?id=246","instructions":{"en":"Official X200 Pro update page. Enter the verification code shown, then download the firmware package or user manual.","fr":"Page de mise à jour officielle X200 Pro. Entrez le code de vérification affiché, puis téléchargez le paquet firmware ou le manuel."}},{"name":{"en":"Vivo firmware packages (India)","fr":"Paquets firmware Vivo (Inde)"},"url":"https://www.vivo.com/in/support/upgradePackageHome","instructions":{"en":"Pick your vivo model to get its firmware page.","fr":"Choisissez votre modèle vivo pour obtenir sa page firmware."}},{"name":{"en":"Vivo system update (Global)","fr":"Mise à jour système Vivo (Global)"},"url":"https://www.vivo.com/en/support/system-update","instructions":{"en":"Select your model to see the system update information.","fr":"Sélectionnez votre modèle pour voir les informations de mise à jour."}},{"name":{"en":"Vivo service & updates (China / OriginOS)","fr":"Service et mises à jour Vivo (Chine / OriginOS)"},"url":"https://www.vivo.com.cn/service.html","instructions":{"en":"Chinese official service portal. OriginOS upgrade announcements and firmware pages are linked from vivo.com.cn and bbs.vivo.com.cn.","fr":"Portail service officiel chinois. Les annonces OriginOS et les pages firmware sont liées depuis vivo.com.cn et bbs.vivo.com.cn."}},{"name":{"en":"Vivo support (France)","fr":"Support Vivo (France)"},"url":"https://www.vivo.com/fr/support"}]},{"id":"xiaomi_hyperos","name":"Xiaomi / Redmi / POCO - HyperOS","kind":"portal","homepage":"https://new.c.mi.com/global/miuidownload/index","description":{"en":"Official Xiaomi MIUI / HyperOS recovery ROM downloads (Global and regional) and HyperOS pages.","fr":"Téléchargements officiels des ROM de récupération MIUI / HyperOS Xiaomi (Global et régional) et pages HyperOS."},"verified":"2026-12-29","items":[{"name":{"en":"Xiaomi ROM download (official global)","fr":"Téléchargement ROM Xiaomi (global officiel)"},"url":"https://new.c.mi.com/global/miuidownload/index","instructions":{"en":"Choose device and region. Recovery ROM zips are directly downloadable from Xiaomi servers (bigota / bnbg domains).","fr":"Choisissez l'appareil et la région. Les zips Recovery ROM se téléchargent directement depuis les serveurs Xiaomi (domaines bigota / bnbg)."}},{"name":{"en":"HyperOS official site","fr":"Site officiel HyperOS"},"url":"https://hyperos.mi.com/"},{"name":{"en":"Xiaomi global support","fr":"Support global Xiaomi"},"url":"https://www.mi.com/global/support/"}]},{"id":"oppo","name":"OPPO / ColorOS","kind":"portal","homepage":"https://www.oppo.com/en/rom","description":{"en":"OPPO ColorOS System Upgrade Tool (ColorOS Assistant, Windows) and support pages.","fr":"Outil de mise à jour OPPO ColorOS (ColorOS Assistant, Windows) et pages support."},"verified":"2026-12-29","items":[{"name":{"en":"OPPO System Upgrade Tool","fr":"Outil de mise à jour OPPO"},"url":"https://www.oppo.com/en/rom","instructions":{"en":"Download ColorOS Assistant for Windows (official), connect the phone, and use the update functions. Applicable to ColorOS 11 and later.","fr":"Téléchargez ColorOS Assistant pour Windows (officiel), connectez le téléphone et utilisez les fonctions de mise à jour. Valable pour ColorOS 11 et plus."}},{"name":{"en":"OPPO support","fr":"Support OPPO"},"url":"https://www.oppo.com/en/support/"}]},{"id":"oneplus","name":"OnePlus / OxygenOS","kind":"portal","homepage":"https://www.oneplus.com/support","description":{"en":"OnePlus support and OxygenOS updates. No public direct firmware file listing.","fr":"Support OnePlus et mises à jour OxygenOS. Pas de liste publique de fichiers firmware directs."},"verified":"2026-12-29","items":[{"name":{"en":"OnePlus support","fr":"Support OnePlus"},"url":"https://www.oneplus.com/support","instructions":{"en":"Use Settings > System > System update, or the support site to contact OnePlus for a firmware package.","fr":"Utilisez Paramètres > Système > Mise à jour système, ou le site support pour demander un paquet firmware à OnePlus."}}]},{"id":"realme","name":"Realme / realme UI","kind":"portal","homepage":"https://www.realme.com/in/support/software-update","description":{"en":"Realme software update tool and regional download pages.","fr":"Outil de mise à jour logicielle Realme et pages régionales."},"verified":"2026-12-29","items":[{"name":{"en":"Realme software update (India)","fr":"Mise à jour logicielle Realme (Inde)"},"url":"https://www.realme.com/in/support/software-update","instructions":{"en":"Download the realme UI Update Tool and follow the on-screen steps.","fr":"Téléchargez l'outil de mise à jour realme UI et suivez les étapes."}},{"name":{"en":"Realme software update (Europe)","fr":"Mise à jour logicielle Realme (Europe)"},"url":"https://www.realme.com/eu/support/software-update"},{"name":{"en":"Realme support","fr":"Support Realme"},"url":"https://www.realme.com/support"}]},{"id":"nothing","name":"Nothing / Nothing OS","kind":"portal","homepage":"https://us.nothing.tech/nothing-os","description":{"en":"Nothing OS pages, including the official Open Beta download, and support articles.","fr":"Pages Nothing OS, dont le téléchargement officiel de l'Open Beta, et articles d'aide."},"verified":"2026-12-29","items":[{"name":{"en":"Nothing OS & Open Beta","fr":"Nothing OS et Open Beta"},"url":"https://us.nothing.tech/nothing-os","instructions":{"en":"On a Nothing Phone, normal firmware arrives via Settings > System > System Update. The Open Beta is on the Nothing OS page.","fr":"Sur un Nothing Phone, le firmware arrive via Paramètres > Système > Mise à jour système. L'Open Beta est sur la page Nothing OS."}},{"name":{"en":"Nothing support: how to update firmware","fr":"Support Nothing : mettre à jour le firmware"},"url":"https://support.nothing.tech/hc/en-us/articles/16770210422545-How-do-I-download-the-latest-firmware","instructions":{"en":"Official support article (protected by a bot check, opens in the browser).","fr":"Article officiel (protégé par une vérification anti-robot, s'ouvre dans le navigateur)."}}]},{"id":"motorola","name":"Motorola","kind":"portal","homepage":"https://en-us.support.motorola.com/app/answers/detail/a_id/158726","description":{"en":"Motorola Software Fix / Rescue and Smart Assistant (Lenovo official download) for stock firmware reflash.","fr":"Motorola Software Fix / Rescue and Smart Assistant (téléchargement officiel Lenovo) pour réinstaller le firmware d'origine."},"verified":"pages blocked automated checks (HTTP 403), checked 2026-12-29; they open in the browser","items":[{"name":{"en":"Motorola Software Fix (PC)","fr":"Motorola Software Fix (PC)"},"url":"https://en-us.support.motorola.com/app/answers/detail/a_id/158726","instructions":{"en":"Official guide: install Software Fix on a Windows PC, connect the phone by USB, then reflash the software.","fr":"Guide officiel : installez Software Fix sur PC Windows, branchez le téléphone en USB, puis réinstallez le logiciel."}},{"name":{"en":"Motorola support","fr":"Support Motorola"},"url":"https://support.motorola.com/"}]},{"id":"honor","name":"Honor","kind":"portal","homepage":"https://www.honor.com/global/support/content/en-us15847981","description":{"en":"Honor system update information. Updates arrive on the phone; no raw firmware list.","fr":"Informations de mise à jour Honor. Les mises à jour arrivent sur le téléphone ; pas de liste de firmware brut."},"verified":"2026-12-29","items":[{"name":{"en":"Honor: update your phone system","fr":"Honor : mettre à jour le système"},"url":"https://www.honor.com/global/support/content/en-us15847981","instructions":{"en":"Use Settings > System & updates > Software update. Honor does not publish raw firmware files.","fr":"Utilisez Paramètres > Système et mises à jour > Mise à jour logicielle. Honor ne publie pas de fichiers firmware bruts."}},{"name":{"en":"Honor support","fr":"Support Honor"},"url":"https://www.hihonor.com/global/support/"}]},{"id":"huawei","name":"Huawei / EMUI","kind":"portal","homepage":"https://consumer.huawei.com/en/support/","description":{"en":"Huawei EMUI / HarmonyOS support pages. Raw firmware is not publicly listed by Huawei.","fr":"Pages support Huawei EMUI / HarmonyOS. Huawei ne publie pas de firmware brut publiquement."},"verified":"2026-12-29","items":[{"name":{"en":"Huawei support (Global)","fr":"Support Huawei (Global)"},"url":"https://consumer.huawei.com/en/support/","instructions":{"en":"Check updates in Settings > System & updates > Software update, or use HiSuite / the official support page.","fr":"Vérifiez les mises à jour dans Paramètres > Système et mises à jour > Mise à jour logicielle, ou utilisez HiSuite / la page support officielle."}},{"name":{"en":"Huawei support (France)","fr":"Support Huawei (France)"},"url":"https://consumer.huawei.com/fr/support/"}]}]},{"id":"harmonyos","icon":"harmony","name":{"en":"HarmonyOS (Multi-Android engine)","fr":"HarmonyOS (moteur Multi-Android)"},"description":{"en":"HarmonyOS module inside the app and official Huawei support pages. The built-in engine downloads HarmonyOS firmware from HUAWEI servers.","fr":"Module HarmonyOS dans l'app et pages officielles du support Huawei. Le moteur intégré télécharge le firmware HarmonyOS depuis les serveurs HUAWEI."},"sources":[{"id":"harmonyos_huawei","name":"Huawei HarmonyOS (support officiel)","kind":"portal","homepage":"https://consumer.huawei.com/en/support/","description":{"en":"Official Huawei support pages. The integrated Multi-Android engine downloads HarmonyOS firmware from Huawei servers; this source lists the vendor pages.","fr":"Pages officielles du support Huawei. Le moteur Multi-Android intégré télécharge le firmware HarmonyOS depuis les serveurs Huawei ; cette source liste les pages de l'éditeur."},"items":[{"name":{"en":"Huawei support","fr":"Support Huawei"},"url":"https://consumer.huawei.com/en/support/","portal":true},{"name":{"en":"Huawei France support","fr":"Support Huawei France"},"url":"https://consumer.huawei.com/fr/support/","portal":true}],"verified":"2026-12-29"}]},{"id":"linux","icon":"linux","name":{"en":"Linux (distributions)","fr":"Linux (distributions)"},"description":{"en":"Official Linux distribution pages for the Linux module inside the app: Alpine, Debian, Ubuntu, Arch Linux ARM and Kali.","fr":"Pages officielles de distributions Linux pour le module Linux intégré : Alpine, Debian, Ubuntu, Arch Linux ARM et Kali."},"sources":[{"id":"linux_distros","name":"Linux distributions (officiel)","kind":"portal","homepage":"https://www.kernel.org/","description":{"en":"Official pages of Alpine Linux, Debian, Ubuntu Base, Arch Linux ARM and Kali. Download an arm64 rootfs archive, then import it into the Linux module of Multi-Android.","fr":"Pages officielles d'Alpine Linux, Debian, Ubuntu Base, Arch Linux ARM et Kali. Téléchargez une archive rootfs arm64, puis importez-la dans le module Linux de Multi-Android."},"verified":"2026-12-29","items":[{"name":{"en":"Alpine Linux downloads (mini rootfs aarch64)","fr":"Téléchargements Alpine Linux (mini rootfs aarch64)"},"url":"https://alpinelinux.org/downloads/","portal":true,"instructions":{"en":"Choose the aarch64 mini rootfs archive, then import it into the Linux module.","fr":"Choisissez l'archive mini rootfs aarch64, puis importez-la dans le module Linux."}},{"name":{"en":"Debian cloud images (arm64)","fr":"Images cloud Debian (arm64)"},"url":"https://cloud.debian.org/images/cloud/","portal":true,"instructions":{"en":"Choose an arm64 rootfs or generic cloud image archive.","fr":"Choisissez une archive rootfs arm64 ou une image cloud générique."}},{"name":{"en":"Ubuntu Base (arm64)","fr":"Ubuntu Base (arm64)"},"url":"https://cdimage.ubuntu.com/ubuntu-base/releases/","portal":true,"instructions":{"en":"Choose an arm64 Ubuntu Base tar.gz archive.","fr":"Choisissez une archive tar.gz Ubuntu Base arm64."}},{"name":{"en":"Arch Linux ARM (armv8)","fr":"Arch Linux ARM (armv8)"},"url":"https://archlinuxarm.org/platforms/armv8/generic","portal":true,"instructions":{"en":"Choose the Generic ARMv8 rootfs tarball.","fr":"Choisissez l'archive rootfs Generic ARMv8."}},{"name":{"en":"Kali Linux for ARM","fr":"Kali Linux pour ARM"},"url":"https://www.kali.org/get-kali/#kali-arm","portal":true,"instructions":{"en":"Choose an arm64 rootfs archive.","fr":"Choisissez une archive rootfs arm64."}}]}]}]}
+{
+  "version": 1,
+  "updated": "2026-12-29",
+  "categories": [
+    {
+      "id": "custom_roms",
+      "icon": "rom",
+      "name": {
+        "en": "Android custom ROMs",
+        "fr": "ROM Android personnalisées"
+      },
+      "description": {
+        "en": "Official projects: LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, CalyxOS, AOSP GSI and more.",
+        "fr": "Projets officiels : LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, CalyxOS, GSI AOSP et plus."
+      },
+      "sources": [
+        {
+          "id": "lineageos",
+          "name": "LineageOS",
+          "kind": "lineage",
+          "homepage": "https://download.lineageos.org/",
+          "api": "https://download.lineageos.org/api/v2",
+          "devicesPage": "https://wiki.lineageos.org/devices/",
+          "description": {
+            "en": "Official LineageOS builds. Device list fetched live from wiki.lineageos.org, builds fetched live from the official API (SHA-256 provided).",
+            "fr": "Builds officiels LineageOS. Liste des appareils récupérée en direct depuis wiki.lineageos.org, builds récupérés en direct depuis l'API officielle (SHA-256 fourni)."
+          },
+          "verified": "2026-12-29"
+        },
+        {
+          "id": "evolutionx",
+          "name": "Evolution X",
+          "kind": "evox",
+          "homepage": "https://evolution-x.org/devices",
+          "api": "https://raw.githubusercontent.com/Evolution-X/OTA/cnb/builds",
+          "repo": "Evolution-X/OTA",
+          "branch": "cnb",
+          "description": {
+            "en": "Official Evolution X builds from the project's OTA repository (github.com/Evolution-X/OTA). Files are on cdn.evolution-x.org.",
+            "fr": "Builds officiels Evolution X depuis le dépôt OTA du projet (github.com/Evolution-X/OTA). Les fichiers sont sur cdn.evolution-x.org."
+          },
+          "note": {
+            "en": "The Evolution X CDN uses Cloudflare protection and can refuse in-app downloads. If a download fails, use \"Open in browser\".",
+            "fr": "Le CDN Evolution X est protégé par Cloudflare et peut refuser les téléchargements depuis l'app. Si un téléchargement échoue, utilisez « Ouvrir dans le navigateur »."
+          },
+          "devices": [
+            {
+              "codename": "asteroids",
+              "name": "Nothing Phone (3a) / (3a) Pro",
+              "extra": "Asteroids"
+            },
+            {
+              "codename": "pong",
+              "name": "Nothing Phone (2)",
+              "extra": "Pong"
+            },
+            {
+              "codename": "rmx2061",
+              "name": "Realme 6 Pro",
+              "extra": "RMX2061"
+            },
+            {
+              "codename": "spacewar",
+              "name": "Nothing Phone (1)",
+              "extra": "Spacewar"
+            },
+            {
+              "codename": "a52sxq",
+              "name": "Samsung Galaxy A52s 5G",
+              "extra": "a52sxq"
+            },
+            {
+              "codename": "bathena",
+              "name": "Motorola Defy 2021",
+              "extra": "bathena"
+            },
+            {
+              "codename": "borneo",
+              "name": "Motorola Moto G Power 2021",
+              "extra": "borneo"
+            },
+            {
+              "codename": "capri",
+              "name": "Motorola Moto G10 & G10 Power / Lenovo K13 Note",
+              "extra": "capri"
+            },
+            {
+              "codename": "caprip",
+              "name": "Motorola Moto G30 / Lenovo K13 Pro",
+              "extra": "caprip"
+            },
+            {
+              "codename": "cebu",
+              "name": "Motorola Moto G9 Power / Lenovo K12 Pro",
+              "extra": "cebu"
+            },
+            {
+              "codename": "cerro",
+              "name": "nubia Z60 Ultra",
+              "extra": "cerro"
+            },
+            {
+              "codename": "cheetah",
+              "name": "Google Pixel 7 Pro",
+              "extra": "cheetah"
+            },
+            {
+              "codename": "devon",
+              "name": "Motorola Moto G32",
+              "extra": "devon"
+            },
+            {
+              "codename": "dm1q",
+              "name": "Samsung Galaxy S23",
+              "extra": "dm1q"
+            },
+            {
+              "codename": "dm2q",
+              "name": "Samsung Galaxy S23 Plus",
+              "extra": "dm2q"
+            },
+            {
+              "codename": "dm3q",
+              "name": "Samsung Galaxy S23 Ultra",
+              "extra": "dm3q"
+            },
+            {
+              "codename": "dodge",
+              "name": "OnePlus 13",
+              "extra": "dodge"
+            },
+            {
+              "codename": "felix",
+              "name": "Google Pixel Fold",
+              "extra": "felix"
+            },
+            {
+              "codename": "flame",
+              "name": "Xiaomi Redmi 14C 5G/Redmi 14R 5G/POCO M7 5G",
+              "extra": "flame"
+            },
+            {
+              "codename": "garnet",
+              "name": "Xiaomi Redmi Note 13 Pro 5G / Poco X6 5G",
+              "extra": "garnet"
+            },
+            {
+              "codename": "guam",
+              "name": "Motorola Moto E7 Plus / Lenovo K12",
+              "extra": "guam"
+            },
+            {
+              "codename": "guamp",
+              "name": "Motorola Moto G9 & G9 Play / Lenovo K12 Note",
+              "extra": "guamp"
+            },
+            {
+              "codename": "hawao",
+              "name": "Motorola Moto G42",
+              "extra": "hawao"
+            },
+            {
+              "codename": "lynx",
+              "name": "Google Pixel 7a",
+              "extra": "lynx"
+            },
+            {
+              "codename": "marble",
+              "name": "Xiaomi Poco F5 / Redmi Note 12 Turbo",
+              "extra": "marble"
+            },
+            {
+              "codename": "mido",
+              "name": "Xiaomi Redmi Note 4/4X",
+              "extra": "mido"
+            },
+            {
+              "codename": "myron",
+              "name": "REDMI K90 Pro Max / POCO F8 Ultra",
+              "extra": "myron"
+            },
+            {
+              "codename": "op6893",
+              "name": "OnePlus Nord 2 5G / X7 Max 5G",
+              "extra": "op6893"
+            },
+            {
+              "codename": "panther",
+              "name": "Google Pixel 7",
+              "extra": "panther"
+            },
+            {
+              "codename": "raphael",
+              "name": "Xiaomi Mi 9T Pro / Redmi K20 Pro",
+              "extra": "raphael"
+            },
+            {
+              "codename": "redwood",
+              "name": "Xiaomi Poco X5 Pro / Redmi Note 12 Pro Speed",
+              "extra": "redwood"
+            },
+            {
+              "codename": "rhode",
+              "name": "Motorola Moto G52",
+              "extra": "rhode"
+            },
+            {
+              "codename": "rhodep",
+              "name": "Motorola Moto G82 5G & G71s",
+              "extra": "rhodep"
+            },
+            {
+              "codename": "rtwo",
+              "name": "motorola rtwo",
+              "extra": "rtwo"
+            },
+            {
+              "codename": "spartan",
+              "name": "Realme GT Neo 3T",
+              "extra": "spartan"
+            },
+            {
+              "codename": "spes",
+              "name": "Xiaomi Redmi Note 11",
+              "extra": "spes"
+            },
+            {
+              "codename": "tangorpro",
+              "name": "Google Pixel Tablet",
+              "extra": "tangorpro"
+            },
+            {
+              "codename": "taoyao",
+              "name": "Xiaomi 12 Lite",
+              "extra": "taoyao"
+            },
+            {
+              "codename": "timelm",
+              "name": "LG V60 ThinQ 5G",
+              "extra": "timelm"
+            },
+            {
+              "codename": "tissot",
+              "name": "Xiaomi Mi A1",
+              "extra": "tissot"
+            },
+            {
+              "codename": "venus",
+              "name": "Xiaomi Mi 11",
+              "extra": "venus"
+            },
+            {
+              "codename": "zorn",
+              "name": "Xiaomi POCO F7 Pro",
+              "extra": "zorn"
+            }
+          ],
+          "verified": "2026-12-29"
+        },
+        {
+          "id": "eos",
+          "name": "/e/OS",
+          "kind": "eos",
+          "homepage": "https://doc.e.foundation/devices",
+          "api": "https://images.ecloud.global/api/v2",
+          "description": {
+            "en": "Official /e/OS builds (Murena / e Foundation). Device list and builds fetched live from images.ecloud.global (SHA-256 provided).",
+            "fr": "Builds officiels /e/OS (Murena / e Foundation). Appareils et builds récupérés en direct depuis images.ecloud.global (SHA-256 fourni)."
+          },
+          "verified": "2026-12-29"
+        },
+        {
+          "id": "grapheneos",
+          "name": "GrapheneOS",
+          "kind": "graphene",
+          "homepage": "https://grapheneos.org/releases",
+          "api": "https://grapheneos.org/releases",
+          "description": {
+            "en": "Official GrapheneOS releases for Pixel devices. Stable, beta and alpha install/OTA packages listed live from grapheneos.org.",
+            "fr": "Versions officielles GrapheneOS pour appareils Pixel. Paquets install/OTA stable, beta et alpha listés en direct depuis grapheneos.org."
+          },
+          "note": {
+            "en": "GrapheneOS publishes detached signatures (.sig), not SHA-256. Verify with the official signature.",
+            "fr": "GrapheneOS publie des signatures détachées (.sig), pas de SHA-256. Vérifiez avec la signature officielle."
+          },
+          "verified": "2026-12-29"
+        },
+        {
+          "id": "crdroid",
+          "name": "crDroid",
+          "kind": "crdroid",
+          "homepage": "https://crdroid.net/devices",
+          "api": "https://crdroid.net",
+          "description": {
+            "en": "Official crDroid builds. Devices and versions listed live from crdroid.net; files come from the official SourceForge project.",
+            "fr": "Builds officiels crDroid. Appareils et versions listés en direct depuis crdroid.net ; fichiers hébergés sur le projet SourceForge officiel."
+          },
+          "note": {
+            "en": "SourceForge can refuse automated clients. If a download fails, use \"Open in browser\".",
+            "fr": "SourceForge peut refuser les clients automatiques. Si un téléchargement échoue, utilisez « Ouvrir dans le navigateur »."
+          },
+          "verified": "2026-12-29"
+        },
+        {
+          "id": "calyxos",
+          "name": "CalyxOS",
+          "kind": "portal",
+          "homepage": "https://calyxos.org/install/",
+          "description": {
+            "en": "CalyxOS installs through the official browser installer (WebUSB). No direct public file link.",
+            "fr": "CalyxOS s'installe via l'installateur officiel dans le navigateur (WebUSB). Pas de lien de fichier public direct."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "CalyxOS browser installer (recommended)",
+                "fr": "Installateur CalyxOS dans le navigateur (recommandé)"
+              },
+              "url": "https://calyxos.org/install/",
+              "instructions": {
+                "en": "Open in Chrome/Brave/Edge on a PC or use the CalyxOS installer instructions. Pick your device, then follow the WebUSB steps.",
+                "fr": "Ouvrir dans Chrome/Brave/Edge sur PC ou suivre les instructions de l'installateur CalyxOS. Choisir votre appareil, puis suivre les étapes WebUSB."
+              }
+            },
+            {
+              "name": {
+                "en": "CalyxOS device list & install guides",
+                "fr": "Liste des appareils CalyxOS et guides d'installation"
+              },
+              "url": "https://calyxos.org/install/",
+              "instructions": {
+                "en": "Device pages: calyxos.org/install/devices/<codename> (for example /caiman for Pixel 9 Pro).",
+                "fr": "Pages appareil : calyxos.org/install/devices/<codename> (par exemple /caiman pour Pixel 9 Pro)."
+              }
+            },
+            {
+              "name": {
+                "en": "CalyxOS get page",
+                "fr": "Page d'installation CalyxOS"
+              },
+              "url": "https://calyxos.org/get"
+            }
+          ]
+        },
+        {
+          "id": "pixelexperience",
+          "name": "PixelExperience",
+          "kind": "portal",
+          "homepage": "https://download.pixelexperience.org/devices",
+          "description": {
+            "en": "Legacy PixelExperience archive. Builds on the official site stop in 2024 and links open a download page, not a raw file.",
+            "fr": "Archive PixelExperience. Les builds du site officiel s'arrêtent en 2024 et les liens ouvrent une page, pas un fichier direct."
+          },
+          "note": {
+            "en": "The project has published no new builds since 2024 (checked 2026-12-29). Treated as legacy.",
+            "fr": "Le projet n'a publié aucun nouveau build depuis 2024 (vérifié le 2026-12-29). Classé comme archive."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "PixelExperience device list (archive)",
+                "fr": "Liste des appareils PixelExperience (archive)"
+              },
+              "url": "https://download.pixelexperience.org/devices",
+              "instructions": {
+                "en": "Open the page, search your codename, then open its changelog/download page in the browser.",
+                "fr": "Ouvrir la page, chercher votre codename, puis ouvrir sa page changelog/téléchargement dans le navigateur."
+              }
+            },
+            {
+              "name": {
+                "en": "PixelExperience legacy device example (lavender)",
+                "fr": "Exemple d'appareil PixelExperience (lavender)"
+              },
+              "url": "https://download.pixelexperience.org/lavender"
+            }
+          ]
+        },
+        {
+          "id": "aosp_gsi",
+          "name": "AOSP GSI (Google)",
+          "kind": "static",
+          "homepage": "https://developer.android.com/topic/generic-system-image/releases",
+          "api": "https://developer.android.com/topic/generic-system-image/releases",
+          "description": {
+            "en": "Official Google Generic System Images (GSI) for Project Treble devices, hosted on dl.google.com. Direct download.",
+            "fr": "Images système génériques (GSI) officielles de Google pour appareils Project Treble, hébergées sur dl.google.com. Téléchargement direct."
+          },
+          "items": [
+            {
+              "name": {
+                "en": "GSI AOSP arm64 (latest) - CP11.251209.009.A1",
+                "fr": "GSI AOSP arm64 (latest) - CP11.251209.009.A1"
+              },
+              "url": "https://dl.google.com/developers/android/baklava/images/gsi/aosp_arm64-exp-CP11.251209.009.A1-14840729-59a822d9.zip",
+              "fileName": "aosp_arm64-exp-CP11.251209.009.A1-14840729-59a822d9.zip",
+              "version": "CP11.251209.009.A1",
+              "android": "Android 16/17 (GSI)",
+              "notes": {
+                "en": "Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.",
+                "fr": "Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."
+              }
+            },
+            {
+              "name": {
+                "en": "GSI AOSP arm64 (Android 17 beta) - DP11.261109.014",
+                "fr": "GSI AOSP arm64 (Android 17 beta) - DP11.261109.014"
+              },
+              "url": "https://dl.google.com/developers/android/cinnamonbun/images/gsi/aosp_arm64-exp-DP11.261109.014-17195202-6a390c91.zip",
+              "fileName": "aosp_arm64-exp-DP11.261109.014-17195202-6a390c91.zip",
+              "version": "DP11.261109.014",
+              "android": "Android 16/17 (GSI)",
+              "notes": {
+                "en": "Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.",
+                "fr": "Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."
+              }
+            },
+            {
+              "name": {
+                "en": "GSI AOSP arm64 + GMS (latest) - CP11.251209.009.A1",
+                "fr": "GSI AOSP arm64 + GMS (latest) - CP11.251209.009.A1"
+              },
+              "url": "https://dl.google.com/developers/android/baklava/images/gsi/gsi_gms_arm64-exp-CP11.251209.009.A1-14840729-89298580.zip",
+              "fileName": "gsi_gms_arm64-exp-CP11.251209.009.A1-14840729-89298580.zip",
+              "version": "CP11.251209.009.A1",
+              "android": "Android 16/17 (GSI)",
+              "notes": {
+                "en": "Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.",
+                "fr": "Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."
+              }
+            },
+            {
+              "name": {
+                "en": "GSI AOSP arm64 + GMS (Android 17 beta) - DP11.261109.014",
+                "fr": "GSI AOSP arm64 + GMS (Android 17 beta) - DP11.261109.014"
+              },
+              "url": "https://dl.google.com/developers/android/cinnamonbun/images/gsi/gsi_gms_arm64-exp-DP11.261109.014-17195202-67b43e44.zip",
+              "fileName": "gsi_gms_arm64-exp-DP11.261109.014-17195202-67b43e44.zip",
+              "version": "DP11.261109.014",
+              "android": "Android 16/17 (GSI)",
+              "notes": {
+                "en": "Official Google GSI image (dl.google.com). Flash with fastboot / DSU. For arm64 devices.",
+                "fr": "Image GSI officielle Google (dl.google.com). À flasher avec fastboot / DSU. Pour appareils arm64."
+              }
+            },
+            {
+              "name": {
+                "en": "Official GSI release notes & complete list",
+                "fr": "Notes de version GSI officielles et liste complète"
+              },
+              "url": "https://developer.android.com/topic/generic-system-image/releases",
+              "portal": true,
+              "instructions": {
+                "en": "Google publishes all GSI builds (arm64, x86_64, with/without GMS) on this page.",
+                "fr": "Google publie toutes les images GSI (arm64, x86_64, avec/sans GMS) sur cette page."
+              }
+            }
+          ],
+          "verified": "2026-12-29"
+        },
+        {
+          "id": "paranoidandroid",
+          "name": "Paranoid Android",
+          "kind": "portal",
+          "homepage": "https://paranoidandroid.co/",
+          "description": {
+            "en": "Paranoid Android project site. Not reachable from automated checks (HTTP 403 on 2026-12-29); kept for reference only.",
+            "fr": "Site du projet Paranoid Android. Inaccessible aux vérifications automatiques (HTTP 403 le 2026-12-29) ; conservé pour référence."
+          },
+          "note": {
+            "en": "Site unreachable (HTTP 403). No build list is provided.",
+            "fr": "Site injoignable (HTTP 403). Aucune liste de builds fournie."
+          },
+          "items": [
+            {
+              "name": {
+                "en": "Paranoid Android website",
+                "fr": "Site web Paranoid Android"
+              },
+              "url": "https://paranoidandroid.co/"
+            }
+          ],
+          "verified": "not reachable 2026-12-29"
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "icon": "stock",
+      "name": {
+        "en": "Stock / OEM firmware",
+        "fr": "Firmware constructeur"
+      },
+      "description": {
+        "en": "Vendor software pages. The app opens official pages and gives steps; only official domains are used.",
+        "fr": "Pages logicielles des constructeurs. L'app ouvre les pages officielles et donne les étapes ; seuls les domaines officiels sont utilisés."
+      },
+      "sources": [
+        {
+          "id": "google_pixel",
+          "name": "Google Pixel",
+          "kind": "portal",
+          "homepage": "https://developers.google.com/android/images",
+          "description": {
+            "en": "Google Pixel factory images and full OTA images (official developers.google.com pages).",
+            "fr": "Images d'usine et OTA complètes Google Pixel (pages officielles developers.google.com)."
+          },
+          "note": {
+            "en": "The table on developers.google.com is rendered by JavaScript, so the app cannot list the links. Open the page and pick your device (for example Pixel 9 Pro = caiman).",
+            "fr": "Le tableau sur developers.google.com est généré en JavaScript, l'app ne peut donc pas lister les liens. Ouvrez la page et choisissez votre appareil (ex. Pixel 9 Pro = caiman)."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Pixel factory images (official)",
+                "fr": "Images d'usine Pixel (officiel)"
+              },
+              "url": "https://developers.google.com/android/images",
+              "instructions": {
+                "en": "Choose your device, then download the factory zip from dl.google.com. Flashing erases all data.",
+                "fr": "Choisir votre appareil, puis télécharger le zip d'usine depuis dl.google.com. Le flash efface toutes les données."
+              }
+            },
+            {
+              "name": {
+                "en": "Pixel full OTA images (official)",
+                "fr": "Images OTA complètes Pixel (officiel)"
+              },
+              "url": "https://developers.google.com/android/ota",
+              "instructions": {
+                "en": "Full OTA images can be sideloaded without unlocking the bootloader.",
+                "fr": "Les images OTA complètes se chargent en sideload sans déverrouiller le bootloader."
+              }
+            }
+          ]
+        },
+        {
+          "id": "samsung",
+          "name": "Samsung Galaxy",
+          "kind": "portal",
+          "homepage": "https://www.samsung.com/us/support/owners/app/smart-switch/",
+          "description": {
+            "en": "Samsung stock firmware through official tools only: Smart Switch (PC/Mobile) and FUS update servers. No public direct file link.",
+            "fr": "Firmware Samsung uniquement via les outils officiels : Smart Switch (PC/mobile) et serveurs FUS. Aucun lien direct public."
+          },
+          "note": {
+            "en": "Samsung does not publish raw firmware files. Use Smart Switch or OTA.",
+            "fr": "Samsung ne publie pas de fichiers firmware bruts. Utilisez Smart Switch ou l'OTA."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Smart Switch (official page)",
+                "fr": "Smart Switch (page officielle)"
+              },
+              "url": "https://www.samsung.com/us/support/owners/app/smart-switch/",
+              "instructions": {
+                "en": "Install Smart Switch on a PC, connect the phone by USB, then: More > Software update / device initialisation. Keep the model number (SM-XXXX) and CSC ready.",
+                "fr": "Installer Smart Switch sur PC, brancher le téléphone en USB, puis : Plus > Mise à jour logicielle / Initialisation de l'appareil. Gardez le numéro de modèle (SM-XXXX) et le CSC."
+              }
+            },
+            {
+              "name": {
+                "en": "Samsung support (France)",
+                "fr": "Support Samsung (France)"
+              },
+              "url": "https://www.samsung.com/fr/support/"
+            },
+            {
+              "name": {
+                "en": "Samsung support (US)",
+                "fr": "Support Samsung (US)"
+              },
+              "url": "https://www.samsung.com/us/support/"
+            }
+          ]
+        },
+        {
+          "id": "vivo_originos",
+          "name": "Vivo / OriginOS",
+          "kind": "portal",
+          "homepage": "https://www.vivo.com/en/support/system-update",
+          "description": {
+            "en": "Vivo X200 Pro (PD2405 / V2405A) and other vivo phones: OriginOS / Funtouch OS updates from official vivo pages.",
+            "fr": "Vivo X200 Pro (PD2405 / V2405A) et autres téléphones vivo : mises à jour OriginOS / Funtouch OS depuis les pages officielles vivo."
+          },
+          "note": {
+            "en": "OriginOS packages for China are published on vivo.com.cn upgrade pages (direct .zip links on sysupwrdl.vivo.com.cn). Funtouch OS packages are on regional vivo support pages. Choose the exact model and region.",
+            "fr": "Les paquets OriginOS pour la Chine sont publiés sur les pages de mise à jour vivo.com.cn (liens .zip directs sur sysupwrdl.vivo.com.cn). Les paquets Funtouch OS sont sur les pages support vivo régionales. Choisissez le modèle et la région exacts."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Vivo X200 Pro - firmware page (India)",
+                "fr": "Vivo X200 Pro - page firmware (Inde)"
+              },
+              "url": "https://www.vivo.com/in/support/upgradePackageData?id=246",
+              "instructions": {
+                "en": "Official X200 Pro update page. Enter the verification code shown, then download the firmware package or user manual.",
+                "fr": "Page de mise à jour officielle X200 Pro. Entrez le code de vérification affiché, puis téléchargez le paquet firmware ou le manuel."
+              }
+            },
+            {
+              "name": {
+                "en": "Vivo firmware packages (India)",
+                "fr": "Paquets firmware Vivo (Inde)"
+              },
+              "url": "https://www.vivo.com/in/support/upgradePackageHome",
+              "instructions": {
+                "en": "Pick your vivo model to get its firmware page.",
+                "fr": "Choisissez votre modèle vivo pour obtenir sa page firmware."
+              }
+            },
+            {
+              "name": {
+                "en": "Vivo system update (Global)",
+                "fr": "Mise à jour système Vivo (Global)"
+              },
+              "url": "https://www.vivo.com/en/support/system-update",
+              "instructions": {
+                "en": "Select your model to see the system update information.",
+                "fr": "Sélectionnez votre modèle pour voir les informations de mise à jour."
+              }
+            },
+            {
+              "name": {
+                "en": "Vivo service & updates (China / OriginOS)",
+                "fr": "Service et mises à jour Vivo (Chine / OriginOS)"
+              },
+              "url": "https://www.vivo.com.cn/service.html",
+              "instructions": {
+                "en": "Chinese official service portal. OriginOS upgrade announcements and firmware pages are linked from vivo.com.cn and bbs.vivo.com.cn.",
+                "fr": "Portail service officiel chinois. Les annonces OriginOS et les pages firmware sont liées depuis vivo.com.cn et bbs.vivo.com.cn."
+              }
+            },
+            {
+              "name": {
+                "en": "Vivo support (France)",
+                "fr": "Support Vivo (France)"
+              },
+              "url": "https://www.vivo.com/fr/support"
+            }
+          ]
+        },
+        {
+          "id": "xiaomi_hyperos",
+          "name": "Xiaomi / Redmi / POCO - HyperOS",
+          "kind": "portal",
+          "homepage": "https://new.c.mi.com/global/miuidownload/index",
+          "description": {
+            "en": "Official Xiaomi MIUI / HyperOS recovery ROM downloads (Global and regional) and HyperOS pages.",
+            "fr": "Téléchargements officiels des ROM de récupération MIUI / HyperOS Xiaomi (Global et régional) et pages HyperOS."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Xiaomi ROM download (official global)",
+                "fr": "Téléchargement ROM Xiaomi (global officiel)"
+              },
+              "url": "https://new.c.mi.com/global/miuidownload/index",
+              "instructions": {
+                "en": "Choose device and region. Recovery ROM zips are directly downloadable from Xiaomi servers (bigota / bnbg domains).",
+                "fr": "Choisissez l'appareil et la région. Les zips Recovery ROM se téléchargent directement depuis les serveurs Xiaomi (domaines bigota / bnbg)."
+              }
+            },
+            {
+              "name": {
+                "en": "HyperOS official site",
+                "fr": "Site officiel HyperOS"
+              },
+              "url": "https://hyperos.mi.com/"
+            },
+            {
+              "name": {
+                "en": "Xiaomi global support",
+                "fr": "Support global Xiaomi"
+              },
+              "url": "https://www.mi.com/global/support/"
+            }
+          ]
+        },
+        {
+          "id": "oppo",
+          "name": "OPPO / ColorOS",
+          "kind": "portal",
+          "homepage": "https://www.oppo.com/en/rom",
+          "description": {
+            "en": "OPPO ColorOS System Upgrade Tool (ColorOS Assistant, Windows) and support pages.",
+            "fr": "Outil de mise à jour OPPO ColorOS (ColorOS Assistant, Windows) et pages support."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "OPPO System Upgrade Tool",
+                "fr": "Outil de mise à jour OPPO"
+              },
+              "url": "https://www.oppo.com/en/rom",
+              "instructions": {
+                "en": "Download ColorOS Assistant for Windows (official), connect the phone, and use the update functions. Applicable to ColorOS 11 and later.",
+                "fr": "Téléchargez ColorOS Assistant pour Windows (officiel), connectez le téléphone et utilisez les fonctions de mise à jour. Valable pour ColorOS 11 et plus."
+              }
+            },
+            {
+              "name": {
+                "en": "OPPO support",
+                "fr": "Support OPPO"
+              },
+              "url": "https://www.oppo.com/en/support/"
+            }
+          ]
+        },
+        {
+          "id": "oneplus",
+          "name": "OnePlus / OxygenOS",
+          "kind": "portal",
+          "homepage": "https://www.oneplus.com/support",
+          "description": {
+            "en": "OnePlus support and OxygenOS updates. No public direct firmware file listing.",
+            "fr": "Support OnePlus et mises à jour OxygenOS. Pas de liste publique de fichiers firmware directs."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "OnePlus support",
+                "fr": "Support OnePlus"
+              },
+              "url": "https://www.oneplus.com/support",
+              "instructions": {
+                "en": "Use Settings > System > System update, or the support site to contact OnePlus for a firmware package.",
+                "fr": "Utilisez Paramètres > Système > Mise à jour système, ou le site support pour demander un paquet firmware à OnePlus."
+              }
+            }
+          ]
+        },
+        {
+          "id": "realme",
+          "name": "Realme / realme UI",
+          "kind": "portal",
+          "homepage": "https://www.realme.com/in/support/software-update",
+          "description": {
+            "en": "Realme software update tool and regional download pages.",
+            "fr": "Outil de mise à jour logicielle Realme et pages régionales."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Realme software update (India)",
+                "fr": "Mise à jour logicielle Realme (Inde)"
+              },
+              "url": "https://www.realme.com/in/support/software-update",
+              "instructions": {
+                "en": "Download the realme UI Update Tool and follow the on-screen steps.",
+                "fr": "Téléchargez l'outil de mise à jour realme UI et suivez les étapes."
+              }
+            },
+            {
+              "name": {
+                "en": "Realme software update (Europe)",
+                "fr": "Mise à jour logicielle Realme (Europe)"
+              },
+              "url": "https://www.realme.com/eu/support/software-update"
+            },
+            {
+              "name": {
+                "en": "Realme support",
+                "fr": "Support Realme"
+              },
+              "url": "https://www.realme.com/support"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "name": "Nothing / Nothing OS",
+          "kind": "portal",
+          "homepage": "https://us.nothing.tech/nothing-os",
+          "description": {
+            "en": "Nothing OS pages, including the official Open Beta download, and support articles.",
+            "fr": "Pages Nothing OS, dont le téléchargement officiel de l'Open Beta, et articles d'aide."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Nothing OS & Open Beta",
+                "fr": "Nothing OS et Open Beta"
+              },
+              "url": "https://us.nothing.tech/nothing-os",
+              "instructions": {
+                "en": "On a Nothing Phone, normal firmware arrives via Settings > System > System Update. The Open Beta is on the Nothing OS page.",
+                "fr": "Sur un Nothing Phone, le firmware arrive via Paramètres > Système > Mise à jour système. L'Open Beta est sur la page Nothing OS."
+              }
+            },
+            {
+              "name": {
+                "en": "Nothing support: how to update firmware",
+                "fr": "Support Nothing : mettre à jour le firmware"
+              },
+              "url": "https://support.nothing.tech/hc/en-us/articles/16770210422545-How-do-I-download-the-latest-firmware",
+              "instructions": {
+                "en": "Official support article (protected by a bot check, opens in the browser).",
+                "fr": "Article officiel (protégé par une vérification anti-robot, s'ouvre dans le navigateur)."
+              }
+            }
+          ]
+        },
+        {
+          "id": "motorola",
+          "name": "Motorola",
+          "kind": "portal",
+          "homepage": "https://en-us.support.motorola.com/app/answers/detail/a_id/158726",
+          "description": {
+            "en": "Motorola Software Fix / Rescue and Smart Assistant (Lenovo official download) for stock firmware reflash.",
+            "fr": "Motorola Software Fix / Rescue and Smart Assistant (téléchargement officiel Lenovo) pour réinstaller le firmware d'origine."
+          },
+          "verified": "pages blocked automated checks (HTTP 403), checked 2026-12-29; they open in the browser",
+          "items": [
+            {
+              "name": {
+                "en": "Motorola Software Fix (PC)",
+                "fr": "Motorola Software Fix (PC)"
+              },
+              "url": "https://en-us.support.motorola.com/app/answers/detail/a_id/158726",
+              "instructions": {
+                "en": "Official guide: install Software Fix on a Windows PC, connect the phone by USB, then reflash the software.",
+                "fr": "Guide officiel : installez Software Fix sur PC Windows, branchez le téléphone en USB, puis réinstallez le logiciel."
+              }
+            },
+            {
+              "name": {
+                "en": "Motorola support",
+                "fr": "Support Motorola"
+              },
+              "url": "https://support.motorola.com/"
+            }
+          ]
+        },
+        {
+          "id": "honor",
+          "name": "Honor",
+          "kind": "portal",
+          "homepage": "https://www.honor.com/global/support/content/en-us15847981",
+          "description": {
+            "en": "Honor system update information. Updates arrive on the phone; no raw firmware list.",
+            "fr": "Informations de mise à jour Honor. Les mises à jour arrivent sur le téléphone ; pas de liste de firmware brut."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Honor: update your phone system",
+                "fr": "Honor : mettre à jour le système"
+              },
+              "url": "https://www.honor.com/global/support/content/en-us15847981",
+              "instructions": {
+                "en": "Use Settings > System & updates > Software update. Honor does not publish raw firmware files.",
+                "fr": "Utilisez Paramètres > Système et mises à jour > Mise à jour logicielle. Honor ne publie pas de fichiers firmware bruts."
+              }
+            },
+            {
+              "name": {
+                "en": "Honor support",
+                "fr": "Support Honor"
+              },
+              "url": "https://www.hihonor.com/global/support/"
+            }
+          ]
+        },
+        {
+          "id": "huawei",
+          "name": "Huawei / EMUI",
+          "kind": "portal",
+          "homepage": "https://consumer.huawei.com/en/support/",
+          "description": {
+            "en": "Huawei EMUI / HarmonyOS support pages. Raw firmware is not publicly listed by Huawei.",
+            "fr": "Pages support Huawei EMUI / HarmonyOS. Huawei ne publie pas de firmware brut publiquement."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Huawei support (Global)",
+                "fr": "Support Huawei (Global)"
+              },
+              "url": "https://consumer.huawei.com/en/support/",
+              "instructions": {
+                "en": "Check updates in Settings > System & updates > Software update, or use HiSuite / the official support page.",
+                "fr": "Vérifiez les mises à jour dans Paramètres > Système et mises à jour > Mise à jour logicielle, ou utilisez HiSuite / la page support officielle."
+              }
+            },
+            {
+              "name": {
+                "en": "Huawei support (France)",
+                "fr": "Support Huawei (France)"
+              },
+              "url": "https://consumer.huawei.com/fr/support/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harmonyos",
+      "icon": "harmony",
+      "name": {
+        "en": "HarmonyOS (Multi-Android engine)",
+        "fr": "HarmonyOS (moteur Multi-Android)"
+      },
+      "description": {
+        "en": "HarmonyOS module inside the app and official Huawei support pages. The built-in engine downloads HarmonyOS firmware from HUAWEI servers.",
+        "fr": "Module HarmonyOS dans l'app et pages officielles du support Huawei. Le moteur intégré télécharge le firmware HarmonyOS depuis les serveurs HUAWEI."
+      },
+      "sources": [
+        {
+          "id": "harmonyos_huawei",
+          "name": "Huawei HarmonyOS (support officiel)",
+          "kind": "portal",
+          "homepage": "https://consumer.huawei.com/en/support/",
+          "description": {
+            "en": "Official Huawei support pages. The integrated Multi-Android engine downloads HarmonyOS firmware from Huawei servers; this source lists the vendor pages.",
+            "fr": "Pages officielles du support Huawei. Le moteur Multi-Android intégré télécharge le firmware HarmonyOS depuis les serveurs Huawei ; cette source liste les pages de l'éditeur."
+          },
+          "items": [
+            {
+              "name": {
+                "en": "Huawei support",
+                "fr": "Support Huawei"
+              },
+              "url": "https://consumer.huawei.com/en/support/",
+              "portal": true
+            },
+            {
+              "name": {
+                "en": "Huawei France support",
+                "fr": "Support Huawei France"
+              },
+              "url": "https://consumer.huawei.com/fr/support/",
+              "portal": true
+            }
+          ],
+          "verified": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "id": "linux",
+      "icon": "linux",
+      "name": {
+        "en": "Linux (distributions)",
+        "fr": "Linux (distributions)"
+      },
+      "description": {
+        "en": "Official Linux distribution pages for the Linux module inside the app: Alpine, Debian, Ubuntu, Arch Linux ARM and Kali.",
+        "fr": "Pages officielles de distributions Linux pour le module Linux intégré : Alpine, Debian, Ubuntu, Arch Linux ARM et Kali."
+      },
+      "sources": [
+        {
+          "id": "linux_distros",
+          "name": "Linux distributions (officiel)",
+          "kind": "portal",
+          "homepage": "https://www.kernel.org/",
+          "description": {
+            "en": "Alpine Linux mini rootfs (direct download), plus the official pages of Alpine Linux, Debian, Ubuntu Base, Arch Linux ARM and Kali. The downloaded rootfs is imported or installed into the Linux module of Multi-Android.",
+            "fr": "Mini rootfs Alpine Linux (téléchargement direct), plus les pages officielles d'Alpine Linux, Debian, Ubuntu Base, Arch Linux ARM et Kali. Le rootfs téléchargé est importé ou installé dans le module Linux de Multi-Android."
+          },
+          "verified": "2026-12-29",
+          "items": [
+            {
+              "name": {
+                "en": "Alpine Linux mini rootfs 3.25.1 (aarch64)",
+                "fr": "Alpine Linux mini rootfs 3.25.1 (aarch64)"
+              },
+              "url": "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz",
+              "fileName": "alpine-minirootfs-3.25.1-aarch64.tar.gz",
+              "size": 4048131,
+              "version": "3.25.1",
+              "sha256": "ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964",
+              "portal": false,
+              "notes": {
+                "en": "Official Alpine mini rootfs for the in-app Linux terminal (proot).",
+                "fr": "Mini rootfs Alpine officiel pour le terminal Linux intégré (proot)."
+              }
+            },
+            {
+              "name": {
+                "en": "Debian cloud images (arm64)",
+                "fr": "Images cloud Debian (arm64)"
+              },
+              "url": "https://cloud.debian.org/images/cloud/",
+              "portal": true,
+              "instructions": {
+                "en": "Choose an arm64 rootfs or generic cloud image archive.",
+                "fr": "Choisissez une archive rootfs arm64 ou une image cloud générique."
+              }
+            },
+            {
+              "name": {
+                "en": "Ubuntu Base (arm64)",
+                "fr": "Ubuntu Base (arm64)"
+              },
+              "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/",
+              "portal": true,
+              "instructions": {
+                "en": "Choose an arm64 Ubuntu Base tar.gz archive.",
+                "fr": "Choisissez une archive tar.gz Ubuntu Base arm64."
+              }
+            },
+            {
+              "name": {
+                "en": "Arch Linux ARM (armv8)",
+                "fr": "Arch Linux ARM (armv8)"
+              },
+              "url": "https://archlinuxarm.org/platforms/armv8/generic",
+              "portal": true,
+              "instructions": {
+                "en": "Choose the Generic ARMv8 rootfs tarball.",
+                "fr": "Choisissez l'archive rootfs Generic ARMv8."
+              }
+            },
+            {
+              "name": {
+                "en": "Kali Linux for ARM",
+                "fr": "Kali Linux pour ARM"
+              },
+              "url": "https://www.kali.org/get-kali/#kali-arm",
+              "portal": true,
+              "instructions": {
+                "en": "Choose an arm64 rootfs archive.",
+                "fr": "Choisissez une archive rootfs arm64."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

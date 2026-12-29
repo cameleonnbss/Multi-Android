@@ -3,7 +3,7 @@ val out = rootDir.resolve("build")
 android {
     namespace = "com.cameleonnbss.multiandroid"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
-    defaultConfig { applicationId = "com.cameleonnbss.multiandroid"; minSdk = 31; targetSdk = 36; versionCode = 6; versionName = "0.3.2"; ndk { abiFilters += "arm64-v8a" } }
+    defaultConfig { applicationId = "com.cameleonnbss.multiandroid"; minSdk = 31; targetSdk = 36; versionCode = 7; versionName = "0.3.3"; ndk { abiFilters += "arm64-v8a" } }
     // the key the app on the phone was signed with: with another one Android would want it removed first, and HarmonyOS' data with it. build.sh sets these
     signingConfigs { create("own") { val pass = System.getenv("MULTIANDROID_KEY_PASS") ?: "android"; storeFile = file(System.getenv("MULTIANDROID_KEY") ?: out.resolve("debug.jks").path); storePassword = pass; keyPassword = pass; keyAlias = System.getenv("MULTIANDROID_KEY_ALIAS") ?: "msh" } }
     buildTypes { configureEach { signingConfig = signingConfigs["own"]; isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro") } }

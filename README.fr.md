@@ -38,12 +38,12 @@ La compatibilité a exactement trois libellés : **Compatible**, **Peut fonction
 | **HarmonyOS** | Moteur complet intégré. Il crée un conteneur, télécharge le firmware HarmonyOS depuis les serveurs HUAWEI (7 Go téléphone, 12 Go bureau) et démarre le système dans l'application. Aucune APK séparée. |
 | **iOS** | Module iOS (iDroid, GPL-3.0) dans l'app : espace privé, import de firmwares IPSW, contrôle du format et de l'espace libre. Le cœur iDroid n'est pas encore fusionné dans l'APK ; le module affiche **En développement**. |
 | **Android** | Module Android (AEmulator, GPL-3.0) dans l'app : espace privé, import des ZIP recovery, Odin tar.md5, images d'usine, GSI et images système, contrôle du format et de l'espace libre. Plus le catalogue officiel intégré : LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, Samsung, Vivo OriginOS, Xiaomi, OPPO, OnePlus, Nothing, Motorola, Honor, Huawei, Google Pixel, AOSP GSI et plus. Téléchargements directs ZIP, tar.md5, tgz et images, SHA-256 vérifié. Le cœur AEmulator n'est pas encore fusionné dans l'APK ; le module affiche **En développement**. |
-| **Linux** | Module Linux (proot, GPL-2.0) dans l'app : espace privé et import d'archives de distributions Linux. La page liste les pages officielles Alpine, Debian, Ubuntu Base, Arch Linux ARM et Kali. Le binaire proot et le terminal intégré ne sont pas encore fusionnés dans l'APK ; le module affiche **En développement**. |
+| **Linux** | Moteur Linux fonctionnel dans l'app : proot (Termux, GPL-2.0), Talloc et libandroid-shmem sont dans l'APK, avec le mini rootfs Alpine (embarqué et téléchargeable depuis la page Linux). Le module extrait le rootfs dans l'espace privé et démarre un vrai shell Linux dans le terminal intégré. `apk add` fonctionne avec le réseau du téléphone. Les pages Debian, Ubuntu Base, Arch Linux ARM et Kali restent listées pour les archives rootfs tar.gz compatibles. |
 | **Windows** | Module Windows (Wine, LGPL-2.1 ; Box64, MIT) dans l'app : espace privé pour les applications et jeux. Le runtime Wine et Box64 n'est pas encore fusionné dans l'APK ; le module affiche **En développement**. Windows complet est marqué Incompatible avec un bouton **« En développement »** désactivé. |
 
 ## Installation
 
-1. Ouvrez la [page des versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.2) et installez l'unique APK : **`Multi-Android-0.3.2.apk`**. Son SHA-256 est dans `SHA256SUMS` sur la même version.
+1. Ouvrez la [page des versions](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.3) et installez l'unique APK : **`Multi-Android-0.3.3.apk`**. Son SHA-256 est dans `SHA256SUMS` sur la même version.
 2. Ouvrez **Multi-Android**, lisez les explications des autorisations et autorisez les notifications et le stockage.
 3. Choisissez une plateforme sur l'écran d'accueil. Sur la page de la plateforme, ouvrez le module ou touchez **Télécharger** pour un firmware. Suivez la progression, puis touchez **Lancer** quand le fichier est prêt. Le fichier est importé dans le module de l'application.
 4. Utilisez **Téléchargements** en haut à droite d'une page plateforme pour mettre en pause, reprendre ou supprimer les téléchargements. La page du module importe aussi un fichier depuis votre téléphone.
@@ -61,7 +61,7 @@ Multi-Android est publié sous [licence AGPL-3.0](LICENSE). Il s'appuie sur le t
 - **Moteur HarmonyOS :** basé sur un projet amont sous AGPL-3.0 et ses contributeurs ; portage GPU Mali par [adamk324](https://github.com/adamk324), basé sur Turnip et PanVK de Mesa et sur [panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android).
 - **Module iOS :** basé sur [iDroid](https://github.com/tiann/iDroid) par tiann (GPL-3.0).
 - **Module Android :** basé sur [AEmulator](https://github.com/uxazu/AEmulator) par uxazu (GPL-3.0).
-- **Module Linux :** basé sur [proot](https://proot-me.github.io/) (GPL-2.0) et sur les archives officielles des distributions.
+- **Module Linux :** [proot](https://proot-me.github.io/) (GPL-2.0) et [Talloc](https://talloc.samba.org/) (LGPL-3.0) des paquets Termux, libandroid-shmem (Termux), et le mini rootfs officiel [Alpine Linux](https://alpinelinux.org/).
 - **Module Windows :** basé sur [Wine](https://www.winehq.org/) (LGPL-2.1) et [Box64](https://github.com/ptitSeb/box64) (MIT).
 
 ## Avertissement

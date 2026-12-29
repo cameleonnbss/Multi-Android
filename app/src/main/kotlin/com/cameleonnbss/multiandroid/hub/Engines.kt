@@ -95,10 +95,10 @@ object Engines {
         EngineModule(
             "linux", "L",
             "Module Linux · proot", "Linux module · proot",
-            "proot (GPL-2.0) · rootfs de distributions officielles",
-            "Module dans l'app : espace pour les archives de distributions Linux (Alpine, Debian, Ubuntu, Arch Linux ARM, Kali) et import de rootfs. Le binaire proot et le terminal intégré ne sont pas encore fusionnés dans l'APK.",
-            "Module in the app: workspace for Linux distribution archives (Alpine, Debian, Ubuntu, Arch Linux ARM, Kali) and rootfs import. The proot binary and built-in terminal are not merged into the APK yet.",
-            false, listOf(".tar.gz", ".tar.xz", ".tgz", ".zip"),
+            "proot (Termux, GPL-2.0) · Alpine Linux · terminal intégré",
+            "Le moteur est dans l'APK : proot (Termux, GPL-2.0), Talloc, libandroid-shmem et le rootfs Alpine. Installez le rootfs, puis démarrez un vrai shell Linux dans le terminal intégré à l'application.",
+            "The engine is inside the APK: proot (Termux, GPL-2.0), Talloc, libandroid-shmem and the Alpine rootfs. Install the rootfs, then start a real Linux shell in the app's built-in terminal.",
+            true, listOf(".tar.gz", ".tar.xz", ".tgz", ".zip"),
         ),
         EngineModule(
             "windows", "W",
@@ -187,9 +187,33 @@ fun EngineScreen(
     val scope = rememberCoroutineScope()
     var files by remember(platformId) { mutableStateOf(EngineStore.firmwares(c, platformId)) }
     var busy by remember { mutableStateOf(false) }
+    var linuxReady by remember(platformId) { mutableStateOf(LinuxEngine.ready(c)) }
+    var extracting by remember { mutableStateOf(false) }
+    var extractError by remember { mutableStateOf<String?>(null) }
+    var terminal by remember { mutableStateOf(false) }
 
     fun refresh() {
         files = EngineStore.firmwares(c, platformId)
+    }
+
+    fun installRootfs(file: File?) {
+        if (extracting) return
+        scope.launch {
+            extracting = true
+            extractError = null
+            val res = runCatching {
+                if (file == null) LinuxEngine.extractAsset(c) else LinuxEngine.extractArchive(c, file)
+            }
+            extracting = false
+            linuxReady = LinuxEngine.ready(c)
+            res.onSuccess {
+                onToast(if (fr) "Rootfs Linux installé. Le terminal est prêt." else "Linux rootfs installed. The terminal is ready.")
+            }
+            res.onFailure {
+                extractError = it.message ?: it.javaClass.simpleName
+                onToast((if (fr) "Installation impossible : " else "Install failed: ") + extractError)
+            }
+        }
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -201,6 +225,7 @@ fun EngineScreen(
                 res.onSuccess {
                     refresh()
                     onToast(if (fr) "Fichier importé dans le module." else "File imported into the module.")
+                    if (platformId == "linux") installRootfs(res.getOrNull())
                 }
                 res.onFailure { onToast((if (fr) "Import impossible : " else "Import failed: ") + (it.message ?: "?")) }
             }
@@ -215,9 +240,15 @@ fun EngineScreen(
             res.onSuccess {
                 refresh()
                 onToast(if (fr) "Firmware importé dans le module." else "Firmware imported into the module.")
+                if (platformId == "linux") installRootfs(res.getOrNull())
             }
             res.onFailure { onToast((if (fr) "Import impossible : " else "Import failed: ") + (it.message ?: "?")) }
         }
+    }
+
+    if (platformId == "linux" && terminal) {
+        LinuxTerminalScreen(fr = fr, onClose = { terminal = false })
+        return
     }
 
     LazyColumn(
@@ -259,6 +290,50 @@ fun EngineScreen(
                             if (fr) "Le module ne peut pas démarrer sur ce téléphone. Les téléchargements et le lancement sont désactivés."
                             else "The module cannot start on this phone. Downloads and launching are disabled.",
                             color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        )
+                    }
+                }
+            }
+        }
+        if (platformId == "linux") {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                if (linuxReady) (if (fr) "Moteur Linux prêt" else "Linux engine ready")
+                                else (if (fr) "Rootfs Alpine non installé" else "Alpine rootfs not installed"),
+                                fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f),
+                            )
+                            EngineBadge(if (linuxReady) "Compatible" else "Peut fonctionner")
+                        }
+                        Text(
+                            if (fr) "proot (Termux, GPL-2.0) est dans l'APK. Le rootfs Alpine est extrait dans l'espace privé de Multi-Android ; le terminal est un vrai shell Linux dans l'application."
+                            else "proot (Termux, GPL-2.0) is inside the APK. The Alpine rootfs is extracted into Multi-Android's private storage; the terminal is a real Linux shell inside the app.",
+                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        )
+                        if (extracting) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                LinearProgressIndicator(Modifier.weight(1f))
+                                Text(if (fr) "Extraction du rootfs…" else "Extracting the rootfs…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                            }
+                        }
+                        extractError?.let { Text(it, color = Color(0xFFFF6B6B), fontSize = 12.sp) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (linuxReady) {
+                                Button(onClick = { terminal = true }, enabled = !blocked) {
+                                    Text(if (fr) "Démarrer le terminal" else "Start terminal")
+                                }
+                            } else {
+                                Button(onClick = { installRootfs(null) }, enabled = !extracting && !blocked) {
+                                    Text(if (fr) "Installer le rootfs Alpine" else "Install Alpine rootfs")
+                                }
+                            }
+                        }
+                        Text(
+                            if (fr) "Vous pouvez aussi télécharger Alpine ou Debian sur la page Linux, puis toucher Lancer : le rootfs est importé et extrait ici automatiquement."
+                            else "You can also download Alpine or Debian on the Linux page and tap Launch: the rootfs is imported and extracted here automatically.",
+                            color = Color(0xFF6B7280), fontSize = 11.sp,
                         )
                     }
                 }
@@ -330,11 +405,22 @@ fun EngineScreen(
                             }
                             Text(formatBytes(file.length()), color = Color(0xFFA9B4C4), fontSize = 11.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Button(
-                                    onClick = { onToast(if (fr) "Démarrage du module : en développement." else "Module start: in development.") },
-                                    enabled = module.ready && !blocked,
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                                ) { Text(if (fr) "Démarrer" else "Start") }
+                                if (platformId == "linux" && (file.name.endsWith(".tar.gz", true) || file.name.endsWith(".tgz", true)) && !extracting) {
+                                    TextButton(onClick = { installRootfs(file) }) { Text(if (fr) "Installer ce rootfs" else "Install this rootfs") }
+                                }
+                                if (platformId == "linux") {
+                                    Button(
+                                        onClick = { terminal = true },
+                                        enabled = linuxReady && !blocked,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    ) { Text(if (fr) "Démarrer" else "Start") }
+                                } else {
+                                    Button(
+                                        onClick = { onToast(if (fr) "Démarrage du module : en développement." else "Module start: in development.") },
+                                        enabled = module.ready && !blocked,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    ) { Text(if (fr) "Démarrer" else "Start") }
+                                }
                                 TextButton(onClick = {
                                     if (file.delete()) refresh()
                                 }) { Text(if (fr) "Supprimer" else "Remove") }

@@ -40,7 +40,7 @@ Multi-Android は、すべてのシステムを 1 つにまとめた Android ア
 
 ## インストール
 
-1. [リリースページ](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.2) を開き、唯一の APK **`Multi-Android-0.3.2.apk`** をインストールします。SHA-256 は同じリリースの `SHA256SUMS` にあります。
+1. [リリースページ](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.3) を開き、唯一の APK **`Multi-Android-0.3.3.apk`** をインストールします。SHA-256 は同じリリースの `SHA256SUMS` にあります。
 2. **Multi-Android** を開き、権限の説明を読んで通知とストレージを許可します。
 3. ホーム画面でプラットフォームを選択し、ページでモジュールを開くか **ダウンロード** をタップします。進捗を確認し、準備ができたら **起動** をタップします。ファイルはアプリ内モジュールにインポートされます。
 4. プラットフォームページ右上の **Téléchargements** で一時停止、再開、削除ができます。モジュールページからは端末内のファイルもインポートできます。

@@ -38,12 +38,12 @@ Compatibility has exactly three labels: **Compatible**, **Peut fonctionner** or 
 | **HarmonyOS** | Full built-in engine. It creates a container, downloads HarmonyOS firmware from HUAWEI servers (7 GB phone, 12 GB desktop) and starts the system inside the app. No separate APK. |
 | **iOS** | iOS module (iDroid, GPL-3.0) inside the app: private firmware workspace, IPSW import, format check and free-space check. The iDroid engine core is not merged into the APK yet; the module shows **En développement**. |
 | **Android** | Android module (AEmulator, GPL-3.0) inside the app: private firmware workspace, import of recovery ZIP, Odin tar.md5, factory images, GSI and system images, format and free-space checks. Plus the built-in official catalogue: LineageOS, Evolution X, /e/OS, GrapheneOS, crDroid, Samsung, Vivo OriginOS, Xiaomi, OPPO, OnePlus, Nothing, Motorola, Honor, Huawei, Google Pixel, AOSP GSI and more. Direct ZIP, tar.md5, tgz and image downloads, SHA-256 checked. The AEmulator engine core is not merged into the APK yet; the module shows **En développement**. |
-| **Linux** | Linux module (proot, GPL-2.0) inside the app: private workspace and import of Linux distribution archives. The page lists official Alpine, Debian, Ubuntu Base, Arch Linux ARM and Kali pages. The proot binary and the built-in terminal are not merged into the APK yet; the module shows **En développement**. |
+| **Linux** | Working Linux engine inside the app: proot (Termux, GPL-2.0), Talloc and libandroid-shmem come with the APK, plus the Alpine mini rootfs (bundled and downloadable from the Linux page). The module extracts the rootfs into private storage and starts a real Linux shell in the built-in terminal. `apk add` works over the phone's network. Debian, Ubuntu Base, Arch Linux ARM and Kali pages stay listed for compatible tar.gz rootfs archives. |
 | **Windows** | Windows module (Wine, LGPL-2.1; Box64, MIT) inside the app: private workspace for applications and games. The Wine and Box64 runtime is not merged into the APK yet; the module shows **En développement**. Full Windows is marked Incompatible with a disabled **"En développement"** button. |
 
 ## Install
 
-1. Open the [releases page](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.2) and install the single APK: **`Multi-Android-0.3.2.apk`**. Its SHA-256 is in `SHA256SUMS` on the same release.
+1. Open the [releases page](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.3.3) and install the single APK: **`Multi-Android-0.3.3.apk`**. Its SHA-256 is in `SHA256SUMS` on the same release.
 2. Open **Multi-Android**, read the permission explanations and allow notifications and storage.
 3. Pick a platform on the home screen. On the platform page, open the module or tap **Download** for a firmware. Follow the progress, then tap **Launch** when the file is ready. The file is imported into the in-app module.
 4. Use **Téléchargements** at the top right of a platform page to pause, resume or remove downloads. The module page also imports a file from your phone.
@@ -61,7 +61,7 @@ Multi-Android is released under the [AGPL-3.0 licence](LICENSE). It is built on 
 - **HarmonyOS engine:** built on an upstream AGPL-3.0 project and its contributors; Mali GPU port by [adamk324](https://github.com/adamk324), built on Mesa's Turnip and PanVK and on [panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android).
 - **iOS module:** based on [iDroid](https://github.com/tiann/iDroid) by tiann (GPL-3.0).
 - **Android module:** based on [AEmulator](https://github.com/uxazu/AEmulator) by uxazu (GPL-3.0).
-- **Linux module:** based on [proot](https://proot-me.github.io/) (GPL-2.0) and official distribution archives.
+- **Linux module:** [proot](https://proot-me.github.io/) (GPL-2.0) and [Talloc](https://talloc.samba.org/) (LGPL-3.0) from the Termux packages, libandroid-shmem (Termux), and the official [Alpine Linux](https://alpinelinux.org/) mini rootfs.
 - **Windows module:** based on [Wine](https://www.winehq.org/) (LGPL-2.1) and [Box64](https://github.com/ptitSeb/box64) (MIT).
 
 ## Disclaimer
