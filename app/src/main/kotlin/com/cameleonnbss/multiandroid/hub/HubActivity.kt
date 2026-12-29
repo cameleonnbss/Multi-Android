@@ -47,10 +47,10 @@ private fun App(c: Context) {
     val ctx = c.applicationContext
     val progress = remember { mutableStateMapOf<String, Progress?>() }
     val messages = remember { mutableStateMapOf<String, String>() }
-    val installed = remember { mutableStateMapOf<String, Boolean>() }
+    val installedState = remember { mutableStateMapOf<String, Boolean>() }
     fun installed(app: StoreApp) = app.mode == Mode.BUILTIN || (app.pkg != null && installedApps(ctx).contains(app.pkg))
 
-    LaunchedEffect(phone) { for (a in Catalog.engines + Catalog.linux + Catalog.windowsApps + Catalog.androidApps) installed[a.id] = installed(a) }
+    LaunchedEffect(phone) { for (a in Catalog.engines + Catalog.linux + Catalog.windowsApps + Catalog.androidApps) installedState[a.id] = installed(a) }
     fun grab(app: StoreApp, verdict: Verdict) {
         if (verdict.support == Support.UNSUPPORTED) {
             messages[app.id] = if (fr) "Téléchargement bloqué : ${verdict.lineFr}" else "Download blocked: ${verdict.lineEn}"
@@ -79,7 +79,7 @@ private fun App(c: Context) {
                 }
                 progress[app.id] = null
                 messages[app.id] = "${asset.name} · SHA-256 $sha"
-                installed[app.id] = Installer.install(c, file)
+                installedState[app.id] = Installer.install(c, file)
             } catch (e: Throwable) {
                 progress[app.id] = null
                 messages[app.id] = (if (fr) "Échec du téléchargement : " else "Download failed: ") + (e.message ?: "?")
@@ -109,26 +109,26 @@ private fun App(c: Context) {
                 item { SectionTitle("iOS", Compat.idroid(phone)) }
                 items(Catalog.engines.filter { it.id == "idroid" }) { app ->
                     val v = Compat.idroid(phone)
-                    AppRow(app, v, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), progress[app.id] != null,
+                    AppRow(app, v, fr, progress[app.id], messages[app.id], installedState[app.id] == true || installed(app), progress[app.id] != null,
                         onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
                 }
 
                 item { SectionTitle("Emulator / Firmwares") }
                 items(Catalog.androidApps) { app ->
                     val v = if (app.id == "firmware") Compat.firmwareCatalogue(phone) else Compat.aemulator(phone)
-                    AppRow(app, v, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), progress[app.id] != null,
+                    AppRow(app, v, fr, progress[app.id], messages[app.id], installedState[app.id] == true || installed(app), progress[app.id] != null,
                         onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
                 }
 
                 item { SectionTitle("Android", Compat.androidImages(phone)) }
                 items(Catalog.androidLinks) { app ->
                     val v = Compat.androidImages(phone, app.id == "lineage")
-                    AppRow(app, v, fr, progress[app.id], messages[app.id], installed[app.id] == true || installed(app), progress[app.id] != null,
+                    AppRow(app, v, fr, progress[app.id], messages[app.id], installedState[app.id] == true || installed(app), progress[app.id] != null,
                         onDownload = { grab(app, v) }, onOpen = { openApp(app) }, onPage = { Installer.openUrl(c, it) })
                 }
 
                 item { SectionTitle("Linux", Compat.linux(phone)) }
-                item { SystemSection(Catalog.linux, Compat.linux(phone), fr, installed, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
+                item { SystemSection(Catalog.linux, Compat.linux(phone), fr, installedState, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) }) }
 
                 item { SectionTitle("Windows") }
                 item {
@@ -139,7 +139,7 @@ private fun App(c: Context) {
                             Badge(wv.label)
                         }
                         Text(if (fr) "Winlator et Mobox : utilisables avec des limites (Wine + Box64, sans root)." else "Winlator and Mobox: usable with limits (Wine + Box64, no root).", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                        AppList(Catalog.windowsApps, wv, fr, installed, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
+                        AppList(Catalog.windowsApps, wv, fr, installedState, progress, messages, onDownload = { app, v -> grab(app, v) }, onOpen = { openApp(it) }, onPage = { Installer.openUrl(c, it) })
                         SpecialSection(Catalog.windowsFull, Compat.windowsFull(), fr, onPage = { Installer.openUrl(c, it) })
                     }
                 }
@@ -288,7 +288,7 @@ private fun SystemSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(if (fr) v.lineFr else v.lineEn, color = when (v.support) { Support.UNSUPPORTED -> Color(0xFFFF6B6B); Support.MAY_WORK -> Color(0xFFFFC857); Support.WORKS -> Color(0xFF7BD88F) }, fontSize = 12.sp)
-        AppList(apps, v, fr, installed, progress, messages, onDownload, onOpen, onPage)
+        AppList(apps, v, fr, installedState, progress, messages, onDownload, onOpen, onPage)
     }
 }
 
