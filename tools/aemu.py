@@ -66,23 +66,6 @@ def transform_res(text):
     return text
 
 
-def copy_res(src, dst):
-    for base, _, files in os.walk(src):
-        rel_dir = os.path.relpath(base, src)
-        out_dir = os.path.join(dst, rel_dir) if rel_dir != "." else dst
-        os.makedirs(out_dir, exist_ok=True)
-        top = rel_dir.split(os.sep)[0]
-        for name in files:
-            src_file = os.path.join(base, name)
-            out_name = name
-            if top.startswith("drawable") or top.startswith("mipmap") or top == "xml":
-                out_name = prefixed(name)
-            data = open(src_file, "rb").read()
-            if out_name.endswith(".xml"):
-                data = transform_res(data.decode("utf-8")).encode("utf-8")
-            open(os.path.join(out_dir, out_name), "wb").write(data)
-
-
 UPDATE_STUB = '''package __NEW__.update
 
 import android.content.Context
@@ -179,15 +162,6 @@ MANIFEST = '''<?xml version="1.0" encoding="utf-8"?>
             android:name="dev.lk.dhd.GlSlot"
             android:exported="false"
             android:process=":gl" />
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.aemu.provider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/aemu_file_paths" />
-        </provider>
     </application>
 </manifest>
 '''
@@ -244,8 +218,6 @@ object HostNative {
             text = text.replace("R.string.", "R.string.aemu_").replace("R.drawable.", "R.drawable.aemu_")
             if rel.startswith("app/aemu/"):
                 rel = NEW.replace(".", "/") + rel[len("app/aemu"):]
-            if rel == "app/aemu/update/AppUpdateManager.kt":
-                continue
             dst = os.path.join(src_out, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, "w", encoding="utf-8").write(text)
