@@ -69,4 +69,4 @@ Junrar|7.5.5|UnRAR License|Junrar contributors|https://github.com/junrar/junrar|
 Brotli Decoder|0.1.2|MIT|Google LLC|https://github.com/google/brotli|mit.txt|org.brotli: dec
 SLF4J API|1.7.36|MIT|QOS.ch|https://www.slf4j.org|mit.txt|org.slf4j: slf4j-api
 XZ for Java|1.10|0BSD|Lasse Collin and contributors|https://tukaani.org/xz/java.html|0bsd.txt|org.tukaani: xz
-zstd-jni|1.5.7-3|BSD-2-Clause|Luben Karavelov and contributors|https://github.com/luben/zstd-jni|bsd-2-clause.txt|zstd-jni: decompresses the Windows runtime archive on the phone
+zstd-jni|1.5.7-3|BSD-2-Clause|Luben Karavelov and contributors|https://github.com/luben/zstd-jni|bsd-2-clause.txt|com.github.luben: zstd-jni, decompresses the Windows runtime archive on the phone
