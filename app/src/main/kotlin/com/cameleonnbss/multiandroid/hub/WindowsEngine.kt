@@ -209,7 +209,7 @@ object WindowsEngine {
         }
     }
 
-    private class Counting(override val `in`: InputStream) : FilterInputStream(`in`) {
+    private class Counting(src: InputStream) : FilterInputStream(src) {
         @Volatile var count: Long = 0L
         override fun read(): Int {
             val r = super.read()
