@@ -95,18 +95,18 @@ object Engines {
         EngineModule(
             "linux", "L",
             "Module Linux · proot", "Linux module · proot",
-            "proot (Termux, GPL-2.0) · Alpine Linux · terminal intégré",
-            "Le moteur est dans l'APK : proot (Termux, GPL-2.0), Talloc, libandroid-shmem et le rootfs Alpine. Installez le rootfs, puis démarrez un vrai shell Linux dans le terminal intégré à l'application.",
-            "The engine is inside the APK: proot (Termux, GPL-2.0), Talloc, libandroid-shmem and the Alpine rootfs. Install the rootfs, then start a real Linux shell in the app's built-in terminal.",
+            "proot (Termux, GPL-2.0) · Alpine, Debian, Ubuntu Base, Arch Linux ARM, Kali · terminal PTY",
+            "Le moteur est dans l'APK : proot (Termux, GPL-2.0), Talloc, libandroid-shmem et le terminal PTY. Téléchargez Alpine, Debian, Ubuntu Base, Arch Linux ARM ou Kali depuis la page Linux avec vérification SHA-256, extraisez le rootfs, puis utilisez les commandes rapides (apk, apt, pacman) et le terminal intégré. Le rootfs Alpine embarqué reste disponible sans téléchargement.",
+            "The engine is inside the APK: proot (Termux, GPL-2.0), Talloc, libandroid-shmem and the PTY terminal. Download Alpine, Debian, Ubuntu Base, Arch Linux ARM or Kali from the Linux page with SHA-256 verification, extract the rootfs, then use the quick commands (apk, apt, pacman) and the built-in terminal. The bundled Alpine rootfs stays available without a download.",
             true, listOf(".tar.gz", ".tar.xz", ".tgz", ".zip"),
         ),
         EngineModule(
             "windows", "W",
             "Module Windows · Wine / Box64", "Windows module · Wine / Box64",
-            "Wine (LGPL-2.1) · Box64 (MIT)",
-            "Module dans l'app : espace pour les applications et jeux Windows, avec contrôle de l'espace libre. Le runtime Wine et Box64 n'est pas encore fusionné dans l'APK. Windows complet reste En développement.",
-            "Module in the app: workspace for Windows applications and games, with free-space checks. The Wine and Box64 runtime is not merged into the APK yet. Full Windows stays En développement.",
-            false, listOf(".exe", ".msi", ".zip", ".7z"),
+            "Wine 10.10 (LGPL-2.1) · Box64 0.4.4 (MIT) · Xvfb (MIT) · xdotool (MIT)",
+            "Le moteur est dans l'APK : Wine 10.10 (x86_64) exécuté par Box64 0.4.4 sur un rootfs glibc aarch64, avec le serveur X11 Xvfb et xdotool. Choisissez un .exe : il tourne dans une vraie bottle (WINEPREFIX) et sa fenêtre s'affiche dans l'application. Windows complet (noyau et bureau) reste Incompatible sur un téléphone Android non modifié.",
+            "The engine is inside the APK: Wine 10.10 (x86_64) run by Box64 0.4.4 on an aarch64 glibc rootfs, with the Xvfb X11 server and xdotool. Choose an .exe: it runs in a real bottle (WINEPREFIX) and its window is shown inside the app. Full Windows (kernel and desktop) stays Incompatible on a stock Android phone.",
+            true, listOf(".exe", ".msi", ".bat", ".cmd", ".com"),
         ),
     )
 
@@ -184,6 +184,18 @@ fun EngineScreen(
 ) {
     val c = LocalContext.current
     val module = remember(platformId) { Engines.of(platformId) }
+    if (platformId == "windows") {
+        WindowsModuleScreen(fr = fr, accent = accent, blocked = blocked, onBack = onBack, onToast = onToast)
+        return
+    }
+    if (platformId == "linux") {
+        LinuxModuleScreen(
+            fr = fr, accent = accent, blocked = blocked,
+            autoImportUri = autoImportUri, autoImportName = autoImportName, autoImportKey = autoImportKey,
+            onBack = onBack, onToast = onToast,
+        )
+        return
+    }
     val scope = rememberCoroutineScope()
     var files by remember(platformId) { mutableStateOf(EngineStore.firmwares(c, platformId)) }
     var busy by remember { mutableStateOf(false) }
@@ -290,50 +302,6 @@ fun EngineScreen(
                             if (fr) "Le module ne peut pas démarrer sur ce téléphone. Les téléchargements et le lancement sont désactivés."
                             else "The module cannot start on this phone. Downloads and launching are disabled.",
                             color = Color(0xFFA9B4C4), fontSize = 12.sp,
-                        )
-                    }
-                }
-            }
-        }
-        if (platformId == "linux") {
-            item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                if (linuxReady) (if (fr) "Moteur Linux prêt" else "Linux engine ready")
-                                else (if (fr) "Rootfs Alpine non installé" else "Alpine rootfs not installed"),
-                                fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f),
-                            )
-                            EngineBadge(if (linuxReady) "Compatible" else "Peut fonctionner")
-                        }
-                        Text(
-                            if (fr) "proot (Termux, GPL-2.0) est dans l'APK. Le rootfs Alpine est extrait dans l'espace privé de Multi-Android ; le terminal est un vrai shell Linux dans l'application."
-                            else "proot (Termux, GPL-2.0) is inside the APK. The Alpine rootfs is extracted into Multi-Android's private storage; the terminal is a real Linux shell inside the app.",
-                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
-                        )
-                        if (extracting) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                LinearProgressIndicator(Modifier.weight(1f))
-                                Text(if (fr) "Extraction du rootfs…" else "Extracting the rootfs…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                            }
-                        }
-                        extractError?.let { Text(it, color = Color(0xFFFF6B6B), fontSize = 12.sp) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (linuxReady) {
-                                Button(onClick = { terminal = true }, enabled = !blocked) {
-                                    Text(if (fr) "Démarrer le terminal" else "Start terminal")
-                                }
-                            } else {
-                                Button(onClick = { installRootfs(null) }, enabled = !extracting && !blocked) {
-                                    Text(if (fr) "Installer le rootfs Alpine" else "Install Alpine rootfs")
-                                }
-                            }
-                        }
-                        Text(
-                            if (fr) "Vous pouvez aussi télécharger Alpine ou Debian sur la page Linux, puis toucher Lancer : le rootfs est importé et extrait ici automatiquement."
-                            else "You can also download Alpine or Debian on the Linux page and tap Launch: the rootfs is imported and extracted here automatically.",
-                            color = Color(0xFF6B7280), fontSize = 11.sp,
                         )
                     }
                 }
