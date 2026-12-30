@@ -170,14 +170,14 @@ fun LinuxModuleScreen(
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(color = accent.copy(alpha = 0.18f), shape = RoundedCornerShape(12.dp)) {
                             Text(module.glyph, color = accent, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(module.name(fr), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color(0xFFE6EDF3))
+                            Text(module.name(fr), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color(0xFFE8EEF9))
                             Text(module.origin, color = Color(0xFF6B7280), fontSize = 11.sp)
                         }
                     }
@@ -186,13 +186,13 @@ fun LinuxModuleScreen(
                         Text(
                             if (ready) (if (fr) "Rootfs installé : " else "Installed rootfs: ") + distroName.ifBlank { "Linux" }
                             else (if (fr) "Aucun rootfs installé" else "No rootfs installed"),
-                            color = Color(0xFFA9B4C4), fontSize = 12.sp, modifier = Modifier.weight(1f),
+                            color = Color(0xFF9AA8C7), fontSize = 12.sp, modifier = Modifier.weight(1f),
                         )
                     }
                     Text(
                         if (fr) "Le moteur est dans l'APK : proot (Termux, GPL-2.0), Talloc, libandroid-shmem et le terminal PTY. Choisissez une distribution ci-dessous : elle est téléchargée depuis son serveur officiel, vérifiée avec son SHA-256 puis extraite dans l'espace privé de Multi-Android. Le terminal est un vrai shell Linux dans l'application."
                         else "The engine is inside the APK: proot (Termux, GPL-2.0), Talloc, libandroid-shmem and the PTY terminal. Choose a distribution below: it is downloaded from its official server, checked with its SHA-256 and extracted into Multi-Android's private storage. The terminal is a real Linux shell inside the app.",
-                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = { openTerminal() }, enabled = ready && !blocked) {
@@ -206,20 +206,20 @@ fun LinuxModuleScreen(
                         Text(
                             if (fr) "Module Linux Incompatible avec ce téléphone : arm64, Android 12+ et 3 Go libres sont requis."
                             else "Linux module Incompatible with this phone: arm64, Android 12+ and 3 GB free are required.",
-                            color = Color(0xFFFF6B6B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFFF87171), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (fr) "Espace disque" else "Disk space", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3))
+                    Text(if (fr) "Espace disque" else "Disk space", fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9))
                     Text(
                         (if (fr) "Rootfs utilisé : " else "Rootfs used: ") + formatBytes(used) + " · " +
                             (if (fr) "libre dans l'application : " else "free in the app: ") + formatBytes(free),
-                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                     if (ready && used > 0) {
                         val total = (used + free).coerceAtLeast(1L)
@@ -229,16 +229,16 @@ fun LinuxModuleScreen(
             }
         }
         item {
-            Text(if (fr) "Distributions téléchargeables" else "Downloadable distributions", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
+            Text(if (fr) "Distributions téléchargeables" else "Downloadable distributions", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9))
         }
         items(LinuxDistros.all, key = { it.id }) { d ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(d.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(d.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 14.sp, modifier = Modifier.weight(1f))
                         LinuxBadge(if (ready && distroName.lowercase().contains(d.name.substringBefore(' ').lowercase())) "Compatible" else "Peut fonctionner")
                     }
-                    Text(if (fr) d.detailFr else d.detailEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                    Text(if (fr) d.detailFr else d.detailEn, color = Color(0xFF9AA8C7), fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (d.sizeBytes > 0) LinuxBadge(formatBytes(d.sizeBytes))
                         if (d.sha256.isNotEmpty() || d.blobDigest.isNotEmpty()) LinuxBadge("SHA-256")
@@ -248,7 +248,7 @@ fun LinuxModuleScreen(
                     if (active) {
                         if (d.bundled) {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                            Text(if (fr) "Extraction du rootfs Alpine…" else "Extracting the Alpine rootfs…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                            Text(if (fr) "Extraction du rootfs Alpine…" else "Extracting the Alpine rootfs…", color = Color(0xFF9AA8C7), fontSize = 12.sp)
                         } else {
                             val frac = if (phase == "download" && total > 0) (done.toFloat() / total.toFloat()).coerceIn(0f, 1f)
                             else if (phase == "verify" || phase == "extract" || phase == "done") 1f else 0f
@@ -259,7 +259,7 @@ fun LinuxModuleScreen(
                                 "extract" -> if (fr) "Extraction du rootfs…" else "Extracting the rootfs…"
                                 else -> if (fr) "Terminé." else "Done."
                             }
-                            Text(label, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                            Text(label, color = Color(0xFF9AA8C7), fontSize = 12.sp)
                         }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -292,20 +292,20 @@ fun LinuxModuleScreen(
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF2A1215))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(if (fr) "Erreur d'installation" else "Installation error", color = Color(0xFFFF6B6B), fontWeight = FontWeight.SemiBold)
-                        Text(msg, color = Color(0xFFE6EDF3), fontSize = 12.sp)
+                        Text(if (fr) "Erreur d'installation" else "Installation error", color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
+                        Text(msg, color = Color(0xFFE8EEF9), fontSize = 12.sp)
                     }
                 }
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (fr) "Commandes rapides" else "Quick commands", fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3))
+                    Text(if (fr) "Commandes rapides" else "Quick commands", fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9))
                     Text(
                         if (fr) "Elles s'exécutent dans le terminal sur la distribution installée (apk sur Alpine, apt sur Debian/Ubuntu/Kali, pacman sur Arch)."
                         else "They run in the terminal on the installed distribution (apk on Alpine, apt on Debian/Ubuntu/Kali, pacman on Arch).",
-                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(
@@ -365,10 +365,10 @@ fun LinuxModuleScreen(
 @Composable
 private fun LinuxBadge(text: String) {
     val color = when (text) {
-        "Compatible" -> Color(0xFF7BD88F)
-        "Peut fonctionner" -> Color(0xFFFFC857)
-        "Incompatible" -> Color(0xFFFF6B6B)
-        else -> Color(0xFF6FA8FF)
+        "Compatible" -> Color(0xFF4ADE80)
+        "Peut fonctionner" -> Color(0xFFFBBF24)
+        "Incompatible" -> Color(0xFFF87171)
+        else -> Color(0xFF818CF8)
     }
     Surface(color = color.copy(alpha = 0.16f), shape = RoundedCornerShape(6.dp)) {
         Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))

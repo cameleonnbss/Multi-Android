@@ -81,7 +81,7 @@ fun LinuxTerminalScreen(fr: Boolean, initialCommand: String? = null, onClose: ()
     DisposableEffect(Unit) { onDispose { session?.close() } }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF0B0F14))
+        Modifier.fillMaxSize().background(Color(0xFF070B18))
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
             .imePadding(),
@@ -96,7 +96,7 @@ fun LinuxTerminalScreen(fr: Boolean, initialCommand: String? = null, onClose: ()
             }
             Text(
                 (if (fr) "Terminal Linux (proot · " else "Linux terminal (proot · ") + LinuxEngine.distroName(c).ifBlank { "Alpine" } + ")",
-                color = Color(0xFFA9B4C4), fontSize = 12.sp, modifier = Modifier.weight(1f),
+                color = Color(0xFF9AA8C7), fontSize = 12.sp, modifier = Modifier.weight(1f),
             )
             TextButton(onClick = { start() }, contentPadding = PaddingValues(4.dp)) {
                 Text(if (fr) "Redémarrer" else "Restart", fontSize = 13.sp)
@@ -106,7 +106,7 @@ fun LinuxTerminalScreen(fr: Boolean, initialCommand: String? = null, onClose: ()
         if (err != null) {
             Text(
                 (if (fr) "Le terminal n'a pas pu démarrer : " else "The terminal could not start: ") + err,
-                color = Color(0xFFFF6B6B), modifier = Modifier.padding(12.dp), fontSize = 13.sp,
+                color = Color(0xFFF87171), modifier = Modifier.padding(12.dp), fontSize = 13.sp,
             )
             Button(onClick = { start() }, modifier = Modifier.padding(12.dp)) {
                 Text(if (fr) "Réessayer" else "Try again")
@@ -158,7 +158,7 @@ fun LinuxTerminalScreen(fr: Boolean, initialCommand: String? = null, onClose: ()
             } else {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     LinearProgressIndicator(Modifier.weight(1f))
-                    Text(if (fr) "Démarrage…" else "Starting…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                    Text(if (fr) "Démarrage…" else "Starting…", color = Color(0xFF9AA8C7), fontSize = 12.sp)
                 }
             }
         }
