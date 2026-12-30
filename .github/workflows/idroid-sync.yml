@@ -15,17 +15,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/page.html https://tmpfiles.org/wXeawplsBp9X/idroid-bundle.tgz
+          curl -fsSL -o /tmp/page.html https://tmpfiles.org/wdexwyl0x9lR/idroid-bundle2.tgz
           URL=$(grep -o 'https://tmpfiles.org/dl/[^"]*' /tmp/page.html | head -1)
           curl -fsSL -o /tmp/bundle.tgz "$URL"
-          echo "7ebdd9d85851e57ad7a1f987fe9b98cb06bad7e441911d3bdd4f21df429bde2f  /tmp/bundle.tgz" | sha256sum -c -
+          echo "2294dcff197ca54847e267c264ee02aff78752ea0de2102504c59c65335d7b76  /tmp/bundle.tgz" | sha256sum -c -
           tar -xzf /tmp/bundle.tgz -C .
           git apply --whitespace=nowarn .github/idroid.patch
           curl -fsSL -o /tmp/idroid-src.tar.gz "https://github.com/tiann/iDroid/archive/98d6e2f2e02f0b9f2dd439477de68e1fd08344b9.tar.gz"
           echo "a8df4828c6dd3f998c6400dfdaa562a19a81cd6ce1f646e5dd694186d8ba0e58  /tmp/idroid-src.tar.gz" | sha256sum -c -
           tar -xzf /tmp/idroid-src.tar.gz -C /tmp "iDroid-98d6e2f2e02f0b9f2dd439477de68e1fd08344b9/LICENSE"
           cp /tmp/iDroid-98d6e2f2e02f0b9f2dd439477de68e1fd08344b9/LICENSE app/src/main/assets/licenses/idroid-gpl-3.0.txt
-          rm -f .github/idroid.patch .github/workflows/idroid-sync.yml
+          rm -f .github/idroid.patch
           python3 tools/texts.py >/dev/null
           python3 tools/notes.py docs/notes/0.5.0.md
           git config user.name cameleonnbss
