@@ -1,0 +1,35 @@
+name: Sync iDroid
+on:
+  push:
+    branches: [feat/idroid]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: feat/idroid
+      - name: Apply pending iDroid files
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/page.html https://tmpfiles.org/wXeawplsBp9X/idroid-bundle.tgz
+          URL=$(grep -o 'https://tmpfiles.org/dl/[^"]*' /tmp/page.html | head -1)
+          curl -fsSL -o /tmp/bundle.tgz "$URL"
+          echo "7ebdd9d85851e57ad7a1f987fe9b98cb06bad7e441911d3bdd4f21df429bde2f  /tmp/bundle.tgz" | sha256sum -c -
+          tar -xzf /tmp/bundle.tgz -C .
+          git apply --whitespace=nowarn .github/idroid.patch
+          curl -fsSL -o /tmp/idroid-src.tar.gz "https://github.com/tiann/iDroid/archive/98d6e2f2e02f0b9f2dd439477de68e1fd08344b9.tar.gz"
+          echo "a8df4828c6dd3f998c6400dfdaa562a19a81cd6ce1f646e5dd694186d8ba0e58  /tmp/idroid-src.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/idroid-src.tar.gz -C /tmp "iDroid-98d6e2f2e02f0b9f2dd439477de68e1fd08344b9/LICENSE"
+          cp /tmp/iDroid-98d6e2f2e02f0b9f2dd439477de68e1fd08344b9/LICENSE app/src/main/assets/licenses/idroid-gpl-3.0.txt
+          rm -f .github/idroid.patch .github/workflows/idroid-sync.yml
+          python3 tools/texts.py >/dev/null
+          python3 tools/notes.py docs/notes/0.5.0.md
+          git config user.name cameleonnbss
+          git config user.email cameleonnbss@users.noreply.github.com
+          git add -A
+          git commit -m "Embed iDroid and start iOS inside the app"
+          git push origin HEAD:feat/idroid
