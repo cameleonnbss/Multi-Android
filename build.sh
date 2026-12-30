@@ -11,5 +11,6 @@ if [ -n "$MULTIANDROID_KEY" ]; then need "the key" "$MULTIANDROID_KEY"; [ -z "$M
 case $V in release) T=Release;; debug) T=Debug;; *) echo "VARIANT is release or debug"; exit 1;; esac
 J=build/jni/arm64-v8a; mkdir -p $J build/assets; sh tools/pack.sh build/assets/msh.bin; cp build/msh $J/libmsh.so; cp build/lib/lib*.so $J/; sh tools/fetch_engines.sh
 python3 tools/aemu.py
+python3 tools/idroid.py
 rm -rf build/gradle/app/outputs/apk build/gradle/app/intermediates/incremental/package$T # Gradle otherwise puts changed parts into the old file and leaves holes of many megabytes
 ./gradlew --console=plain -q :shared:jvmTest :app:assemble$T; cp build/gradle/app/outputs/apk/$V/app-$V.apk build/multi-android.apk; ls -la build/multi-android.apk

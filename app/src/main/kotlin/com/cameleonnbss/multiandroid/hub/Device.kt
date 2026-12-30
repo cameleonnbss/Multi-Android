@@ -135,8 +135,8 @@ object Compat {
 
     // ---- iDroid (iOS) ----
     fun idroid(p: Phone): Verdict {
-        val needsFr = "Android 8+, arm64, environ 50 Go libres pour iOS (firmware IPSW importé dans le module iOS). Adreno ou Mali/Immortalis (PanVK en secours)."
-        val needsEn = "Android 8+, arm64, about 50 GB free for iOS (IPSW firmware imported into the iOS module). Adreno or Mali/Immortalis (PanVK fallback)."
+        val needsFr = "Android 8+, arm64, environ 13 Go libres pour iOS (firmware IPSW importé dans le module iOS). Moteur iDroid intégré ; Adreno ou Mali/Immortalis (PanVK en secours)."
+        val needsEn = "Android 8+, arm64, about 13 GB free for iOS (IPSW firmware imported into the iOS module). Built-in iDroid engine; Adreno or Mali/Immortalis (PanVK fallback)."
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
