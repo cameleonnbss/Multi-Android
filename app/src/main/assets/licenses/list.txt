@@ -20,6 +20,11 @@ Linux||GPL-2.0 WITH Linux-syscall-note|Linus Torvalds and others|https://www.ker
 Vulkan Headers||Apache-2.0|The Khronos Group Inc.|https://github.com/KhronosGroup/Vulkan-Headers|apache-2.0.txt|@license_vulkan_headers
 Material Symbols||Apache-2.0|Google LLC|https://github.com/google/material-design-icons|apache-2.0.txt|@license_material_symbols
 Android robot||CC-BY-3.0|Google LLC|https://developer.android.com/distribute/marketing-tools/brand-guidelines|cc-by-3.0.txt|@license_android_robot
+Wine|10.10|LGPL-2.1|Wine contributors|https://www.winehq.org|lgpl-2.1.txt|Wine 10.10 (x86_64): Windows API on Linux, run by Box64 in the app
+Box64|0.4.4|MIT|ptitSeb and contributors|https://github.com/ptitSeb/box64|mit.txt|Box64 0.4.4: translates x86_64 code to arm64
+Winlator runtime|11.3|LGPL-2.1, MIT, GPL-3.0|Winlator contributors, Wine contributors, ptitSeb|https://github.com/brunodev85/winlator|lgpl-2.1.txt|Winlator 11.3 runtime archive: glibc aarch64 rootfs with Wine 10.10 and Box64 0.4.4, extracted on the phone
+Xvfb, xkbcomp, X11 libraries|21.1.7 (Debian bookworm)|MIT, GPL-3.0|X.Org Foundation, Debian contributors|https://www.x.org|mit.txt|Xvfb, xkbcomp and X11 libraries from Debian bookworm arm64: virtual X11 display for Wine windows
+xdotool|3.20160805.1|MIT|Jordan Sissel|https://github.com/jordansissel/xdotool|mit.txt|xdotool: sends taps from the app to the X11 display as mouse clicks
 
 = @licenses_libraries
 AndroidX Compose BOM|2025.11.00|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose: compose-bom
@@ -63,3 +68,4 @@ Junrar|7.5.5|UnRAR License|Junrar contributors|https://github.com/junrar/junrar|
 Brotli Decoder|0.1.2|MIT|Google LLC|https://github.com/google/brotli|mit.txt|org.brotli: dec
 SLF4J API|1.7.36|MIT|QOS.ch|https://www.slf4j.org|mit.txt|org.slf4j: slf4j-api
 XZ for Java|1.10|0BSD|Lasse Collin and contributors|https://tukaani.org/xz/java.html|0bsd.txt|org.tukaani: xz
+zstd-jni|1.5.7-3|BSD-2-Clause|Luben Karavelov and contributors|https://github.com/luben/zstd-jni|bsd-2-clause.txt|zstd-jni: decompresses the Windows runtime archive on the phone
