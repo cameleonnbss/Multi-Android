@@ -124,14 +124,14 @@ private val PLATFORMS = listOf(
     ),
     PlatformInfo(
         "linux", "Linux", "L",
-        "Module Linux (proot) et archives de distributions officielles.",
-        "Linux module (proot) and official distribution archives.",
+        "Module Linux (proot) : Alpine, Debian, Ubuntu Base, Arch Linux ARM et Kali téléchargeables, terminal intégré.",
+        "Linux module (proot): Alpine, Debian, Ubuntu Base, Arch Linux ARM and Kali downloadable, built-in terminal.",
         listOf("linux"), Color(0xFFFFC857),
     ),
     PlatformInfo(
         "windows", "Windows", "W",
-        "Module Windows (Wine / Box64). Windows complet : En développement.",
-        "Windows module (Wine / Box64). Full Windows: En développement.",
+        "Module Windows (Wine / Box64) : applications et jeux Windows dans l'app. Windows complet : Incompatible.",
+        "Windows module (Wine / Box64): Windows applications and games in the app. Full Windows: Incompatible.",
         emptyList(), Color(0xFF4DD0E1),
     ),
 )
@@ -600,7 +600,7 @@ private fun PlatformScreen(
                                             portalOnly = false,
                                             pageUrl = s.homepage,
                                         ),
-                                    )
+                                    ),
                                 )
                             }
                         }
@@ -658,9 +658,14 @@ private fun PlatformScreen(
             val eng = Engines.of(info.id)
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val engLabel = when (info.id) {
+                        "windows" -> verdict.label
+                        "linux" -> Compat.linux(phone).label
+                        else -> if (eng.ready) "Compatible" else "En développement"
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(eng.name(fr), fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f))
-                        Badge(if (eng.ready) "Compatible" else "En développement")
+                        Badge(engLabel)
                     }
                     Text(eng.origin, color = Color(0xFF6B7280), fontSize = 11.sp)
                     Text(eng.state(fr), color = Color(0xFFA9B4C4), fontSize = 12.sp)
@@ -694,7 +699,12 @@ private fun PlatformScreen(
                             Badge(wv.label)
                         }
                         Text(if (fr) wf.descFr else wf.descEn, color = Color(0xFFA9B4C4), fontSize = 12.sp)
-                        Button(onClick = { }, enabled = false) { Text("En développement") }
+                        Text(
+                            if (fr) "Les applications et jeux Windows se lancent vraiment dans le module Windows ci-dessus (Wine + Box64). Windows complet (noyau, bureau, services) demande un noyau Windows et reste Incompatible sur un téléphone Android non modifié."
+                            else "Windows applications and games really start in the Windows module above (Wine + Box64). Full Windows (kernel, desktop, services) needs a Windows kernel and stays Incompatible on a stock Android phone.",
+                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        )
+                        Button(onClick = { }, enabled = false) { Text("Incompatible") }
                     }
                 }
             }

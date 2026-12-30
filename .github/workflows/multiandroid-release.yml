@@ -47,7 +47,7 @@ jobs:
         run: |
           set -e
           mkdir -p out
-          V="0.5.0"
+          V="${{ github.event.inputs.tag }}"; V="${V#v}"
           cp build/multi-android.apk "out/Multi-Android-${V}.apk"
           (cd out && sha256sum "Multi-Android-${V}.apk" > SHA256SUMS)
           SIZE=$(stat -c %s "out/Multi-Android-${V}.apk")

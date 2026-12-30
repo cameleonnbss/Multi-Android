@@ -11,7 +11,7 @@ android {
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/*.so" } } // libmsh.so is a program: it has to lie in the file system
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
-    androidResources { generateLocaleConfig = true; ignoreAssetsPattern = "!.DS_Store" } // the languages are the folders res/values-*; iDroid's bundles keep their _CodeSignature folders
+    androidResources { generateLocaleConfig = true; ignoreAssetsPattern = "!.DS_Store"; noCompress += listOf("zst") } // the languages are the folders res/values-*; iDroid's bundles keep their _CodeSignature folders
     lint { checkReleaseBuilds = false }
 }
 dependencies {
@@ -22,5 +22,7 @@ dependencies {
     implementation("androidx.compose.foundation:foundation:1.13.1")
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.core:core:1.13.1")
+    implementation("com.github.luben:zstd-jni:1.5.7-3@aar")
+    implementation("org.tukaani:xz:1.10")
 }
 kotlin { compilerOptions { optIn.addAll("androidx.compose.material3.ExperimentalMaterial3Api", "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi", "androidx.compose.foundation.ExperimentalFoundationApi", "androidx.compose.foundation.layout.ExperimentalLayoutApi") } }

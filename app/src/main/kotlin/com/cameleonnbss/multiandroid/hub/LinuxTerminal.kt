@@ -46,7 +46,7 @@ import com.cameleonnbss.multiandroid.ui.TermView
 
 /** Real Linux shell: proot runs inside Multi-Android on a PTY of the app (native/pty.cc). */
 @Composable
-fun LinuxTerminalScreen(fr: Boolean, onClose: () -> Unit) {
+fun LinuxTerminalScreen(fr: Boolean, initialCommand: String? = null, onClose: () -> Unit) {
     val c = LocalContext.current
     val hand = remember { Handler(Looper.getMainLooper()) }
     var session by remember { mutableStateOf<Session?>(null) }
@@ -69,7 +69,11 @@ fun LinuxTerminalScreen(fr: Boolean, onClose: () -> Unit) {
             }
             n
         }
-        res.onSuccess { session = it; alive = true }
+        res.onSuccess {
+            session = it; alive = true
+            val cmd = initialCommand
+            if (!cmd.isNullOrBlank()) hand.postDelayed({ view?.let { v -> v.send(cmd + "\r") } }, 900)
+        }
         res.onFailure { wrong = it.message ?: it.javaClass.simpleName }
     }
 
@@ -91,7 +95,7 @@ fun LinuxTerminalScreen(fr: Boolean, onClose: () -> Unit) {
                 Text("← " + (if (fr) "Module Linux" else "Linux module"), fontSize = 15.sp)
             }
             Text(
-                if (fr) "Terminal Linux (proot · Alpine)" else "Linux terminal (proot · Alpine)",
+                (if (fr) "Terminal Linux (proot · " else "Linux terminal (proot · ") + LinuxEngine.distroName(c).ifBlank { "Alpine" } + ")",
                 color = Color(0xFFA9B4C4), fontSize = 12.sp, modifier = Modifier.weight(1f),
             )
             TextButton(onClick = { start() }, contentPadding = PaddingValues(4.dp)) {
@@ -146,6 +150,9 @@ fun LinuxTerminalScreen(fr: Boolean, onClose: () -> Unit) {
                                 v.send(it.toString().replace("\n", "\r"))
                             }
                         }
+                        key(if (fr) "MàJ" else "Update") { v -> v.send(LinuxEngine.shellLine(LinuxEngine.updateCommand(c)) + "\r") }
+                        key("nano+curl") { v -> v.send(LinuxEngine.shellLine(LinuxEngine.installCommand(c, listOf("nano", "curl"))) + "\r") }
+                        key("git") { v -> v.send(LinuxEngine.shellLine(LinuxEngine.installCommand(c, listOf("git"))) + "\r") }
                     }
                 }
             } else {
