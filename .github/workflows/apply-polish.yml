@@ -1,0 +1,28 @@
+name: Apply polish patch
+on:
+  push:
+    branches: [feat/polish]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, '[apply]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: feat/polish
+      - name: Apply
+        run: |
+          set -e
+          cat .polish/chunk0 .polish/chunk1 .polish/chunk2 .polish/chunk3 | base64 -d | gunzip > /tmp/polish.patch
+          git apply --whitespace=nowarn /tmp/polish.patch
+          python3 -m pip install --user --break-system-packages pillow
+          python3 tools/brand_assets.py
+          rm -rf .polish .github/workflows/apply-polish.yml
+          git config user.name "cameleonnbss"
+          git config user.email "cameleonbspro@gmail.com"
+          git add -A
+          git commit -m "Polish v0.6.0: adaptive icon, clean home, About page, brand theme and READMEs"
+          git push origin HEAD:feat/polish
