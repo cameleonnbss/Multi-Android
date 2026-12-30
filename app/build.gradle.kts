@@ -11,12 +11,13 @@ android {
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/*.so" } } // libmsh.so is a program: it has to lie in the file system
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
-    androidResources { generateLocaleConfig = true; noCompress += listOf("zst") } // the languages are the folders res/values-*
+    androidResources { generateLocaleConfig = true; ignoreAssetsPattern = "!.DS_Store"; noCompress += listOf("zst") } // the languages are the folders res/values-*; iDroid's bundles keep their _CodeSignature folders
     lint { checkReleaseBuilds = false }
 }
 dependencies {
     implementation(project(":shared"))
     implementation(project(":aemu"))
+    implementation(project(":idroid"))
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.compose.foundation:foundation:1.13.1")
     implementation("androidx.compose.material3:material3:1.5.0")
