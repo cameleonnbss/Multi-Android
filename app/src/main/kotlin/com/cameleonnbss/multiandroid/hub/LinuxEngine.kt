@@ -4,6 +4,7 @@ import android.content.Context
 import android.system.Os
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.tukaani.xz.XZInputStream
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -25,6 +26,35 @@ object LinuxEngine {
     fun hasBinaries(c: Context): Boolean = File(proot(c)).exists() && File(nativeDir(c), "libtalloc.so").exists()
     fun hasRootfs(c: Context): Boolean = File(rootfs(c), "bin/sh").exists()
     fun ready(c: Context): Boolean = hasBinaries(c) && hasRootfs(c)
+    fun reset(c: Context) { rootfs(c).deleteRecursively(); dir(c).mkdirs() }
+    fun usedBytes(c: Context): Long = rootfs(c).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    /** Name of the distribution installed in the rootfs, read from /etc/os-release. */
+    fun distroName(c: Context): String {
+        val f = File(rootfs(c), "etc/os-release")
+        if (!f.exists()) return if (hasRootfs(c)) "Alpine Linux" else ""
+        val text = runCatching { f.readText() }.getOrDefault("")
+        val pretty = Regex("(?m)^PRETTY_NAME=\"?([^\"\\n]+)\"?").find(text)?.groupValues?.get(1)
+        val name = Regex("(?m)^NAME=\"?([^\"\\n]+)\"?").find(text)?.groupValues?.get(1)
+        return (pretty ?: name ?: "Linux").trim()
+    }
+
+    /** Package manager commands of the installed distribution. */
+    fun updateCommand(c: Context): List<String> = when {
+        File(rootfs(c), "usr/bin/apt-get").exists() || File(rootfs(c), "usr/bin/apt").exists() ->
+            listOf("apt-get", "update", "&&", "apt-get", "upgrade", "-y")
+        File(rootfs(c), "usr/bin/pacman").exists() -> listOf("pacman", "-Syu", "--noconfirm")
+        else -> listOf("apk", "update", "&&", "apk", "upgrade", "-y")
+    }
+    fun installCommand(c: Context, packages: List<String>): List<String> = when {
+        File(rootfs(c), "usr/bin/apt-get").exists() || File(rootfs(c), "usr/bin/apt").exists() ->
+            listOf("apt-get", "update", "&&", "apt-get", "install", "-y") + packages
+        File(rootfs(c), "usr/bin/pacman").exists() -> listOf("pacman", "-Sy", "--noconfirm", "--needed") + packages
+        else -> listOf("apk", "add") + packages
+    }
+    fun shellLine(words: List<String>): String = words.joinToString(" ") { w ->
+        if (w == "&&" || w.matches(Regex("[A-Za-z0-9_./:=+-]+"))) w else "'" + w.replace("'", "'\\''") + "'"
+    }
 
     fun environment(c: Context): Map<String, String> = mapOf(
         "PROOT_TMP_DIR" to tmp(c).path,
@@ -51,6 +81,7 @@ object LinuxEngine {
 
     /** Extracts the Alpine mini rootfs bundled in the APK (stored as a .tar or .tar.gz asset). */
     suspend fun extractAsset(c: Context): Unit = withContext(Dispatchers.IO) {
+        rootfs(c).deleteRecursively()
         val gz = runCatching { c.assets.open("engines/alpine.tar.gz") }.getOrNull()
         val raw = runCatching { c.assets.open("engines/alpine.tar") }.getOrNull()
         when {
@@ -70,14 +101,18 @@ object LinuxEngine {
         finish(c)
     }
 
-    /** Extracts a rootfs archive (tar.gz, tgz or tar) into the Linux module's private folder. */
+    /** Extracts a rootfs archive (tar.gz, tgz, tar, tar.xz or txz) into the Linux module's private folder. */
     suspend fun extractArchive(c: Context, archive: File): Unit = withContext(Dispatchers.IO) {
         val n = archive.name.lowercase()
+        rootfs(c).deleteRecursively()
+        rootfs(c).mkdirs()
         when {
             n.endsWith(".tar.gz") || n.endsWith(".tgz") ->
                 GZIPInputStream(BufferedInputStream(archive.inputStream())).use { extractTar(it, rootfs(c)) }
+            n.endsWith(".tar.xz") || n.endsWith(".txz") ->
+                XZInputStream(BufferedInputStream(archive.inputStream())).use { extractTar(it, rootfs(c)) }
             n.endsWith(".tar") -> BufferedInputStream(archive.inputStream()).use { extractTar(it, rootfs(c)) }
-            else -> throw IllegalStateException("rootfs tar.gz attendu / tar.gz rootfs expected")
+            else -> throw IllegalStateException("rootfs tar.gz, tar.xz ou tar attendu / tar.gz, tar.xz or tar rootfs expected")
         }
         finish(c)
     }
@@ -98,7 +133,7 @@ object LinuxEngine {
         return File(root, parts.joinToString("/"))
     }
 
-    private fun extractTar(input: InputStream, root: File) {
+    internal fun extractTar(input: InputStream, root: File) {
         root.mkdirs()
         val header = ByteArray(512)
         var longName: String? = null

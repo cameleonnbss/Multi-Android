@@ -19,8 +19,8 @@ object Catalog {
     /** Full Windows stays Incompatible; the button is disabled. */
     val windowsFull = StoreApp(
         "windows-full", "Windows complet",
-        "Windows complet (noyau, bureau, services) n'est pas possible sur un téléphone Android non modifié aujourd'hui. Le module Windows de Multi-Android vise les applications et jeux (Wine et Box64) et reste en développement.",
-        "Full Windows (kernel, desktop, services) is not possible on a stock Android phone today. Multi-Android's Windows module targets applications and games (Wine and Box64) and stays in development.",
+        "Windows complet (noyau, bureau, services) n'est pas possible sur un téléphone Android non modifié aujourd'hui : il faudrait un noyau Windows. Les applications et jeux Windows, eux, tournent dans le module Windows de Multi-Android avec Wine et Box64 intégrés.",
+        "Full Windows (kernel, desktop, services) is not possible on a stock Android phone today: it would need a Windows kernel. Windows applications and games run in Multi-Android's Windows module with the embedded Wine and Box64.",
         mode = Mode.DEVELOPMENT,
     )
 }
