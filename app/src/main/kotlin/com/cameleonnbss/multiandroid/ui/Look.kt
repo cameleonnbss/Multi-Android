@@ -26,19 +26,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.cameleonnbss.multiandroid.R
+import com.cameleonnbss.multiandroid.hub.Brand
 
 val LocalLive = staticCompositionLocalOf<Live> { error("no Live") }
 @Composable @ReadOnlyComposable fun t(@androidx.annotation.StringRes id: Int, vararg x: Any?) = LocalLive.current.say(id, *x)
 
 @Composable fun Theme(content: @Composable () -> Unit) {
-    val c = LocalContext.current; val dark = isSystemInDarkTheme()
-    MaterialExpressiveTheme(colorScheme = if (dark) dynamicDarkColorScheme(c) else dynamicLightColorScheme(c), motionScheme = MotionScheme.expressive(), content = content)
+    val dark = isSystemInDarkTheme()
+    MaterialExpressiveTheme(colorScheme = if (dark) Brand.darkScheme() else Brand.lightScheme(), motionScheme = MotionScheme.expressive(), content = content)
 }
 
 @Composable fun Sign(id: Int, label: String? = null, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) = Icon(painterResource(id), label, modifier, tint)
 
 /** Multi-Android's own icon, round as on the home screen. */
-@Composable fun Logo(size: Dp) = Box(Modifier.size(size).clip(CircleShape).background(Color(0xffd3e3fd)), Alignment.Center) { androidx.compose.foundation.Image(painterResource(R.drawable.front), null, Modifier.requiredSize(size * 1.5f)) }
+@Composable fun Logo(size: Dp) = Box(Modifier.size(size).clip(CircleShape).background(Color(0xff121a30)), Alignment.Center) { androidx.compose.foundation.Image(painterResource(R.drawable.front), null, Modifier.requiredSize(size * 1.5f)) }
 /** The device's picture: a circle, in the strong colour while it runs. */
 @Composable fun Face(pc: Boolean, awake: Boolean, size: Dp = 64.dp, modifier: Modifier = Modifier) {
     val back by animateColorAsState2(if (awake) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer); val fore by animateColorAsState2(if (awake) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer)

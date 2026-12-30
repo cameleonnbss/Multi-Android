@@ -29,7 +29,7 @@
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <application android:name="com.cameleonnbss.multiandroid.idroid.IdroidApp" android:largeHeap="true" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true" android:label="@string/app_name" android:icon="@mipmap/icon" android:allowBackup="false" android:supportsRtl="true" android:dataExtractionRules="@xml/keep" android:theme="@style/Page" android:enableOnBackInvokedCallback="true">
     <!-- Single launcher: the Multi-Android dashboard (hub). -->
-    <activity android:name=".hub.HubActivity" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|locale">
+    <activity android:name=".hub.HubActivity" android:exported="true" android:launchMode="singleTask" android:theme="@style/Theme.MultiAndroid" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|locale">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
     <!-- HarmonyOS engine, launched from the dashboard inside the same app. -->

@@ -173,14 +173,14 @@ fun WindowsModuleScreen(
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(color = accent.copy(alpha = 0.18f), shape = RoundedCornerShape(12.dp)) {
                             Text(module.glyph, color = accent, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(module.name(fr), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color(0xFFE6EDF3))
+                            Text(module.name(fr), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color(0xFFE8EEF9))
                             Text(module.origin, color = Color(0xFF6B7280), fontSize = 11.sp)
                         }
                     }
@@ -190,7 +190,7 @@ fun WindowsModuleScreen(
                     Text(
                         if (fr) "Le moteur est dans l'APK : Wine 10.10 (x86_64) exécuté par Box64 0.4.4, rootfs glibc aarch64, serveur X11 Xvfb 21.1.7 et xdotool. Box64 traduit le code x86_64 vers arm64 et Wine fournit les API Windows sur le noyau Linux d'Android, sans root ni noyau modifié. Chaque programme tourne dans une vraie bottle (WINEPREFIX) et sa fenêtre s'affiche dans l'application."
                         else "The engine is inside the APK: Wine 10.10 (x86_64) run by Box64 0.4.4, an aarch64 glibc rootfs, the Xvfb 21.1.7 X11 server and xdotool. Box64 translates x86_64 code to arm64 and Wine provides the Windows APIs on Android's Linux kernel, with no root and no custom kernel. Each program runs in a real bottle (WINEPREFIX) and its window is shown inside the app.",
-                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                 }
             }
@@ -199,24 +199,24 @@ fun WindowsModuleScreen(
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF2A1215))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(if (fr) "Incompatible avec ce téléphone" else "Incompatible with this phone", fontWeight = FontWeight.SemiBold, color = Color(0xFFFF6B6B))
+                        Text(if (fr) "Incompatible avec ce téléphone" else "Incompatible with this phone", fontWeight = FontWeight.SemiBold, color = Color(0xFFF87171))
                         Text(
                             if (fr) "Le module Windows ne peut pas démarrer sur ce téléphone : arm64, Android 12+, GPU Adreno ou Mali et 8 Go libres sont requis."
                             else "The Windows module cannot start on this phone: arm64, Android 12+, an Adreno or Mali GPU and 8 GB free are required.",
-                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                            color = Color(0xFF9AA8C7), fontSize = 12.sp,
                         )
                     }
                 }
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             if (runtimeReady) (if (fr) "Runtime Windows prêt" else "Windows runtime ready")
                             else (if (fr) "Runtime Windows non installé" else "Windows runtime not installed"),
-                            fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), modifier = Modifier.weight(1f),
+                            fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), modifier = Modifier.weight(1f),
                         )
                         EngineStatusBadge(if (runtimeReady) "Compatible" else "Peut fonctionner")
                     }
@@ -224,7 +224,7 @@ fun WindowsModuleScreen(
                         Text(
                             (if (fr) "Bottle : " else "Bottle: ") + WindowsEngine.bottle(c).path
                                 + (if (WindowsEngine.bottleReady(c)) (if (fr) " · initialisée" else " · initialized") else (if (fr) " · créée au premier lancement" else " · created on first start")),
-                            color = Color(0xFFA9B4C4), fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                            color = Color(0xFF9AA8C7), fontSize = 11.sp, fontFamily = FontFamily.Monospace,
                         )
                         Text(
                             (if (fr) "Espace utilisé par le runtime : " else "Runtime disk use: ") + formatBytes(WindowsEngine.usedBytes(c)),
@@ -237,10 +237,10 @@ fun WindowsModuleScreen(
                         else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Text(
                             stepLabel(fr, installStep) + (installProgress?.let { " ${(it.coerceIn(0f, 1f) * 100).toInt()} %" } ?: ""),
-                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                            color = Color(0xFF9AA8C7), fontSize = 12.sp,
                         )
                     }
-                    error?.let { Text(it, color = Color(0xFFFF6B6B), fontSize = 12.sp) }
+                    error?.let { Text(it, color = Color(0xFFF87171), fontSize = 12.sp) }
                     if (!runtimeReady) {
                         Button(onClick = { install() }, enabled = !installing && !blocked) {
                             Text(if (fr) "Installer le runtime Windows (≈ 690 Mo)" else "Install the Windows runtime (≈ 690 MB)")
@@ -259,7 +259,7 @@ fun WindowsModuleScreen(
                     if (busy) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             LinearProgressIndicator(Modifier.weight(1f))
-                            Text(if (fr) "Import du programme…" else "Importing the program…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                            Text(if (fr) "Import du programme…" else "Importing the program…", color = Color(0xFF9AA8C7), fontSize = 12.sp)
                         }
                     }
                     Text(
@@ -271,25 +271,25 @@ fun WindowsModuleScreen(
             }
         }
         item {
-            Text(if (fr) "Programmes Windows" else "Windows programs", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
+            Text(if (fr) "Programmes Windows" else "Windows programs", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9))
         }
         if (apps.isEmpty()) {
             item {
                 Text(
                     if (fr) "Aucun programme importé. Touchez « Choisir un .exe et lancer » : il est copié ici et démarre tout de suite."
                     else "No program imported yet. Tap “Choose an .exe and start”: it is copied here and starts at once.",
-                    color = Color(0xFFA9B4C4), fontSize = 13.sp,
+                    color = Color(0xFF9AA8C7), fontSize = 13.sp,
                 )
             }
         } else {
             items(apps, key = { it.absolutePath }) { file ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(file.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                            Text(file.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                             EngineStatusBadge("Compatible")
                         }
-                        Text(formatBytes(file.length()), color = Color(0xFFA9B4C4), fontSize = 11.sp)
+                        Text(formatBytes(file.length()), color = Color(0xFF9AA8C7), fontSize = 11.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(
                                 onClick = {
@@ -338,10 +338,10 @@ fun WindowsModuleScreen(
 @Composable
 private fun EngineStatusBadge(text: String) {
     val color = when (text) {
-        "Compatible" -> Color(0xFF7BD88F)
-        "Peut fonctionner" -> Color(0xFFFFC857)
-        "Incompatible" -> Color(0xFFFF6B6B)
-        else -> Color(0xFF6FA8FF)
+        "Compatible" -> Color(0xFF4ADE80)
+        "Peut fonctionner" -> Color(0xFFFBBF24)
+        "Incompatible" -> Color(0xFFF87171)
+        else -> Color(0xFF818CF8)
     }
     Surface(color = color.copy(alpha = 0.16f), shape = RoundedCornerShape(6.dp)) {
         Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
@@ -498,7 +498,7 @@ fun WindowsSessionScreen(exe: File, fr: Boolean, onClose: () -> Unit) {
     DisposableEffect(Unit) { onDispose { stopAll() } }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF0B0F14))
+        Modifier.fillMaxSize().background(Color(0xFF070B18))
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
@@ -511,8 +511,8 @@ fun WindowsSessionScreen(exe: File, fr: Boolean, onClose: () -> Unit) {
                 Text("← " + (if (fr) "Module Windows" else "Windows module"), fontSize = 14.sp)
             }
             Column(Modifier.weight(1f)) {
-                Text(exe.name, color = Color(0xFFE6EDF3), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                Text(status, color = Color(0xFFA9B4C4), fontSize = 11.sp)
+                Text(exe.name, color = Color(0xFFE8EEF9), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                Text(status, color = Color(0xFF9AA8C7), fontSize = 11.sp)
             }
             TextButton(onClick = { showLog = !showLog }, contentPadding = PaddingValues(4.dp)) {
                 Text(if (fr) (if (showLog) "Écran" else "Console") else (if (showLog) "Screen" else "Console"), fontSize = 13.sp)
@@ -524,9 +524,9 @@ fun WindowsSessionScreen(exe: File, fr: Boolean, onClose: () -> Unit) {
                 Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(if (fr) "Le programme n'a pas pu démarrer" else "The program could not start", color = Color(0xFFFF6B6B), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
-                    Text(err, color = Color(0xFFE6EDF3), fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp))
+                Text(if (fr) "Le programme n'a pas pu démarrer" else "The program could not start", color = Color(0xFFF87171), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
+                    Text(err, color = Color(0xFFE8EEF9), fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { attempt++; }) { Text(if (fr) "Réessayer" else "Try again") }
@@ -566,23 +566,23 @@ fun WindowsSessionScreen(exe: File, fr: Boolean, onClose: () -> Unit) {
                         if (showLog || f == null) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 LinearProgressIndicator(Modifier.weight(1f))
-                                Text(status, color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                                Text(status, color = Color(0xFF9AA8C7), fontSize = 12.sp)
                             }
                         }
-                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                             Text(
                                 if (log.isBlank()) (if (fr) "En attente de la sortie de Wine…" else "Waiting for Wine output…") else log,
-                                color = Color(0xFFE6EDF3), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp),
+                                color = Color(0xFFE8EEF9), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp),
                             )
                         }
                     }
                 }
             }
             if (showLog && frame != null) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0B0F14)), shape = RoundedCornerShape(0.dp), modifier = Modifier.fillMaxWidth().height(220.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF070B18)), shape = RoundedCornerShape(0.dp), modifier = Modifier.fillMaxWidth().height(220.dp)) {
                     Text(
                         if (log.isBlank()) (if (fr) "Aucune sortie de Wine." else "No Wine output.") else log,
-                        color = Color(0xFFA9B4C4), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(10.dp),
+                        color = Color(0xFF9AA8C7), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(10.dp),
                     )
                 }
             }

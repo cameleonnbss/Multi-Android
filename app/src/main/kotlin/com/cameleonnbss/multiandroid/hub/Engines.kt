@@ -275,21 +275,21 @@ fun EngineScreen(
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(color = accent.copy(alpha = 0.18f), shape = RoundedCornerShape(12.dp)) {
                             Text(module.glyph, color = accent, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(module.name(fr), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color(0xFFE6EDF3))
+                            Text(module.name(fr), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color(0xFFE8EEF9))
                             Text(module.origin, color = Color(0xFF6B7280), fontSize = 11.sp)
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         EngineBadge(if (module.ready) "Compatible" else "En développement")
                     }
-                    Text(module.state(fr), color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                    Text(module.state(fr), color = Color(0xFF9AA8C7), fontSize = 12.sp)
                 }
             }
         }
@@ -297,11 +297,11 @@ fun EngineScreen(
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF2A1215))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(if (fr) "Incompatible avec ce téléphone" else "Incompatible with this phone", fontWeight = FontWeight.SemiBold, color = Color(0xFFFF6B6B))
+                        Text(if (fr) "Incompatible avec ce téléphone" else "Incompatible with this phone", fontWeight = FontWeight.SemiBold, color = Color(0xFFF87171))
                         Text(
                             if (fr) "Le module ne peut pas démarrer sur ce téléphone. Les téléchargements et le lancement sont désactivés."
                             else "The module cannot start on this phone. Downloads and launching are disabled.",
-                            color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                            color = Color(0xFF9AA8C7), fontSize = 12.sp,
                         )
                     }
                 }
@@ -317,7 +317,7 @@ fun EngineScreen(
                 Text(
                     if (fr) "Le moteur ouvre sa propre page de conteneurs : création, téléchargement du firmware HarmonyOS depuis HUAWEI et démarrage. Tout reste dans Multi-Android."
                     else "The engine opens its own container page: creation, HarmonyOS firmware download from HUAWEI and start. Everything stays inside Multi-Android.",
-                    color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                    color = Color(0xFF9AA8C7), fontSize = 12.sp,
                 )
             }
         } else {
@@ -331,7 +331,7 @@ fun EngineScreen(
                     Text(
                         if (fr) "AEmulator s'ouvre dans Multi-Android : ajoutez un firmware, puis touchez Démarrer dans sa bibliothèque. Le bouton Démarrer d'un firmware ci-dessous l'ouvre et l'importe directement."
                         else "AEmulator opens inside Multi-Android: add a firmware, then tap Start in its library. The Start button of a firmware below opens the emulator and imports it directly.",
-                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                 }
             }
@@ -345,18 +345,18 @@ fun EngineScreen(
                     Text(
                         if (fr) "iDroid s'ouvre dans Multi-Android : le guide intégré télécharge le firmware iOS depuis Apple ou installe l'IPSW importé ci-dessous. Le bouton Démarrer d'un firmware l'ouvre et transmet le fichier directement."
                         else "iDroid opens inside Multi-Android: its built-in guide downloads iOS firmware from Apple or installs the IPSW imported below. The Start button of a firmware opens it and passes the file directly.",
-                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                 }
             }
             item {
-                Text(if (fr) "Firmwares du module" else "Module firmwares", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
+                Text(if (fr) "Firmwares du module" else "Module firmwares", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9))
             }
             item {
                 Text(
                     if (fr) "Téléchargez un firmware sur la page plateforme puis touchez Lancer, ou importez un fichier de votre téléphone. Le fichier reste dans l'espace privé de Multi-Android."
                     else "Download a firmware on the platform page and tap Launch, or import a file from your phone. The file stays in Multi-Android's private storage.",
-                    color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                    color = Color(0xFF9AA8C7), fontSize = 12.sp,
                 )
             }
             item {
@@ -371,7 +371,7 @@ fun EngineScreen(
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         LinearProgressIndicator(Modifier.weight(1f))
-                        Text(if (fr) "Import…" else "Importing…", color = Color(0xFFA9B4C4), fontSize = 12.sp)
+                        Text(if (fr) "Import…" else "Importing…", color = Color(0xFF9AA8C7), fontSize = 12.sp)
                     }
                 }
             }
@@ -380,7 +380,7 @@ fun EngineScreen(
                     Text(
                         if (fr) "Démarrage : en développement. Le cœur du moteur n'est pas inclus dans cette version."
                         else "Starting: in development. The engine core is not included in this version.",
-                        color = Color(0xFFFFC857), fontSize = 12.sp,
+                        color = Color(0xFFFBBF24), fontSize = 12.sp,
                     )
                 }
             }
@@ -388,18 +388,18 @@ fun EngineScreen(
                 item {
                     Text(
                         if (fr) "Aucun firmware importé pour ce module." else "No firmware imported for this module.",
-                        color = Color(0xFFA9B4C4), fontSize = 13.sp,
+                        color = Color(0xFF9AA8C7), fontSize = 13.sp,
                     )
                 }
             } else {
                 items(files, key = { it.absolutePath }) { file ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161B22))) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(file.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6EDF3), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                                Text(file.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                                 EngineBadge(if (EngineStore.isKnownKind(module, file.name)) "Compatible" else "Peut fonctionner")
                             }
-                            Text(formatBytes(file.length()), color = Color(0xFFA9B4C4), fontSize = 11.sp)
+                            Text(formatBytes(file.length()), color = Color(0xFF9AA8C7), fontSize = 11.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (platformId == "linux" && (file.name.endsWith(".tar.gz", true) || file.name.endsWith(".tgz", true)) && !extracting) {
                                     TextButton(onClick = { installRootfs(file) }) { Text(if (fr) "Installer ce rootfs" else "Install this rootfs") }
@@ -445,11 +445,11 @@ fun EngineScreen(
 @Composable
 private fun EngineBadge(text: String) {
     val c = when (text) {
-        "Compatible" -> Color(0xFF7BD88F)
-        "Peut fonctionner" -> Color(0xFFFFC857)
-        "Incompatible" -> Color(0xFFFF6B6B)
-        "En développement" -> Color(0xFFB7A6FF)
-        else -> Color(0xFF6FA8FF)
+        "Compatible" -> Color(0xFF4ADE80)
+        "Peut fonctionner" -> Color(0xFFFBBF24)
+        "Incompatible" -> Color(0xFFF87171)
+        "En développement" -> Color(0xFFA5B4FC)
+        else -> Color(0xFF818CF8)
     }
     Surface(color = c.copy(alpha = 0.16f), shape = RoundedCornerShape(6.dp)) {
         Text(text, color = c, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
