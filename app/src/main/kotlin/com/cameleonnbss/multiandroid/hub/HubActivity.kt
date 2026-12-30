@@ -112,8 +112,8 @@ private val PLATFORMS = listOf(
     ),
     PlatformInfo(
         "ios", "iOS", "i",
-        "Module iOS (iDroid) dans l'app : firmwares IPSW importés dans l'espace privé.",
-        "iOS module (iDroid) inside the app: IPSW firmwares imported into private storage.",
+        "Moteur iDroid intégré : importez un firmware IPSW puis démarrez iOS dans l'application, sans APK externe.",
+        "Built-in iDroid engine: import an IPSW firmware then start iOS inside the app, with no external APK.",
         emptyList(), Color(0xFFB7A6FF),
     ),
     PlatformInfo(
@@ -676,6 +676,9 @@ private fun PlatformScreen(
                         }
                         if (info.id == "android") {
                             OutlinedButton(onClick = { runCatching { AemuLaunch.open(c) } }, enabled = !blocked) { Text(if (fr) "Démarrer" else "Start") }
+                        }
+                        if (info.id == "ios") {
+                            OutlinedButton(onClick = { runCatching { IdroidLaunch.open(c) } }, enabled = !blocked) { Text(if (fr) "Démarrer" else "Start") }
                         }
                     }
                     if (blocked) {

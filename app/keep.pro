@@ -4,4 +4,16 @@
 -keepclasseswithmembers class com.cameleonnbss.multiandroid.** { native <methods>; }
 -keep class com.cameleonnbss.multiandroid.Main { *; }
 -keep interface com.cameleonnbss.multiandroid.Image$Ear { *; }
+-keep class com.cameleonnbss.multiandroid.idroid.** { *; }
+-dontwarn android.app.IActivityManager
+-dontwarn android.app.IActivityManager$**
+-dontwarn android.app.ContentProviderHolder
+-dontwarn android.content.IContentProvider
+-dontwarn android.content.ContentProviderNative
+-dontwarn android.content.pm.IPackageManager
+-dontwarn android.content.pm.IPackageManager$**
+-dontwarn android.net.wifi.IWifiManager
+-dontwarn android.net.wifi.IWifiManager$**
+-dontwarn android.os.ServiceManager
+-dontwarn dalvik.system.VMRuntime
 -keepclassmembers class * implements com.cameleonnbss.multiandroid.Image$Ear { boolean at(long, java.lang.String); }

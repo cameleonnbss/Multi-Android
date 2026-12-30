@@ -88,9 +88,9 @@ object Engines {
             "ios", "i",
             "Module iOS · iDroid", "iOS module · iDroid",
             "tiann/iDroid · GPL-3.0",
-            "Module dans l'app : import et gestion des firmwares iOS (IPSW) dans l'espace privé de Multi-Android, avec contrôle de la taille et de l'espace libre. Le cœur iDroid (runtime natif) n'est pas encore fusionné dans l'APK.",
-            "Module in the app: iOS firmware (IPSW) import and management in Multi-Android's private storage, with size and free-space checks. The iDroid core (native runtime) is not merged into the APK yet.",
-            false, listOf(".ipsw", ".zip"),
+            "Le moteur est dans l'APK : iDroid (runtime natif iOS, noyau, GPU et composants invités) est fusionné dans Multi-Android. Importez un firmware IPSW puis touchez Démarrer : iOS s'ouvre dans la même application et le firmware est transmis directement par le FileProvider interne, sans APK externe.",
+            "The engine is inside the APK: iDroid (native iOS runtime, kernel, GPU and guest components) is merged into Multi-Android. Import an IPSW firmware then tap Start: iOS opens inside the same app and the firmware is passed directly through the internal FileProvider, with no external APK.",
+            true, listOf(".ipsw", ".zip"),
         ),
         EngineModule(
             "linux", "L",
@@ -335,6 +335,20 @@ fun EngineScreen(
                     )
                 }
             }
+            if (platformId == "ios") {
+                item {
+                    Button(onClick = { runCatching { IdroidLaunch.open(c) }.onFailure { onToast(if (fr) "Impossible d'ouvrir iDroid." else "Cannot open iDroid.") } }, enabled = !blocked) {
+                        Text(if (fr) "Démarrer iDroid" else "Start iDroid")
+                    }
+                }
+                item {
+                    Text(
+                        if (fr) "iDroid s'ouvre dans Multi-Android : le guide intégré télécharge le firmware iOS depuis Apple ou installe l'IPSW importé ci-dessous. Le bouton Démarrer d'un firmware l'ouvre et transmet le fichier directement."
+                        else "iDroid opens inside Multi-Android: its built-in guide downloads iOS firmware from Apple or installs the IPSW imported below. The Start button of a firmware opens it and passes the file directly.",
+                        color = Color(0xFFA9B4C4), fontSize = 12.sp,
+                    )
+                }
+            }
             item {
                 Text(if (fr) "Firmwares du module" else "Module firmwares", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE6EDF3))
             }
@@ -399,6 +413,12 @@ fun EngineScreen(
                                 } else if (platformId == "android") {
                                     Button(
                                         onClick = { runCatching { AemuLaunch.open(c, file) }.onFailure { onToast(if (fr) "Impossible d'ouvrir AEmulator." else "Cannot open AEmulator.") } },
+                                        enabled = module.ready && !blocked,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    ) { Text(if (fr) "Démarrer" else "Start") }
+                                } else if (platformId == "ios") {
+                                    Button(
+                                        onClick = { runCatching { IdroidLaunch.open(c, file) }.onFailure { onToast(if (fr) "Impossible d'ouvrir iDroid." else "Cannot open iDroid.") } },
                                         enabled = module.ready && !blocked,
                                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                     ) { Text(if (fr) "Démarrer" else "Start") }
