@@ -16,6 +16,7 @@ jobs:
       - name: Apply
         run: |
           set -e
+          sed -i 's/0ten3nu2ZCwduMv/0ten3u2ZCwduMv/' .polish/chunk3
           cat .polish/chunk0 .polish/chunk1 .polish/chunk2 .polish/chunk3 | base64 -d | gunzip > /tmp/polish.patch
           git apply --whitespace=nowarn /tmp/polish.patch
           python3 -m pip install --user --break-system-packages pillow
