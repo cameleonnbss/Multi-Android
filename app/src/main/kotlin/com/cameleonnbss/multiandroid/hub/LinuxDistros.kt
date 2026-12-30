@@ -113,7 +113,7 @@ object LinuxDistros {
         val conn = open("https://auth.docker.io/token?service=registry.docker.io&scope=repository:$repo:pull")
         val body = conn.inputStream.bufferedReader().use { it.readText() }
         conn.disconnect()
-        return Regex("\\"token\\"\\\\s*:\\\\s*\\"([^\\"]+)\\"").find(body)?.groupValues?.get(1)
+        return Regex("\"token\"\\s*:\\s*\"([^\"]+)\"").find(body)?.groupValues?.get(1)
             ?: throw IllegalStateException("Jeton Docker absent / Docker token missing")
     }
 
