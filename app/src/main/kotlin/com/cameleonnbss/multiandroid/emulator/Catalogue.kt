@@ -100,19 +100,26 @@ object CatalogueStore {
     const val REMOTE_URL =
         "https://raw.githubusercontent.com/cameleonnbss/Multi-Android/main/app/src/main/assets/catalogue.json"
 
-    fun load(ctx: Context): Catalogue {
+    /** Empty catalogue used when neither the cache nor the bundled assets can be read. */
+    fun empty(): Catalogue = Catalogue(0, "", emptyList())
+
+    /** Never throws: a bad cache or asset falls back to the bundled catalogue, then to empty. */
+    fun load(ctx: Context): Catalogue = try {
         val cache = File(ctx.filesDir, CACHE_NAME)
         if (cache.exists()) {
             try {
-                return merge(parse(cache.readText(Charsets.UTF_8)), extra(ctx))
-            } catch (_: Exception) {
-                // fall through to bundled asset
+                merge(parse(cache.readText(Charsets.UTF_8)), extra(ctx))
+            } catch (_: Throwable) {
+                bundled(ctx)
             }
+        } else {
+            bundled(ctx)
         }
-        return bundled(ctx)
+    } catch (_: Throwable) {
+        empty()
     }
 
-    fun bundled(ctx: Context): Catalogue = merge(parse(bundledText(ctx)), extra(ctx))
+    fun bundled(ctx: Context): Catalogue = try { merge(parse(bundledText(ctx)), extra(ctx)) } catch (_: Throwable) { empty() }
 
     private fun bundledText(ctx: Context): String =
         ctx.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -134,7 +141,7 @@ object CatalogueStore {
     fun extra(ctx: Context): Catalogue? = try {
         val text = ctx.assets.open(EXTRA_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
         parse(text)
-    } catch (_: Exception) {
+    } catch (_: Throwable) {
         null
     }
 
