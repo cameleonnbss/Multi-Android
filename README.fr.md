@@ -24,9 +24,9 @@
 Multi-Android est une seule application Android pour tous les systèmes, avec le package `com.cameleonnbss.multiandroid` et une seule APK. **Tout est intégré dans l'application :** aucune app d'émulation séparée, aucun téléchargement d'APK pour un module, aucun renvoi vers le Play Store ou GitHub pour obtenir un moteur, et aucun root.
 
 - **HarmonyOS :** moteur intégré. Il crée un conteneur, télécharge le firmware HarmonyOS depuis les serveurs HUAWEI et démarre le système dans l'application.
-- **iOS :** moteur iDroid intégré (module `:idroid`). Importez un IPSW et démarrez iOS dans l'application.
-- **Android :** moteur AEmulator intégré (module `:aemu`), plus le catalogue officiel de firmwares (LineageOS, GrapheneOS, /e/OS, Samsung, Xiaomi, Google Pixel, AOSP GSI et plus).
-- **Linux :** proot, Talloc, libandroid-shmem, rootfs Alpine et terminal intégrés. Téléchargez Alpine, Debian, Ubuntu Base, Arch Linux ARM ou Kali avec vérification SHA-256.
+- **iOS :** moteur iDroid v0.14.1 intégré (module `:idroid`). Importez un IPSW et démarrez iOS dans l'application.
+- **Android :** moteur AEmulator 0.0.0.3 intégré (module `:aemu`), plus le catalogue officiel de firmwares (LineageOS, GrapheneOS, /e/OS, Samsung, Xiaomi, Google Pixel, AOSP GSI et plus).
+- **Linux :** proot 5.1.107.106, Talloc 2.6.0, libandroid-shmem 0.7, rootfs Alpine 3.25.1 et terminal intégrés. Téléchargez Alpine, Debian, Ubuntu Base, Arch Linux ARM ou Kali avec vérification SHA-256.
 - **Windows :** Wine 10.10 + Box64 0.4.4 + Xvfb intégrés. Ouvrez un `.exe`, `.msi`, `.bat`, `.cmd` ou `.com` et sa fenêtre s'affiche dans l'application.
 
 L'application s'ouvre sur un écran d'accueil clair : une carte par plateforme avec une icône simple et son statut de compatibilité. Les autorisations, les licences, À propos et l'actualisation du catalogue sont regroupés dans le menu en haut à droite.
@@ -44,9 +44,9 @@ La compatibilité a exactement trois libellés : **Compatible**, **Peut fonction
 | Plateforme | Moteur dans l'APK | Licence | Statut |
 |---|---|---|---|
 | **HarmonyOS** | Moteur de conteneur intégré, firmware depuis les serveurs HUAWEI (7 Go téléphone, 12 Go bureau) | AGPL-3.0 | Compatible sur GPU Adreno / Mali pris en charge, noyau 4.19+ |
-| **iOS** | iDroid (`:idroid`) : runtime natif, noyau, hôte GPU, import IPSW | GPL-3.0 (tiann/iDroid) | Compatible sur téléphones arm64 ; environ 13 Go libres nécessaires |
-| **Android** | AEmulator (`:aemu`) : QEMU patché, moteurs invités arm64, importateurs de firmwares, catalogue officiel | GPL-3.0 (uxazu/AEmulator) | Compatible sur téléphones arm64 ; 1 à 3 Go libres par firmware |
-| **Linux** | proot, Talloc, libandroid-shmem, mini rootfs Alpine, terminal PTY | GPL-2.0 / LGPL-3.0 / MIT et autres | Compatible sur téléphones arm64 |
+| **iOS** | iDroid v0.14.1 (`:idroid`) : runtime natif, noyau, hôte GPU, import IPSW | GPL-3.0 (tiann/iDroid) | Compatible sur téléphones arm64 ; environ 13 Go libres nécessaires |
+| **Android** | AEmulator 0.0.0.3 (`:aemu`) : QEMU patché, moteurs invités arm64, importateurs de firmwares, catalogue officiel | GPL-3.0 (uxazu/AEmulator) | Compatible sur téléphones arm64 ; 1 à 3 Go libres par firmware |
+| **Linux** | proot 5.1.107.106, Talloc 2.6.0, libandroid-shmem 0.7, mini rootfs Alpine 3.25.1, terminal PTY | GPL-2.0 / LGPL-3.0 / MIT et autres | Compatible sur téléphones arm64 |
 | **Applications et jeux Windows** | Wine 10.10, Box64 0.4.4, Xvfb, xdotool | LGPL-2.1 / MIT | Peut fonctionner sur téléphones compatibles ; 8 Go libres recommandés |
 | Windows (système complet) | Nécessite un noyau Windows | — | Incompatible sur un téléphone Android non modifié |
 
@@ -79,14 +79,14 @@ Multi-Android est publié sous [licence publique générale GNU Affero v3.0](LIC
 | Composant | Auteur / projet | Licence |
 |---|---|---|
 | Application, icône et bannière Multi-Android | cameleonnbss | AGPL-3.0 |
-| Moteur HarmonyOS | Multi-Android, fork de Droidmony (NarYuki) ; portage Mali par adamk324, Mesa Turnip et PanVK | AGPL-3.0 |
-| AEmulator | uxazu | GPL-3.0 |
-| iDroid | tiann | GPL-3.0 |
-| proot | Termux / proot-me | GPL-2.0 |
-| Talloc / libandroid-shmem | Samba / Termux | LGPL-3.0 / MIT |
-| Mini rootfs Alpine Linux | Alpine Linux | MIT et autres |
-| Wine | WineHQ | LGPL-2.1 |
-| Box64 | ptitSeb | MIT |
+| Moteur HarmonyOS | Multi-Android, fork de Droidmony (NarYuki) ; portage Mali par adamk324, Mesa Turnip 27.0.0-devel et PanVK 26.3.0-devel | AGPL-3.0 |
+| AEmulator 0.0.0.3 | uxazu | GPL-3.0 |
+| iDroid v0.14.1 | tiann | GPL-3.0 |
+| proot 5.1.107.106 | Termux / proot-me | GPL-2.0 |
+| Talloc 2.6.0 / libandroid-shmem 0.7 | Samba / Termux | LGPL-3.0 / MIT |
+| Mini rootfs Alpine Linux 3.25.1 | Alpine Linux | MIT et autres |
+| Wine 10.10 | WineHQ | LGPL-2.1 |
+| Box64 0.4.4 | ptitSeb | MIT |
 | Xvfb, xdotool | X.Org / Jordan Sissel | MIT |
 | Mesa, pilotes OpenHarmony, Material Symbols, AndroidX | Mesa, Huawei, Google, AOSP | MIT / Apache-2.0 et autres |
 

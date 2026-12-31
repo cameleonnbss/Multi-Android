@@ -178,6 +178,7 @@ private fun App(c: Context) {
     var forcePermissions by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf<String?>(null) }
     var pendingStorage by remember { mutableStateOf<FirmwareItem?>(null) }
+    var pendingAfterAsk by remember { mutableStateOf<FirmwareItem?>(null) }
     var permTick by remember { mutableStateOf(0) }
     val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
     val tasks by DownloadCenter.tasks.collectAsState()
@@ -204,7 +205,15 @@ private fun App(c: Context) {
     }
 
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permTick++ }
-    val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { permTick++ }
+    val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        permTick++
+        val waiting = pendingAfterAsk
+        pendingAfterAsk = null
+        if (waiting != null && storageGranted(c)) {
+            DownloadService.start(c, waiting)
+            toast = if (fr) "Téléchargement démarré." else "Download started."
+        }
+    }
 
     fun askStorage() {
         val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -220,6 +229,15 @@ private fun App(c: Context) {
     }
 
     fun startDownload(item: FirmwareItem) {
+        val platform = PLATFORMS.firstOrNull { p ->
+            p.categories.any { catId -> catalogue.category(catId)?.sources?.any { it.id == item.sourceId } == true }
+        }
+        val platformCheck = platform?.let { platformVerdict(it, phone) }
+        if (platformCheck != null && platformCheck.support == Support.UNSUPPORTED) {
+            toast = (if (fr) platformCheck.lineFr else platformCheck.lineEn)
+                .ifBlank { if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible." }
+            return
+        }
         val source = catalogue.source(item.sourceId)
         val verdict = if (source != null) ECompat.firmware(item, source, emuPhone, null) else com.cameleonnbss.multiandroid.emulator.CompatVerdict.ok
         if (verdict.level == CompatLevel.NO) {
@@ -352,7 +370,7 @@ private fun App(c: Context) {
                         )
                     },
                     confirmButton = {
-                        Button(onClick = { pendingStorage = null; askStorage() }) { Text(if (fr) "Autoriser" else "Allow") }
+                        Button(onClick = { pendingAfterAsk = pendingStorage; pendingStorage = null; askStorage() }) { Text(if (fr) "Autoriser" else "Allow") }
                     },
                     dismissButton = {
                         Row {
@@ -788,6 +806,7 @@ private fun PlatformScreen(
                 else -> items(list, key = { it.item.id + "|" + it.source.id }) { e ->
                     FirmwareRow(
                         entry = e, fr = fr, lang = lang, emuPhone = emuPhone, tasks = tasks,
+                        blocked = blocked, blockedReasonEn = verdict.lineEn, blockedReasonFr = verdict.lineFr,
                         onDownload = { onDownload(e.item) },
                         onLaunch = { item, task -> onLaunchTask(item, task) },
                     )
@@ -860,11 +879,15 @@ private fun FirmwareRow(
     lang: String,
     emuPhone: com.cameleonnbss.multiandroid.emulator.PhoneInfo,
     tasks: List<DownloadTask>,
+    blocked: Boolean = false,
+    blockedReasonEn: String = "",
+    blockedReasonFr: String = "",
     onDownload: (FirmwareItem) -> Unit,
     onLaunch: (FirmwareItem, DownloadTask) -> Unit,
 ) {
     val item = entry.item
-    val verdict = ECompat.firmware(item, entry.source, emuPhone, null)
+    val rawVerdict = ECompat.firmware(item, entry.source, emuPhone, null)
+    val verdict = if (blocked) com.cameleonnbss.multiandroid.emulator.CompatVerdict(CompatLevel.NO, blockedReasonEn, blockedReasonFr) else rawVerdict
     val label = when (verdict.level) {
         CompatLevel.OK -> "Compatible"
         CompatLevel.MAYBE -> "Peut fonctionner"

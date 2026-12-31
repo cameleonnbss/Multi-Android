@@ -24,5 +24,7 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("com.github.luben:zstd-jni:1.5.7-3@aar")
     implementation("org.tukaani:xz:1.10")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
 kotlin { compilerOptions { optIn.addAll("androidx.compose.material3.ExperimentalMaterial3Api", "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi", "androidx.compose.foundation.ExperimentalFoundationApi", "androidx.compose.foundation.layout.ExperimentalLayoutApi") } }

@@ -34,6 +34,17 @@ object Compat {
         "realme", "nothing", "motorola", "honor", "huawei"
     )
 
+    private val GPU_SOURCES = mapOf(
+        "harmonyos_huawei" to "HarmonyOS",
+        "multiandroid_engine" to "HarmonyOS",
+        "multiandroid" to "HarmonyOS",
+        "droidmony" to "HarmonyOS",
+        "idroid" to "iDroid",
+        "winlator" to "Windows apps",
+        "mobox" to "Windows apps",
+        "gamehub" to "Windows apps"
+    )
+
     private val BRAND_NAMES = mapOf(
         "google_pixel" to "Google Pixel",
         "samsung" to "Samsung Galaxy",
@@ -47,6 +58,16 @@ object Compat {
         "honor" to "Honor",
         "huawei" to "Huawei"
     )
+
+    /** Incompatible verdict when the detected GPU cannot run this source's engine. */
+    private fun gpuBlock(sourceId: String, phone: PhoneInfo): CompatVerdict? {
+        val target = GPU_SOURCES[sourceId] ?: return null
+        if (phone.gpuSupportsVulkan) return null
+        return CompatVerdict.no(
+            "Incompatible GPU (${phone.gpuLabel}): $target needs an Adreno or Mali/Immortalis GPU with Vulkan.",
+            "GPU incompatible (${phone.gpuLabel}) : $target demande un GPU Adreno ou Mali/Immortalis avec Vulkan."
+        )
+    }
 
     /** True when the source can provide firmware files that AEmulator might open. */
     fun aemuSource(source: Source): Boolean {
@@ -80,6 +101,8 @@ object Compat {
     // ---------- source verdicts ----------
 
     fun source(source: Source, phone: PhoneInfo): CompatVerdict {
+        gpuBlock(source.id, phone)?.let { return it }
+
         // ---- application / engine sources (GitHub releases, F-Droid) ----
         if (source.kind == "github_releases" || source.kind == "fdroid") {
             return appSource(source, phone)
@@ -141,6 +164,7 @@ object Compat {
     }
 
     private fun appSource(source: Source, phone: PhoneInfo): CompatVerdict {
+        gpuBlock(source.id, phone)?.let { return it }
         if (!phone.arm64) return CompatVerdict.no("This app ships arm64 only.", "Cette app n'existe qu'en arm64.")
         return when (source.id) {
             "aemulator" -> {
