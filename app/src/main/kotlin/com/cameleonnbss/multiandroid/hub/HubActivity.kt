@@ -887,7 +887,7 @@ private fun FirmwareRow(
 ) {
     val item = entry.item
     val rawVerdict = ECompat.firmware(item, entry.source, emuPhone, null)
-    val verdict = if (blocked) ECompat.CompatVerdict(CompatLevel.NO, blockedReasonEn, blockedReasonFr) else rawVerdict
+    val verdict = if (blocked) com.cameleonnbss.multiandroid.emulator.CompatVerdict(CompatLevel.NO, blockedReasonEn, blockedReasonFr) else rawVerdict
     val label = when (verdict.level) {
         CompatLevel.OK -> "Compatible"
         CompatLevel.MAYBE -> "Peut fonctionner"
