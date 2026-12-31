@@ -26,7 +26,7 @@ object Catalog {
 }
 
 /** Starts an activity that lives inside Multi-Android itself. No external app is needed. */
-object Installer {
+object Launcher {
     fun open(c: Context, pkg: String, activity: String): Boolean {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(pkg, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {

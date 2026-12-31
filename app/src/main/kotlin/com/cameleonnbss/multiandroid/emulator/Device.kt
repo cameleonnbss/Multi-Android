@@ -47,7 +47,7 @@ object Device {
         return try {
             val f = File(path)
             if (f.canRead()) f.bufferedReader().use { it.readLine()?.trim().orEmpty() } else ""
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             ""
         }
     }
@@ -79,7 +79,7 @@ object Device {
         for (p in listOf("/data", "/storage/emulated/0", "/")) {
             val v = try {
                 File(p).usableSpace
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 0L
             }
             if (v > best) best = v
@@ -87,12 +87,24 @@ object Device {
         return best
     }
 
-    fun detect(): PhoneInfo {
+    /** Safe values when the device cannot be read: the hub still opens. */
+    fun fallback() = PhoneInfo(
+        manufacturer = Build.MANUFACTURER.orEmpty(),
+        brand = Build.BRAND.orEmpty(),
+        model = Build.MODEL.orEmpty(),
+        device = Build.DEVICE.orEmpty(),
+        product = Build.PRODUCT.orEmpty(),
+        androidRelease = Build.VERSION.RELEASE.orEmpty(),
+    )
+
+    fun detect(): PhoneInfo = try { read() } catch (_: Throwable) { fallback() }
+
+    private fun read(): PhoneInfo {
         val socVendor = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MANUFACTURER.orEmpty() else ""
         val socModel = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL.orEmpty() else ""
         val abis: Array<String> = try {
             Build.SUPPORTED_ABIS ?: emptyArray()
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             emptyArray()
         }
         val arm64 = abis.isEmpty() || abis.any { it == "arm64-v8a" }
