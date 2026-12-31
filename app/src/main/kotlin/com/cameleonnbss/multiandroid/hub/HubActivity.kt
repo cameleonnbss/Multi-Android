@@ -300,6 +300,12 @@ private fun App(c: Context) {
                         val info = PLATFORMS.firstOrNull { it.id == screen.id }
                         if (info == null) {
                             LaunchedEffect(Unit) { pop() }
+                        } else if (info.id == "ios") {
+                            IosScreen(
+                                fr = fr, accent = info.accent,
+                                autoImportUri = null, autoImportName = null, autoImportKey = "",
+                                onBack = { pop() }, onToast = { toast = it },
+                            )
                         } else {
                             PlatformScreen(
                                 info = info, c = c, fr = fr, lang = lang, phone = phone, emuPhone = emuPhone,
