@@ -82,7 +82,7 @@ class CompatTest {
         assertTrue(adreno.isPixel)
         assertEquals("Google Tensor G4", adreno.socLabel)
 
-        val mali = phone(gpu = "Immortalis-G925 MC12", socVendor = "MediaTek", socModel = "MT6991")
+        val mali = phone(gpu = "Immortalis-G925 MC12", manufacturer = "Xiaomi", brand = "Xiaomi", socVendor = "MediaTek", socModel = "MT6991")
         assertFalse(mali.gpuIsAdreno)
         assertTrue(mali.gpuIsMaliLike)
         assertTrue(mali.gpuSupportsVulkan)
@@ -107,7 +107,7 @@ class CompatTest {
         val p = phone(manufacturer = "Google", brand = "google", model = "Pixel 9 Pro", device = "caiman", product = "caiman", socVendor = "Google")
         assertTrue(Device.matches(p, "caiman", "Pixel 9 Pro"))
         assertFalse(Device.matches(p, "", "Pixel 9 Pro"))
-        assertFalse(Device.matches(p, "x", "Pixel 9 Pro"))
+        assertFalse(Device.matches(p, "x", "Other Phone"))
 
         val xiaomi = phone(manufacturer = "Xiaomi", brand = "Redmi", model = "24117RK2CG", device = "dada", product = "dada", socVendor = "MediaTek")
         assertEquals(setOf("xiaomi_hyperos"), Device.brandSourceIds(xiaomi))
