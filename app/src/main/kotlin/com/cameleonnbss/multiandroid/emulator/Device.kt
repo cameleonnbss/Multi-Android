@@ -32,7 +32,13 @@ data class PhoneInfo(
 
     val gpuIsAdreno: Boolean get() = gpu.lowercase().contains("adreno")
     val gpuIsMaliLike: Boolean
-        get() = gpu.lowercase().contains("mali") || gpu.lowercase().contains("immortalis") || gpu.lowercase().contains("powervr")
+        get() = gpu.lowercase().contains("mali") || gpu.lowercase().contains("immortalis")
+
+    /** True when a GPU name was detected (not empty or "?"). */
+    val gpuKnown: Boolean get() = gpu.isNotBlank() && gpu.trim() != "?"
+
+    /** Turnip (Adreno) and PanVK (Mali/Immortalis) are the two supported Vulkan paths. Unknown GPU is not blocked. */
+    val gpuSupportsVulkan: Boolean get() = !gpuKnown || gpuIsAdreno || gpuIsMaliLike
 }
 
 object Device {
