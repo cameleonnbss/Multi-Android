@@ -2,7 +2,7 @@
 
 Multi-Android itself is under the [AGPL-3.0](LICENSE). What is listed here keeps its own licence, and so do the changes to it: `chip/msh.patch` is Apache 2.0, `drivers/mesa/mesa.patch` MIT.
 
-Release v0.7.0: https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.7.0
+Release v0.7.1: https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.7.1
 
 The app shows the full list with all texts under Settings › Licenses, from `app/src/main/assets/licenses/`.
 
@@ -22,7 +22,7 @@ The app shows the full list with all texts under Settings › Licenses, from `ap
 | Headers of musl, Linux (Adreno's and Mali's drivers among them), Vulkan, GCC's libstdc++, zlib and zstd | `tools/sysroot.sh` | MIT; GPL 2.0 with the syscall note; Apache 2.0; GPL 3.0 with the runtime library exception; Zlib; BSD 3-Clause |
 | Jetpack Compose, AndroidX, Kotlin and what they bring | Gradle | Apache 2.0 |
 | Gradle Wrapper | `gradle/wrapper/` | Apache 2.0 |
-| HarmonyOS engine: fork of Droidmony (NarYuki), with the Mali port by adamk324 and Mesa Turnip / PanVK drivers; shipped in Multi-Android v0.7.0 | `runtime/`, `drivers/`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/` | AGPL-3.0, https://github.com/cameleonnbss/Multi-Android |
+| HarmonyOS engine: fork of Droidmony (NarYuki), with the Mali port by adamk324 and Mesa Turnip / PanVK drivers; shipped in Multi-Android v0.7.1 | `runtime/`, `drivers/`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/` | AGPL-3.0, https://github.com/cameleonnbss/Multi-Android |
 | AEmulator 0.0.0.3: emulator engine (patched QEMU, arm64 guest engines, binder daemon, GL bridge, importers) embedded as the `:aemu` module and launched inside Multi-Android | `tools/aemu.py`, `aemu/build.gradle.kts`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/AemuLaunch.kt`, `app/src/main/assets/licenses/aemulator-gpl-3.0.txt` | GPL-3.0, uxazu, https://github.com/uxazu/AEmulator |
 | iDroid: iOS runtime embedded as the `:idroid` module (Java app, resources, ikernel, GPU host and guest assets) and launched inside Multi-Android. Fetched at build time by `tools/idroid.py` from tag v0.14.1, SHA-256 pinned; native runtime and guest assets come from the official v0.14.1 release APK, also SHA-256 pinned | `idroid/build.gradle.kts`, `idroid-hiddenapi/build.gradle.kts`, `tools/idroid.py`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/IdroidLaunch.kt`, `app/src/main/assets/licenses/idroid-gpl-3.0.txt` | GPL-3.0, tiann, https://github.com/tiann/iDroid |
 | proot 5.1.107.107 (Termux package, aarch64) and its loader, bundled in the APK as `libproot.so`; Talloc 2.6.0 (`libtalloc.so`) and libandroid-shmem 0.7 (`libandroid-shmem.so`) | `tools/fetch_engines.sh`, `app/src/main/kotlin/com/cameleonnbss/multiandroid/hub/LinuxEngine.kt` | GPL-2.0, https://github.com/termux/proot ; LGPL-3.0, https://talloc.samba.org/ ; libandroid-shmem from Termux packages (https://github.com/termux/libandroid-shmem) |

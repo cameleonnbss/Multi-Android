@@ -61,7 +61,7 @@ Compatibility has exactly three labels: **Compatible**, **Peut fonctionner** or 
 
 ## Installation
 
-1. Open the [latest release](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.7.0) and install the single APK: **[`Multi-Android-0.7.0.apk`](https://github.com/cameleonnbss/Multi-Android/releases/download/v0.7.0/Multi-Android-0.7.0.apk)**. Its SHA-256 is in `SHA256SUMS` on the same release.
+1. Open the [latest release](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.7.1) and install the single APK: **[`Multi-Android-0.7.1.apk`](https://github.com/cameleonnbss/Multi-Android/releases/download/v0.7.1/Multi-Android-0.7.1.apk)**. Its SHA-256 is in `SHA256SUMS` on the same release.
 2. Required: Android 12 or newer on an arm64 phone.
 3. Open **Multi-Android**, read the permission explanations and allow notifications and storage.
 4. Pick a platform on the home screen, open the module or tap **Download** for a firmware, then tap **Launch** when the file is ready.
