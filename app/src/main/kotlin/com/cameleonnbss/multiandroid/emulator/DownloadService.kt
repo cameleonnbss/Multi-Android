@@ -67,6 +67,19 @@ object DownloadCenter {
     }
 }
 
+/** Cleans a file name for storage: no path separators, no traversal names and a bounded length. */
+fun sanitizeFileName(name: String): String {
+    val base = name.substringAfterLast('/').substringAfterLast('\\').trim()
+    var cleaned = base.replace(Regex("[^A-Za-z0-9._()+-]"), "_").trim('.')
+    if (cleaned.isEmpty()) return "firmware.bin"
+    if (cleaned.length > 180) {
+        val dot = cleaned.lastIndexOf('.')
+        val ext = if (dot > 0 && cleaned.length - dot <= 12) cleaned.substring(dot) else ""
+        cleaned = cleaned.substring(0, 180 - ext.length) + ext
+    }
+    return cleaned
+}
+
 class DownloadService : Service() {
 
     companion object {
@@ -98,7 +111,11 @@ class DownloadService : Service() {
                 putExtra(EXTRA_SHA, item.sha256)
                 putExtra(EXTRA_SOURCE, item.sourceName)
             }
-            ctx.startForegroundService(i)
+            try {
+                ctx.startForegroundService(i)
+            } catch (_: Exception) {
+                ctx.startService(i)
+            }
         }
 
         fun send(ctx: Context, action: String, id: String) {
@@ -208,12 +225,6 @@ class DownloadService : Service() {
         }
         ensureWorker()
         return START_NOT_STICKY
-    }
-
-    private fun sanitizeFileName(name: String): String {
-        val base = name.substringAfterLast('/').substringAfterLast('\\').trim()
-        val cleaned = base.replace(Regex("[^A-Za-z0-9._()+-]"), "_")
-        return cleaned.ifBlank { "firmware.bin" }
     }
 
     // ---------- worker ----------
