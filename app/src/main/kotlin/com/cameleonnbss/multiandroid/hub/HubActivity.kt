@@ -269,7 +269,7 @@ private fun App(c: Context) {
             toast = verdict.reason(lang).ifBlank { if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible." }
             return
         }
-        if (Build.VERSION.SDK_INT >= 28 && !Environment.isExternalStorageManager()) {
+        if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
             pendingStorage = item
             return
         }
