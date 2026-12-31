@@ -22,6 +22,8 @@ import com.cameleonnbss.multiandroid.shared.State
 @android.annotation.SuppressLint("ViewConstructor")
 class TermView(c: Context) : View(c) {
     var session: Session? = null; var ctrl = false; var alt = false; var used: () -> Unit = {}
+    var onLine: (String) -> Unit = {}
+    private val line = StringBuilder()
     private val d = resources.displayMetrics.density; private val p = Paint(1).apply { typeface = Typeface.MONOSPACE; textSize = 13 * d }; private val b = Paint(); private var cw = p.measureText("M"); private var ch = p.fontSpacing; private var up = -p.ascent(); private var back = 0; private val pad = 10 * d
     init { isFocusable = true; isFocusableInTouchMode = true }
     fun size(sp: Float) { p.textSize = sp * d; cw = p.measureText("M"); ch = p.fontSpacing; up = -p.ascent(); fit(); invalidate() }
@@ -33,7 +35,21 @@ class TermView(c: Context) : View(c) {
         while (x < row.ch.size && x < t.cols) { val g = row.ch[x]; val k = row.look[x].toInt(); val wide = if (Term.width(g) == 2) 2 else 1; var f = if (row.fg[x] < 0) FORE else Term.rgb(row.fg[x]) or (255 shl 24); var h = if (row.bg[x] < 0) BACK else Term.rgb(row.bg[x]) or (255 shl 24); if (k and Term.SWAP != 0) { val z = f; f = h; h = z }; val here = back == 0 && t.shown && r == t.y && x == t.x; if (here) { h = MARK; f = BACK }
             if (h != BACK) { b.color = h; c.drawRect(pad + x * cw, y, pad + (x + wide) * cw + .5f, y + ch, b) }; if (g > 32) { p.color = f; p.alpha = if (k and Term.DIM != 0) 150 else 255; p.isFakeBoldText = k and Term.BOLD != 0; p.textSkewX = if (k and Term.ITALIC != 0) -.2f else 0f; p.isUnderlineText = k and Term.UNDER != 0; c.drawText(String(Character.toChars(g)), pad + x * cw, y + up, p) }; x += wide } } } }
 
-    fun send(s: String) { back = 0; session?.write(s) }
+    fun send(s: String) { back = 0
+        if (s.isNotEmpty() && s[0] == '\u001b') line.clear()
+        if (s.isNotEmpty() && s[0] != '\u001b') {
+            for (k in s) {
+                when {
+                    k == '\r' || k == '\n' -> { val cmd = line.toString().trim(); line.clear(); if (cmd.isNotEmpty()) onLine(cmd) }
+                    k == '\u007f' || k == '\b' -> if (line.isNotEmpty()) line.deleteCharAt(line.length - 1)
+                    k == '\u0003' || k == '\u0004' -> line.clear()
+                    k == '\t' -> {}
+                    k.code >= 32 -> line.append(k)
+                    else -> {}
+                }
+            }
+        }
+        session?.write(s) }
     /** Letters from any keyboard, with the row's Ctrl and Alt. */
     fun typed(s: String) { if (s.isEmpty()) return; var o = s.replace("\n", "\r"); if (ctrl && o.length == 1) { val c = o[0].uppercaseChar(); if (c in '@'..'_') o = (c.code and 31).toChar().toString() else if (c == ' ') o = "\u0000" }; if (alt) o = "\u001b$o"; if (ctrl || alt) { ctrl = false; alt = false; used() }; send(o) }
     fun arrow(k: Char) = send((if (session?.term?.appKeys == true) "\u001bO" else "\u001b[") + k)
