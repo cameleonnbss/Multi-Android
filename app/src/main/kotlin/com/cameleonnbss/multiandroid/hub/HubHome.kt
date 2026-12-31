@@ -135,7 +135,7 @@ internal fun HomeScreen(
 internal fun platformVerdict(p: PlatformInfo, phone: Phone): Verdict = when (p.id) {
     "harmony" -> Compat.harmony(phone)
     "ios" -> Compat.idroid(phone)
-    "android" -> Compat.firmwareCatalogue(phone)
+    "android" -> Compat.aemulator(phone)
     "linux" -> Compat.linux(phone)
     else -> Compat.windowsApps(phone)
 }

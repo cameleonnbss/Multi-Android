@@ -202,14 +202,20 @@ object Compat {
 
     // ---- AEmulator ----
     fun aemulator(p: Phone): Verdict {
-        val needsFr = "Android 8+, arm64. AEmulator (GPL-3.0) démarre de vraies images Android 2.3 à 17 (ZIP de recovery, Odin tar.md5, image d'usine, GSI/system.img)."
-        val needsEn = "Android 8+, arm64. AEmulator (GPL-3.0) boots real Android 2.3 to 17 images (recovery ZIP, Odin tar.md5, factory image, GSI/system.img)."
+        val needsFr = "Android 12+, arm64, GPU Adreno ou Mali/Immortalis, espace libre pour les images. AEmulator (GPL-3.0) démarre de vraies images Android 2.3 à 17 (ZIP de recovery, Odin tar.md5, image d'usine, GSI/system.img)."
+        val needsEn = "Android 12+, arm64, Adreno or Mali/Immortalis GPU, free space for images. AEmulator (GPL-3.0) boots real Android 2.3 to 17 images (recovery ZIP, Odin tar.md5, factory image, GSI/system.img)."
         return when {
             !p.arm64 -> v(Support.UNSUPPORTED, "arm64 requis.", "arm64 required.", needsFr, needsEn)
             p.sdk < 26 -> v(Support.UNSUPPORTED, "Android 8 requis.", "Android 8 required.", needsFr, needsEn)
+            p.kind !in listOf("adreno", "mali") -> v(Support.UNSUPPORTED,
+                "GPU ${gpuName(p)} non pris en charge (Adreno ou Mali/Immortalis requis).",
+                "GPU ${gpuName(p)} not supported (Adreno or Mali/Immortalis required).", needsFr, needsEn)
+            p.freeGb < 3 -> v(Support.MAY_WORK,
+                "Moins de 3 Go libres : les images demandent de l'espace.",
+                "Less than 3 GB free: images need space.", needsFr, needsEn)
             else -> v(Support.WORKS,
-                "Émulateur open source : compatible avec ce téléphone arm64.",
-                "Open-source emulator: compatible with this arm64 phone.", needsFr, needsEn)
+                "Émulateur open source : compatible avec ce téléphone arm64 (GPU ${p.gpu}).",
+                "Open-source emulator: compatible with this arm64 phone (GPU ${p.gpu}).", needsFr, needsEn)
         }
     }
 
