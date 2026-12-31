@@ -199,7 +199,7 @@ fun LicensesScreen(c: Context, fr: Boolean, onBack: () -> Unit) {
                 Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Brand.AccentSoft, modifier = Modifier.padding(top = 6.dp))
             }
             items(group.list, key = { "p-$gi-" + it.name }) { part ->
-                val key = "p-$gi-" + it.name
+                val key = "p-$gi-" + part.name
                 val expanded = openKey == key
                 val body by produceState<List<String>>(emptyList(), key) {
                     if (expanded) value = withContext(Dispatchers.IO) { Licences.flow(readAsset(c, "licenses/" + part.file)) }
