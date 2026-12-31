@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cameleonnbss.multiandroid.R
+import com.cameleonnbss.multiandroid.Store
 import com.cameleonnbss.multiandroid.emulator.CatalogueStore
 import com.cameleonnbss.multiandroid.emulator.Compat as ECompat
 import com.cameleonnbss.multiandroid.emulator.CompatLevel
@@ -67,6 +68,8 @@ import com.cameleonnbss.multiandroid.emulator.FirmwareItem
 import com.cameleonnbss.multiandroid.emulator.Source
 import com.cameleonnbss.multiandroid.emulator.SourceScreen
 import com.cameleonnbss.multiandroid.emulator.TaskStatus
+import com.cameleonnbss.multiandroid.shared.Release
+import com.cameleonnbss.multiandroid.shared.Settings as AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -216,6 +219,27 @@ private fun App(c: Context) {
         }
     }
 
+    // ---- updates of the app (UpdateCenter.kt) ----
+    var startupUpdate by remember { mutableStateOf<List<Release>?>(null) }
+    var allowInstall by remember { mutableStateOf(false) }
+    val unknownSourcesLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val f = UpdateCenter.ready
+        if (f != null && UpdateCenter.canInstall(c)) {
+            if (UpdateCenter.install(c, f)) { UpdateCenter.consume(); startupUpdate = null } else UpdateCenter.failInstall()
+        }
+        allowInstall = false
+    }
+    fun installReady() {
+        val f = UpdateCenter.ready ?: return
+        if (UpdateCenter.canInstall(c)) {
+            if (UpdateCenter.install(c, f)) { UpdateCenter.consume(); startupUpdate = null } else UpdateCenter.failInstall()
+        } else allowInstall = true
+    }
+    fun askUnknownSources() {
+        try { unknownSourcesLauncher.launch(UpdateCenter.unknownSourcesIntent(c)) }
+        catch (_: Throwable) { openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }
+    }
+
     fun askStorage() {
         val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
@@ -251,6 +275,18 @@ private fun App(c: Context) {
         }
         DownloadService.start(c, item)
         toast = if (fr) "Téléchargement démarré." else "Download started."
+    }
+
+    LaunchedEffect(onboarded) {
+        if (!onboarded) return@LaunchedEffect
+        if (!Store.app(c).on(AppSettings.CHECK)) return@LaunchedEffect
+        val list = UpdateCenter.check(c)
+        val r = list.firstOrNull()
+        if (r != null && Store.app(c)[AppSettings.LATER] != "${r.version}") startupUpdate = list
+    }
+
+    LaunchedEffect(UpdateCenter.ready) {
+        if (UpdateCenter.ready != null) installReady()
     }
 
     LaunchedEffect(Unit) {
@@ -340,6 +376,7 @@ private fun App(c: Context) {
                         c = c, fr = fr, onBack = { pop() },
                         onPermissions = { forcePermissions = true },
                         onLicenses = { push(Screen.Licenses) },
+                        onInstall = { installReady() },
                     )
                     is Screen.Engine -> {
                         val info = PLATFORMS.firstOrNull { it.id == screen.platformId }
@@ -368,6 +405,26 @@ private fun App(c: Context) {
             val message = toast
             if (message != null && !message.isBlank()) {
                 BoxedToast(message)
+            }
+
+            val update = startupUpdate
+            if (update != null && update.isNotEmpty() && onboarded && !forcePermissions) {
+                AppUpdateDialog(update, fr, onInstall = { installReady() }) { startupUpdate = null }
+            }
+
+            if (allowInstall) {
+                AlertDialog(
+                    onDismissRequest = { allowInstall = false },
+                    title = { Text(if (fr) "Installer la mise à jour" else "Install the update") },
+                    text = {
+                        Text(
+                            if (fr) "Pour installer la nouvelle version, autorisez Multi-Android à installer des applications. Android ouvre ensuite son installateur : la mise à jour remplace l'application existante et conserve vos réglages."
+                            else "To install the new version, allow Multi-Android to install apps. Android then opens its installer: the update replaces the current app and keeps your settings."
+                        )
+                    },
+                    confirmButton = { Button(onClick = { askUnknownSources() }) { Text(if (fr) "Autoriser" else "Allow") } },
+                    dismissButton = { TextButton(onClick = { allowInstall = false }) { Text(if (fr) "Annuler" else "Cancel") } },
+                )
             }
 
             val storageItem = pendingStorage

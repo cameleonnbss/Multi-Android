@@ -84,6 +84,7 @@ fun AboutScreen(
     onBack: () -> Unit,
     onPermissions: () -> Unit,
     onLicenses: () -> Unit,
+    onInstall: () -> Unit,
 ) {
     val version = remember {
         runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull() ?: "0.6.0"
@@ -117,6 +118,7 @@ fun AboutScreen(
                 }
             }
         }
+        item { UpdateSection(fr = fr, onInstall = onInstall) }
         item {
             Text(if (fr) "Moteurs intégrés" else "Built-in engines", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Brand.Text)
         }
