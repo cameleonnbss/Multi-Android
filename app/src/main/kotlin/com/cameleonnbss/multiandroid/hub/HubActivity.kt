@@ -308,6 +308,7 @@ private fun App(c: Context) {
                                 onSource = { push(Screen.Source(it)) },
                                 onDownloads = { push(Screen.Downloads) },
                                 onDownload = { startDownload(it) },
+                                onToast = { toast = it },
                                 onLaunchTask = { _, task -> push(Screen.Engine(info.id, task.id)) },
                                 onOpenEngine = { push(Screen.Engine(info.id)) },
                                 onOpenHarmony = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
@@ -338,16 +339,20 @@ private fun App(c: Context) {
                         if (info == null) {
                             LaunchedEffect(Unit) { pop() }
                         } else {
-                            val task = screen.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
-                            EngineScreen(
-                                platformId = info.id, fr = fr, accent = info.accent,
-                                blocked = platformVerdict(info, phone).support == Support.UNSUPPORTED,
-                                autoImportUri = task?.savedUri, autoImportName = task?.fileName,
-                                autoImportKey = screen.taskId ?: "",
-                                onBack = { pop() },
-                                onOpenHarmony = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
-                                onToast = { toast = it },
-                            )
+                            if (info.id == "harmony") {
+                                HarmonyModuleScreen(fr = fr, accent = info.accent, onBack = { pop() }, onToast = { toast = it })
+                            } else {
+                                val task = screen.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
+                                EngineScreen(
+                                    platformId = info.id, fr = fr, accent = info.accent,
+                                    blocked = platformVerdict(info, phone).support == Support.UNSUPPORTED,
+                                    autoImportUri = task?.savedUri, autoImportName = task?.fileName,
+                                    autoImportKey = screen.taskId ?: "",
+                                    onBack = { pop() },
+                                    onOpenHarmony = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
+                                    onToast = { toast = it },
+                                )
+                            }
                         }
                     }
                 }
@@ -421,8 +426,8 @@ private fun PermissionScreen(
         ) {
             Text("Multi-Android", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Brand.Accent)
             Text(
-                if (fr) "Bienvenue. Tout se passe dans Multi-Android. Deux autorisations suffisent pour télécharger et importer les firmwares dans les modules intégrés."
-                else "Welcome. Everything happens inside Multi-Android. Two permissions are enough to download firmwares and import them into the built-in modules.",
+                if (fr) "Bienvenue. Tout se passe dans Multi-Android. Autorisez les notifications et le stockage maintenant, ou plus tard au moment où ils servent."
+                else "Welcome. Everything happens inside Multi-Android. Allow notifications and storage now, or later when they are needed.",
                 color = Brand.Muted, fontSize = 14.sp,
             )
             PermissionCard(
@@ -438,13 +443,13 @@ private fun PermissionScreen(
                 granted = storage, fr = fr, onAsk = onAskStorage,
             )
             Spacer(Modifier.height(4.dp))
-            Button(onClick = onDone, enabled = canStart, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                 Text(if (fr) "Commencer" else "Get started")
             }
             if (!canStart) {
                 Text(
-                    if (fr) "Autorisez les notifications et le stockage pour continuer."
-                    else "Allow notifications and storage to continue.",
+                    if (fr) "Vous pouvez continuer et autoriser ces accès plus tard, quand un téléchargement les demande."
+                    else "You can continue and allow these later, when a download asks for them.",
                     color = Brand.Muted, fontSize = 12.sp,
                 )
             }
@@ -608,6 +613,7 @@ private fun PlatformScreen(
     onDownloads: () -> Unit,
     onDownload: (FirmwareItem) -> Unit,
     onLaunchTask: (FirmwareItem, DownloadTask) -> Unit,
+    onToast: (String) -> Unit,
     onOpenEngine: () -> Unit,
     onOpenHarmony: () -> Boolean,
 ) {
@@ -710,6 +716,7 @@ private fun PlatformScreen(
                     val engLabel = when (info.id) {
                         "windows" -> verdict.label
                         "linux" -> Compat.linux(phone).label
+                        "harmony" -> verdict.label
                         else -> if (eng.ready) "Compatible" else "En développement"
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -734,6 +741,12 @@ private fun PlatformScreen(
                         Text(if (fr) "Téléchargement bloqué : Incompatible." else "Download blocked: Incompatible.", color = Color(0xFFF87171), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
+            }
+        }
+
+        if (info.id == "harmony") {
+            item {
+                HarmonyOfferPanel(fr = fr, phone = phone, onToast = onToast)
             }
         }
 
@@ -774,7 +787,7 @@ private fun PlatformScreen(
             }
         }
 
-        if (sources.any { it.items.isNotEmpty() } || entries?.isNotEmpty() == true) {
+        if (info.id != "harmony" && (sources.any { it.items.isNotEmpty() } || entries?.isNotEmpty() == true)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (fr) "Firmwares téléchargeables" else "Downloadable firmwares", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9), modifier = Modifier.weight(1f))

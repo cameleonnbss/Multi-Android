@@ -27,33 +27,43 @@ import kotlinx.coroutines.*
 /** A new container, on pages of its own, one question on each: where its system comes from, which one, what it is called, and at last whether all is right. `from`: a container to copy. */
 @Composable fun CreatePage(from: Device?, back: () -> Unit, made: (Job) -> Unit) {
     val l = LocalLive.current; val c = LocalContext.current; val home = androidx.activity.compose.LocalActivity.current as? Home; val scope = rememberCoroutineScope()
+    val fr = java.util.Locale.getDefault().language == "fr"
+    val phone = remember { com.cameleonnbss.multiandroid.hub.Phone.of(c) }
+    val compat = remember(phone) { com.cameleonnbss.multiandroid.hub.Compat.harmony(phone) }
+    val blocked = compat.support == com.cameleonnbss.multiandroid.hub.Support.UNSUPPORTED
     var way by rememberSaveable { mutableStateOf(if (from != null) "share" else "net") }; var offer by rememberSaveable { mutableStateOf(Firmware.offers.first().id) }; var url by rememberSaveable { mutableStateOf("") }; var name by rememberSaveable { mutableStateOf("") }
     var src by rememberSaveable { mutableStateOf(from?.id ?: l.devices.firstOrNull()?.id ?: "") }; var data by rememberSaveable { mutableStateOf(from != null) }
     var file by remember { mutableStateOf<Firm?>(null) }; var wrong by remember { mutableStateOf<String?>(null) }; var reading by remember { mutableStateOf(false) }; var mobile by remember { mutableStateOf(false) }
     val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u: Uri? -> if (u != null) { reading = true; wrong = null; file = null; scope.launch { try { file = withContext(Dispatchers.IO) { val f = Firm(Installer.name(c, u), uri = u); Firm(f.name, uri = u, pack = Firmware.look(f.source(c, { false }) { })) } } catch (e: Exception) { wrong = e.message ?: "$e" }; reading = false } } }
-    val net = Firmware.offers.firstOrNull { it.id == offer }; val source = l.device(src)
+    val shownOffers = Firmware.offers.filter { !blocked && (l.free == 0L || l.free > Firmware.room(it.kind).first) }
+    val net = shownOffers.firstOrNull { it.id == offer }
+    val urlOffer = Firmware.offers.firstOrNull { url.isNotBlank() && it.url == url.trim() }
+    val source = l.device(src)
     // what the choice comes to: the kind, a name to offer, the room it takes while it is made and afterwards; null: something is still missing
-    val pc = when (way) { "net" -> net?.kind == "pc"; "file" -> file?.pack?.offer?.kind == "pc"; else -> source?.pc == true }
+    val pc = when (way) { "net" -> (net ?: urlOffer)?.kind == "pc"; "file" -> file?.pack?.offer?.kind == "pc"; else -> source?.pc == true }
     val hint = when (way) { "net" -> net?.name ?: "HarmonyOS"; "file" -> file?.pack?.let { it.offer?.name ?: it.model.substringBefore(';') }?.ifEmpty { null } ?: "HarmonyOS"; else -> if (data) l.t(R.string.copy_of, source?.name) else source?.conf?.get(Fleet.MODEL)?.ifEmpty { null } ?: "HarmonyOS" }.let { h -> var n = h; var i = 2; while (l.devices.any { it.name == n }) n = "$h ${i++}"; n }
     val size by produceState(0L, way, src, data) { value = if (way == "share" && data) withContext(Dispatchers.IO) { Installer.size(c, java.io.File(Store.root(c, src), "data")) } else 0L }
     val room = if (way == "share") (size + (400L shl 20)) to (size + (100L shl 20)) else if (way == "net" && net == null) Firmware.room("pc") else if (way == "file" && file == null) null else Firmware.room(if (pc) "pc" else "phone")
-    val enough = room == null || l.free == 0L || l.free > room.first; val ready = enough && when (way) { "net" -> net != null || NetSource.good(url); "file" -> file != null; else -> source != null && !(data && l.on(src)) }
-    fun go() { val n = name.trim().ifEmpty { hint }; if (way != "share") home?.ask(Manifest.permission.POST_NOTIFICATIONS); made(when (way) { "net" -> Installer.install(c, Firm(n, url = net?.url ?: url), n, net?.kind ?: "phone", l.say); "file" -> Installer.install(c, file!!, n, file!!.pack?.offer?.kind ?: "phone", l.say); else -> Installer.create(c, source!!, n, data, l.say) }) }
+    val enough = room == null || l.free == 0L || l.free > room.first; val ready = !blocked && enough && when (way) { "net" -> net != null || (NetSource.good(url) && (urlOffer == null || !blocked)); "file" -> file != null; else -> source != null && !(data && l.on(src)) }
+    fun go() { if (blocked) return; val n = name.trim().ifEmpty { hint }; if (way != "share") home?.ask(Manifest.permission.POST_NOTIFICATIONS); made(when (way) { "net" -> Installer.install(c, Firm(n, url = net?.url ?: url), n, net?.kind ?: urlOffer?.kind ?: "phone", l.say); "file" -> Installer.install(c, file!!, n, file!!.pack?.offer?.kind ?: "phone", l.say); else -> Installer.create(c, source!!, n, data, l.say) }) }
     if (mobile) Sure(t(R.string.download_over_mobile_data), t(R.string.about_will_be_used_wi, net?.let { Meter.size(it.size) } ?: "7–12 GB"), t(R.string.download), close = { mobile = false }) { go() }
 
     // one question at a time
     val steps = if (way == "share") listOf("way", "source", "contents", "name", "check") else listOf("way", way, "name", "check"); var step by rememberSaveable { mutableIntStateOf(if (from != null) 2 else 0) }; val at = steps[step.coerceIn(steps.indices)]
     val before = { if (step > 0) step-- else back() }; BackHandler(step > 0) { step-- }; val keyboard = LocalSoftwareKeyboardController.current
-    val next = when (at) { "net" -> net != null || NetSource.good(url); "file" -> file != null; "source" -> source != null; "contents" -> !(data && l.on(src)); "check" -> ready; else -> true }
+    val next = when (at) { "way" -> !blocked; "net" -> !blocked && (net != null || NetSource.good(url)); "file" -> !blocked && file != null; "source" -> !blocked && source != null; "contents" -> !blocked && !(data && l.on(src)); "check" -> ready; else -> true }
     fun forward() { keyboard?.hide(); if (at != "check") step++ else { val m = c.getSystemService(android.net.ConnectivityManager::class.java); if (way == "net" && m.isActiveNetworkMetered) mobile = true else go() } }
     Steps(step, steps.size, { back() }, if (step > 0) ({ before() }) else null, next = { h -> Onward(if (at != "check") t(R.string.next) else if (!enough) t(R.string.not_enough_space) else t(R.string.create), h, if (at == "check" && enough) (if (way == "net") R.drawable.ic_download else R.drawable.ic_add) else null, next) { forward() } }) { i ->
             when (steps[i.coerceIn(steps.indices)]) {
-                "way" -> Question(R.drawable.ic_layers, t(R.string.where_does_the_system_come), t(R.string.a_container_is_one_harmonyos)) { Group {
-                    pick(R.drawable.ic_download, l.t(R.string.download_from_huawei), l.t(R.string.the_official_package_from_huaweis), way == "net") { way = "net" }
-                    pick(R.drawable.ic_upload_file, l.t(R.string.a_saved_firmware), l.t(R.string.choose_its_zip_file), way == "file") { way = "file" }
-                    if (l.devices.isNotEmpty()) pick(R.drawable.ic_content_copy, l.t(R.string.from_a_container), l.t(R.string.shares_its_system_or_copies), way == "share") { way = "share" } } }
+                "way" -> Question(R.drawable.ic_layers, t(R.string.where_does_the_system_come), t(R.string.a_container_is_one_harmonyos)) {
+                    if (blocked) Notice(R.drawable.ic_error, if (fr) "Incompatible avec ce téléphone : " + compat.lineFr else "Incompatible with this phone: " + compat.lineEn, true)
+                    Group {
+                    pick(R.drawable.ic_download, l.t(R.string.download_from_huawei), l.t(R.string.the_official_package_from_huaweis), way == "net") { if (!blocked) way = "net" }
+                    pick(R.drawable.ic_upload_file, l.t(R.string.a_saved_firmware), l.t(R.string.choose_its_zip_file), way == "file") { if (!blocked) way = "file" }
+                    if (l.devices.isNotEmpty()) pick(R.drawable.ic_content_copy, l.t(R.string.from_a_container), l.t(R.string.shares_its_system_or_copies), way == "share") { if (!blocked) way = "share" } } }
                 "net" -> Question(R.drawable.ic_download, t(R.string.which_harmonyos), t(R.string.a_phones_fits_this_screen)) {
-                    Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) { for (o in Firmware.offers) OfferCard(o, o.id == offer, Modifier.weight(1f).fillMaxHeight()) { offer = o.id } }
+                    if (blocked) Notice(R.drawable.ic_error, if (fr) "Incompatible avec ce téléphone : " + compat.lineFr else "Incompatible with this phone: " + compat.lineEn, true)
+                    if (shownOffers.isNotEmpty()) Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) { for (o in shownOffers) OfferCard(o, o.id == offer, Modifier.weight(1f).fillMaxHeight()) { offer = o.id } }
                     Group { pick(R.drawable.ic_lan, l.t(R.string.another_address), l.t(R.string.a_full_package_on_a), net == null) { offer = "" } }
                     if (net == null) { val bad = url.isNotEmpty() && !NetSource.good(url); OutlinedTextField(url, { url = it.trim() }, Modifier.fillMaxWidth(), label = { Text("URL") }, placeholder = { Text("https://…/update_full_base.zip") }, isError = bad, supportingText = if (bad) { { Text(t(R.string.only_addresses_of_huaweis_servers)) } } else null, shape = MaterialTheme.shapes.large, maxLines = 4) } }
                 "file" -> Question(R.drawable.ic_upload_file, t(R.string.choose_the_zip), t(R.string.the_full_package_update_full)) { val f = file
