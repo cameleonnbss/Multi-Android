@@ -6,7 +6,6 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import com.cameleonnbss.multiandroid.emulator.formatBytes
-import com.cameleonnbss.multiandroid.idroid.IdroidBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -44,7 +43,7 @@ object IosDevices {
     fun of(model: String?): IosAppleDevice? = listed.firstOrNull { it.model.equals(model, true) }
 }
 
-/** Live state of the iDroid runtime, read through the module bridge. */
+/** Live state of the iDroid runtime, read from iDroid's files and processes. */
 data class IosStatus(
     val deviceModel: String = "iPhone14,7",
     val deviceName: String = "iPhone 14",
@@ -71,67 +70,75 @@ data class IosStatus(
 }
 
 object IosRuntime {
+    private const val PAUSE_ACTION = "com.cameleonnbss.multiandroid.idroid.download.PAUSE"
+    private val GUEST_PROGRAMS = setOf(
+        "libikernel.so", "libgpuhost.so", "libreims_vgpu_compile.so", "libidroidrelay.so", "libfwprep.so",
+    )
+
     fun status(c: Context): IosStatus {
-        val raw = runCatching { IdroidBridge.status(c) }.getOrNull()
-        if (raw != null) {
-            val map = raw.lineSequence().mapNotNull { line ->
-                val cut = line.indexOf('=')
-                if (cut <= 0) null else line.substring(0, cut) to line.substring(cut + 1)
-            }.toMap()
-            val fallback = IosStatus()
-            return IosStatus(
-                deviceModel = map["device"].orEmpty().ifBlank { fallback.deviceModel },
-                deviceName = map["deviceName"].orEmpty().ifBlank { IosDevices.of(map["device"])?.name ?: fallback.deviceName },
-                system = map["system"].orEmpty().ifBlank { fallback.system },
-                installed = map["installed"] == "true",
-                running = map["running"] == "true",
-                downloading = map["downloading"] == "true",
-                installing = map["installing"] == "true",
-                local = map["local"] == "true",
-                installPhase = map["installPhase"].orEmpty().ifBlank { "IDLE" },
-                installDone = map["installDone"]?.toLongOrNull() ?: 0L,
-                installTotal = map["installTotal"]?.toLongOrNull() ?: 0L,
-                installError = map["installError"].orEmpty(),
-                downloadPhase = map["downloadPhase"].orEmpty().ifBlank { "IDLE" },
-                downloadDone = map["downloadDone"]?.toLongOrNull() ?: 0L,
-                downloadTotal = map["downloadTotal"]?.toLongOrNull() ?: 0L,
-                downloadError = map["downloadError"].orEmpty(),
-                downloadNoSpace = map["downloadNoSpace"] == "true",
-            )
-        }
-        return fallbackStatus(c)
-    }
-
-    /** Stops download, installation and the guest. Returns an error message, or null on success. */
-    fun stop(c: Context): String? = runCatching { IdroidBridge.stop(c) }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
-
-    /** Used only if the bridge is not available: reads iDroid's files and processes directly. */
-    private fun fallbackStatus(c: Context): IosStatus {
         val home = File(c.filesDir, "idroid")
         val model = runCatching { File(home, "device").readText().trim() }.getOrNull()?.takeIf { it.isNotBlank() } ?: "iPhone14,7"
         val device = IosDevices.of(model)
         val deviceHome = device?.subdir?.let { File(home, it) } ?: home
         val installed = File(deviceHome, "root/sbin/launchd").exists()
-        val running = runCatching {
-            val uid = android.os.Process.myUid()
-            val self = android.os.Process.myPid()
-            (File("/proc").list() ?: emptyArray()).any { p ->
-                if (!p[0].isDigit()) return@any false
-                val pid = p.toIntOrNull() ?: return@any false
-                if (pid == self) return@any false
-                val stat = runCatching { android.system.Os.stat("/proc/$p") }.getOrNull() ?: return@any false
-                if (stat.st_uid != uid) return@any false
-                val exe = runCatching { android.system.Os.readlink("/proc/$p/exe") }.getOrNull() ?: return@any false
-                exe.endsWith("/libikernel.so")
-            }
-        }.getOrDefault(false)
+        val staging = File(deviceHome, "root.new").isDirectory
+        val running = runCatching { ownProcesses().any { it.second.endsWith("/libikernel.so") } }.getOrDefault(false)
+        val installing = !installed && staging
         return IosStatus(
             deviceModel = model,
             deviceName = device?.name ?: model,
             system = device?.system ?: "iOS",
             installed = installed,
             running = running,
+            installing = installing,
+            local = installing,
+            installPhase = if (installing) "RUNNING" else "IDLE",
         )
+    }
+
+    /** Lists this app's helper processes: pid and executable path. */
+    private fun ownProcesses(): List<Pair<Int, String>> {
+        val uid = android.os.Process.myUid()
+        val self = android.os.Process.myPid()
+        val out = ArrayList<Pair<Int, String>>()
+        for (name in File("/proc").list() ?: emptyArray()) {
+            if (name.isEmpty() || !name[0].isDigit()) continue
+            val pid = name.toIntOrNull() ?: continue
+            if (pid == self) continue
+            val stat = runCatching { android.system.Os.stat("/proc/$name") }.getOrNull() ?: continue
+            if (stat.st_uid != uid) continue
+            val exe = runCatching { android.system.Os.readlink("/proc/$name/exe") }.getOrNull() ?: continue
+            out.add(pid to exe)
+        }
+        return out
+    }
+
+    /** Asks iDroid's download/install service to pause, then ends its guest and GPU helper processes. */
+    fun stop(c: Context): String? {
+        return try {
+            runCatching {
+                val service = Class.forName("com.cameleonnbss.multiandroid.idroid.DownloadService")
+                val intent = android.content.Intent().setClassName(c.packageName, service.name).setAction(PAUSE_ACTION)
+                c.startService(intent)
+            }
+            val hosts = ArrayList<Int>()
+            for ((pid, exe) in ownProcesses()) {
+                val base = exe.substringAfterLast('/')
+                if (!GUEST_PROGRAMS.contains(base)) continue
+                if (base == "libgpuhost.so") hosts.add(pid) else android.os.Process.killProcess(pid)
+            }
+            if (hosts.isNotEmpty()) {
+                for (pid in hosts) runCatching { android.system.Os.kill(pid, android.system.OsConstants.SIGTERM) }
+                val deadline = SystemClock.uptimeMillis() + 3000
+                for (pid in hosts) {
+                    while (File("/proc/$pid").exists() && SystemClock.uptimeMillis() < deadline) Thread.sleep(50)
+                    if (File("/proc/$pid").exists()) android.os.Process.killProcess(pid)
+                }
+            }
+            null
+        } catch (e: Throwable) {
+            e.message ?: e.javaClass.simpleName
+        }
     }
 }
 
