@@ -133,9 +133,12 @@ class CompatTest {
         assertEquals(Support.UNSUPPORTED, Compat.windowsApps(gpuPhone("none", arm64 = false)).support)
         assertEquals(Support.UNSUPPORTED, Compat.windowsFull().support)
 
-        assertEquals(Support.WORKS, Compat.aemulator(gpuPhone("none", sdk = 26)).support)
-        assertEquals(Support.UNSUPPORTED, Compat.aemulator(gpuPhone("none", sdk = 25)).support)
-        assertEquals(Support.UNSUPPORTED, Compat.aemulator(gpuPhone("none", arm64 = false)).support)
+        assertEquals(Support.WORKS, Compat.aemulator(gpuPhone("adreno", sdk = 26)).support)
+        assertEquals(Support.WORKS, Compat.aemulator(gpuPhone("mali")).support)
+        assertEquals(Support.MAY_WORK, Compat.aemulator(gpuPhone("mali", freeGb = 2.9)).support)
+        assertEquals(Support.UNSUPPORTED, Compat.aemulator(gpuPhone("none")).support)
+        assertEquals(Support.UNSUPPORTED, Compat.aemulator(gpuPhone("adreno", sdk = 25)).support)
+        assertEquals(Support.UNSUPPORTED, Compat.aemulator(gpuPhone("adreno", arm64 = false)).support)
 
         assertEquals(Support.WORKS, Compat.firmwareCatalogue(gpuPhone("none", freeGb = 3.0)).support)
         assertEquals(Support.MAY_WORK, Compat.firmwareCatalogue(gpuPhone("none", freeGb = 2.9)).support)
