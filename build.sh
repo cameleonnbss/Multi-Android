@@ -14,4 +14,4 @@ python3 tools/windows_runtime.py
 python3 tools/aemu.py
 python3 tools/idroid.py
 rm -rf build/gradle/app/outputs/apk build/gradle/app/intermediates/incremental/package$T # Gradle otherwise puts changed parts into the old file and leaves holes of many megabytes
-./gradlew --console=plain -q :shared:jvmTest :app:assemble$T; cp build/gradle/app/outputs/apk/$V/app-$V.apk build/multi-android.apk; ls -la build/multi-android.apk
+./gradlew --console=plain -q :shared:jvmTest :app:testDebugUnitTest :app:assemble$T; cp build/gradle/app/outputs/apk/$V/app-$V.apk build/multi-android.apk; ls -la build/multi-android.apk

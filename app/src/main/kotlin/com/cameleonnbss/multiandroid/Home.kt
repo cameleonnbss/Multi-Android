@@ -20,12 +20,24 @@ import kotlinx.coroutines.*
 /** Multi-Android's own pages. They have a process of their own, so that neither side can take the other down. */
 class Home : ComponentActivity() {
     private lateinit var live: Live
+    private data class InstallRequest(val name: String, val kind: String, val url: String?, val uri: String?)
+    private var installReq by mutableStateOf<InstallRequest?>(null)
+    private fun readInstall(i: android.content.Intent) {
+        val url = i.getStringExtra(com.cameleonnbss.multiandroid.hub.HarmonyLaunch.EXTRA_URL)
+        val uri = i.getStringExtra(com.cameleonnbss.multiandroid.hub.HarmonyLaunch.EXTRA_URI)
+        if (url.isNullOrBlank() && uri.isNullOrBlank()) return
+        val name = i.getStringExtra(com.cameleonnbss.multiandroid.hub.HarmonyLaunch.EXTRA_NAME)?.takeIf { it.isNotBlank() } ?: "HarmonyOS"
+        val kind = i.getStringExtra(com.cameleonnbss.multiandroid.hub.HarmonyLaunch.EXTRA_KIND)?.takeIf { it == "pc" || it == "phone" } ?: "phone"
+        installReq = InstallRequest(name, kind, url?.takeIf { it.isNotBlank() }, uri?.takeIf { it.isNotBlank() })
+        i.removeExtra(com.cameleonnbss.multiandroid.hub.HarmonyLaunch.EXTRA_URL)
+        i.removeExtra(com.cameleonnbss.multiandroid.hub.HarmonyLaunch.EXTRA_URI)
+    }
     override fun onCreate(saved: Bundle?) {
-        super.onCreate(saved); enableEdgeToEdge(); live = live(this); Installer.ready(this); Installer.tidy(this); page(intent)
+        super.onCreate(saved); enableEdgeToEdge(); live = live(this); Installer.ready(this); Installer.tidy(this); page(intent); readInstall(intent)
         if (saved == null) lifecycleStart()
         setContent { Theme { CompositionLocalProvider(LocalLive provides live) { androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Pages() } } } }
     }
-    override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); page(i) }
+    override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); page(i); readInstall(i) }
     /** From the notification: to the work that goes on. */
     private var wanted by mutableStateOf<String?>(null); private fun page(i: android.content.Intent) { if (i.getStringExtra("page") == "jobs") { i.removeExtra("page"); wanted = Installer.jobs.firstOrNull { it.big }?.let { "job/${it.number}" } }; if (i.getStringExtra("page") == "update") { i.removeExtra("page"); if (live.updates.isNotEmpty()) live.news = true else MainScope().launch { live.check(true) } }; i.getStringExtra("route")?.takeIf { Regex("device/[a-z0-9-]+(/[a-z]+)?").matches(it) }?.let { i.removeExtra("route"); wanted = it } }
     /** Sees the window's touches before the pages do; true: they are not for the pages (Practice.kt). */
@@ -44,6 +56,20 @@ class Home : ComponentActivity() {
         // a route per page: "", "app", "device/ID", "device/ID/logs" ...
         val stack = rememberSaveable(saver = listSaver({ it.toList() }, { mutableStateListOf(*it.toTypedArray()) })) { mutableStateListOf(if (Store.app(this).on(Settings.SETUP)) "" else "setup") }; val hold = rememberSaveableStateHolder()
         val back = { if (stack.size > 1) { hold.removeState(stack.last()); stack.removeAt(stack.size - 1) } }; val open = { r: String -> if (stack.last() != r) stack.add(r) }
+        val req = installReq
+        LaunchedEffect(req) {
+            val r = req ?: return@LaunchedEffect
+            installReq = null
+            val context = this@Home
+            val job = runCatching {
+                if (r.url != null) Installer.install(context, Firm(r.name, url = r.url), r.name, r.kind, live.say)
+                else Installer.install(context, Firm(r.name, uri = android.net.Uri.parse(r.uri!!)), r.name, r.kind, live.say)
+            }.getOrNull()
+            if (job != null) {
+                while (stack.size > 1) stack.removeAt(stack.size - 1)
+                open("job/${job.number}")
+            }
+        }
         var tab by rememberSaveable { mutableIntStateOf(0) }; LaunchedEffect(wanted) { wanted?.let { w -> wanted = null; while (stack.size > 1) stack.removeAt(stack.size - 1); val p = w.split('/'); if (p[0] == "device" && p.size > 2) open("device/${p[1]}"); open(w) } }
         if (live.news && stack[0] != "setup") UpdateDialog(live.updates) { live.news = false; Updates.quiet(this) }
         BackHandler(stack.size == 1 && tab == 1 && stack[0] == "") { tab = 0 }

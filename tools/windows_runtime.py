@@ -160,14 +160,18 @@ def main():
         elif deb == XKB_FROM:
             extract_deb(path, stage, ["usr/share/X11/xkb"])
         elif deb.startswith("lib"):
-            extract_deb(path, stage, ["usr/lib/aarch64-linux-gnu"])
+            # Debian bookworm keeps some libraries in /lib/aarch64-linux-gnu and others in
+            # /usr/lib/aarch64-linux-gnu (with /lib a symlink to /usr/lib on usrmerge systems).
+            # Both have to be collected: Xvfb needs libselinux, libaudit and libcap.
+            extract_deb(path, stage, ["usr/lib/aarch64-linux-gnu", "lib/aarch64-linux-gnu"])
         else:
             sys.exit("windows: no rule for " + deb)
     # Flatten the arm64 libraries into lib/ where the Winlator rootfs loader looks for them.
-    lib_src = os.path.join(stage, "usr/lib/aarch64-linux-gnu")
     lib_dst = os.path.join(stage, "lib")
-    if os.path.isdir(lib_src):
-        os.makedirs(lib_dst, exist_ok=True)
+    os.makedirs(lib_dst, exist_ok=True)
+    for lib_src in (os.path.join(stage, "usr/lib/aarch64-linux-gnu"), os.path.join(stage, "lib/aarch64-linux-gnu")):
+        if not os.path.isdir(lib_src):
+            continue
         for n in os.listdir(lib_src):
             src = os.path.join(lib_src, n)
             dst = os.path.join(lib_dst, n)
@@ -178,9 +182,9 @@ def main():
             else:
                 shutil.copy2(src, dst)
         shutil.rmtree(lib_src)
-        usr_lib = os.path.join(stage, "usr/lib")
-        if os.path.isdir(usr_lib) and not os.listdir(usr_lib):
-            os.rmdir(usr_lib)
+    usr_lib = os.path.join(stage, "usr/lib")
+    if os.path.isdir(usr_lib) and not os.listdir(usr_lib):
+        os.rmdir(usr_lib)
 
     overlay = os.path.join(OUT, "xserver.tar.gz")
     with tarfile.open(overlay, "w:gz") as tar:

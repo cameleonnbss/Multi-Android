@@ -23,12 +23,23 @@ data class Phone(
     val socText get() = listOf(socVendor, socModel).filter { it.isNotEmpty() && it != "unknown" }.joinToString(" ").ifEmpty { "—" }
 
     companion object {
-        fun of(c: Context): Phone {
+        /** Safe values when the phone cannot be read: the hub still opens. */
+        fun fallback() = Phone(
+            maker = Build.MANUFACTURER.orEmpty().ifBlank { "?" }, model = Build.MODEL.orEmpty().ifBlank { "?" },
+            socVendor = "", socModel = "", kernel = "", sdk = Build.VERSION.SDK_INT, release = Build.VERSION.RELEASE.orEmpty(),
+            ramGb = 0.0, freeGb = 0.0, mali = false, kgsl = false, powervr = false, xclipse = false,
+            pageKb = 0, gpu = "—", driver = "aucun nœud GPU pris en charge (/dev/mali0, /dev/kgsl-3d0)",
+            arm64 = try { Build.SUPPORTED_ABIS.any { it == "arm64-v8a" } } catch (_: Throwable) { true },
+        )
+
+        fun of(c: Context): Phone = try { read(c) } catch (_: Throwable) { fallback() }
+
+        private fun read(c: Context): Phone {
             fun exists(p: String) = try { File(p).exists() } catch (_: Throwable) { false }
             val kgsl = exists("/dev/kgsl-3d0")
             val mali = !kgsl && exists("/dev/mali0")
             val powervr = !kgsl && !mali && (exists("/dev/pvrsrvkm") || exists("/dev/pvr"))
-            val vendor = Build.SOC_MANUFACTURER.let {
+            val vendor = Build.SOC_MANUFACTURER.orEmpty().let {
                 when {
                     it.equals("QTI", true) || it.equals("Qualcomm", true) -> "Qualcomm"
                     it.equals("MTK", true) || it.equals("MediaTek", true) -> "MediaTek"
@@ -36,8 +47,8 @@ data class Phone(
                     else -> it
                 }
             }
-            val model = Build.SOC_MODEL.ifBlank { "" }
-            val hw = Build.HARDWARE.lowercase()
+            val model = Build.SOC_MODEL.orEmpty().ifBlank { "" }
+            val hw = Build.HARDWARE.orEmpty().lowercase()
             val socText = (vendor + " " + model).uppercase()
             val exynos = vendor.contains("Samsung", true) || model.uppercase().let { it.startsWith("S5E") || it.contains("EXYNOS") } ||
                 hw.contains("exynos") || hw.startsWith("s5e")
@@ -56,16 +67,16 @@ data class Phone(
                 xclipse -> "$gpu · Xclipse : pas de pilote Vulkan"
                 else -> "aucun nœud GPU pris en charge (/dev/mali0, /dev/kgsl-3d0)"
             }
-            val am = c.getSystemService(ActivityManager::class.java)
-            val mi = ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
-            val stat = StatFs(Environment.getDataDirectory().path)
-            val free = stat.availableBytes / 1e9
+            val mi = ActivityManager.MemoryInfo()
+            try { c.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mi) } catch (_: Throwable) { }
+            val free = try { StatFs(Environment.getDataDirectory().path).availableBytes / 1e9 } catch (_: Throwable) { 0.0 }
             val page = try { Os.sysconf(OsConstants._SC_PAGESIZE) / 1024 } catch (_: Throwable) { 0L }
+            val kernel = try { Os.uname().release.orEmpty() } catch (_: Throwable) { "" }
+            val arm64 = try { Build.SUPPORTED_ABIS.any { it == "arm64-v8a" } } catch (_: Throwable) { true }
             return Phone(
-                Build.MANUFACTURER.ifBlank { "?" }, Build.MODEL.ifBlank { "?" }, vendor, model,
-                Os.uname().release, Build.VERSION.SDK_INT, Build.VERSION.RELEASE,
-                mi.totalMem / 1e9, free, mali, kgsl, powervr, xclipse, page.toInt(), gpu, driver,
-                Build.SUPPORTED_ABIS.any { it == "arm64-v8a" },
+                Build.MANUFACTURER.orEmpty().ifBlank { "?" }, Build.MODEL.orEmpty().ifBlank { "?" }, vendor, model,
+                kernel, Build.VERSION.SDK_INT, Build.VERSION.RELEASE.orEmpty(),
+                mi.totalMem / 1e9, free, mali, kgsl, powervr, xclipse, page.toInt(), gpu, driver, arm64,
             )
         }
     }

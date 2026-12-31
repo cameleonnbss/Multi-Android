@@ -2,6 +2,7 @@ package com.cameleonnbss.multiandroid.hub
 
 import android.content.Context
 import android.system.Os
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tukaani.xz.XZInputStream
@@ -11,23 +12,102 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
 
+/** Disk use of the Linux module: the rootfs, the home folder and leftover temporary files. */
+data class LinuxDisk(
+    val rootfsBytes: Long,
+    val homeBytes: Long,
+    val tempBytes: Long,
+    val freeBytes: Long,
+    val totalBytes: Long,
+) {
+    val usedBytes: Long get() = rootfsBytes + homeBytes + tempBytes
+}
+
 /**
  * The Linux engine inside Multi-Android. proot (Termux package, GPL-2.0), Talloc and libandroid-shmem come with the
  * APK as native libraries; the Alpine mini rootfs is bundled as an asset and can also be downloaded from the Linux
  * page. A session is a real proot shell on the app's terminal.
  */
 object LinuxEngine {
+    private const val PREFS = "linux_module"
+    private const val KEY_DISTRO = "installed_distro"
+
     fun dir(c: Context): File = File(c.filesDir, "linux").apply { mkdirs() }
     fun rootfs(c: Context): File = File(dir(c), "rootfs")
     fun home(c: Context): File = File(dir(c), "root").apply { mkdirs() }
     fun tmp(c: Context): File = File(dir(c), "tmp").apply { mkdirs() }
     fun nativeDir(c: Context): String = c.applicationInfo.nativeLibraryDir
     fun proot(c: Context): String = File(nativeDir(c), "libproot.so").path
-    fun hasBinaries(c: Context): Boolean = File(proot(c)).exists() && File(nativeDir(c), "libtalloc.so").exists()
+    fun hasBinaries(c: Context): Boolean =
+        File(proot(c)).exists() && File(nativeDir(c), "libtalloc.so").exists() && File(nativeDir(c), "libandroid-shmem.so").exists()
     fun hasRootfs(c: Context): Boolean = File(rootfs(c), "bin/sh").exists()
     fun ready(c: Context): Boolean = hasBinaries(c) && hasRootfs(c)
-    fun reset(c: Context) { rootfs(c).deleteRecursively(); dir(c).mkdirs() }
-    fun usedBytes(c: Context): Long = rootfs(c).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    /** Removes the rootfs, the home folder, temporary files and temporary archives, then makes the folders again. */
+    fun reset(c: Context) {
+        rootfs(c).deleteRecursively()
+        home(c).deleteRecursively()
+        tmp(c).deleteRecursively()
+        File(dir(c), "downloads").deleteRecursively()
+        dir(c).mkdirs()
+        home(c)
+        tmp(c)
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_DISTRO).apply()
+    }
+
+    /** Removes incomplete downloads and leftovers; returns the number of bytes freed. */
+    fun cleanTemp(c: Context): Long {
+        var freed = 0L
+        fun clear(d: File) {
+            d.listFiles()?.forEach { f ->
+                if (!f.isDirectory) {
+                    freed += f.length()
+                    runCatching { f.delete() }
+                }
+            }
+        }
+        clear(File(dir(c), "downloads"))
+        clear(tmp(c))
+        return freed
+    }
+
+    private fun sizeOf(f: File): Long =
+        if (!f.exists()) 0L else f.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    fun disk(c: Context): LinuxDisk {
+        val d = dir(c)
+        return LinuxDisk(
+            rootfsBytes = sizeOf(File(d, "rootfs")),
+            homeBytes = sizeOf(File(d, "root")),
+            tempBytes = sizeOf(File(d, "downloads")) + sizeOf(File(d, "tmp")),
+            freeBytes = d.usableSpace,
+            totalBytes = d.totalSpace,
+        )
+    }
+
+    fun usedBytes(c: Context): Long = disk(c).usedBytes
+
+    /** Records which distribution was installed last, so the page can mark it. */
+    fun markInstalled(c: Context, id: String) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DISTRO, id).apply()
+    }
+
+    fun installedId(c: Context): String =
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DISTRO, "").orEmpty()
+
+    /** True when this distribution is the one currently installed in the rootfs. */
+    fun matches(c: Context, d: LinuxDistro): Boolean {
+        if (!hasRootfs(c)) return false
+        val id = installedId(c)
+        if (id.isNotEmpty()) {
+            return id == d.id ||
+                (id == "bundled" && d.id == "alpine") ||
+                (id == "alpine" && d.id == "bundled")
+        }
+        val text = runCatching { File(rootfs(c), "etc/os-release").readText() }.getOrDefault("")
+        val oid = Regex("(?m)^ID=\"?([^\"\\n]+)\"?").find(text)?.groupValues?.get(1)?.lowercase().orEmpty()
+        return oid.isNotEmpty() && (oid == d.id || (oid == "arch" && d.id == "arch"))
+    }
 
     /** Name of the distribution installed in the rootfs, read from /etc/os-release. */
     fun distroName(c: Context): String {
@@ -96,31 +176,77 @@ object LinuxEngine {
                     else extractTar(buffered, rootfs(c))
                 }
             }
-            else -> throw IllegalStateException("rootfs Alpine absent de l'APK / Alpine rootfs missing from the APK")
+            else -> throw LinuxError("archive", "engines/alpine.tar absent de l'APK")
+        }
+        finish(c)
+        markInstalled(c, "bundled")
+    }
+
+    /** Extracts a rootfs archive (tar.gz, tgz, tar, tar.xz or txz) into the Linux module's private folder. */
+    suspend fun extractArchive(
+        c: Context,
+        archive: File,
+        onProgress: (done: Long, total: Long) -> Unit = { _, _ -> },
+        cancelled: () -> Boolean = { false },
+    ): Unit = withContext(Dispatchers.IO) {
+        val n = archive.name.lowercase()
+        rootfs(c).deleteRecursively()
+        rootfs(c).mkdirs()
+        val length = archive.length().coerceAtLeast(1L)
+        var last = 0L
+        val counted = CountingStream(archive.inputStream()) { read ->
+            val now = System.currentTimeMillis()
+            if (now - last > 200) {
+                last = now
+                onProgress(read.coerceAtMost(length), length)
+            }
+        }
+        try {
+            when {
+                n.endsWith(".tar.gz") || n.endsWith(".tgz") ->
+                    GZIPInputStream(BufferedInputStream(counted)).use { extractTar(it, rootfs(c), cancelled) }
+                n.endsWith(".tar.xz") || n.endsWith(".txz") ->
+                    XZInputStream(BufferedInputStream(counted)).use { extractTar(it, rootfs(c), cancelled) }
+                n.endsWith(".tar") -> BufferedInputStream(counted).use { extractTar(it, rootfs(c), cancelled) }
+                else -> throw LinuxError("archive", archive.name)
+            }
+            onProgress(length, length)
+        } catch (t: Throwable) {
+            throw when (t) {
+                is CancellationException -> t
+                is LinuxError -> t
+                else -> LinuxError("archive", t.message ?: "")
+            }
+        } finally {
+            runCatching { counted.close() }
         }
         finish(c)
     }
 
-    /** Extracts a rootfs archive (tar.gz, tgz, tar, tar.xz or txz) into the Linux module's private folder. */
-    suspend fun extractArchive(c: Context, archive: File): Unit = withContext(Dispatchers.IO) {
-        val n = archive.name.lowercase()
-        rootfs(c).deleteRecursively()
-        rootfs(c).mkdirs()
-        when {
-            n.endsWith(".tar.gz") || n.endsWith(".tgz") ->
-                GZIPInputStream(BufferedInputStream(archive.inputStream())).use { extractTar(it, rootfs(c)) }
-            n.endsWith(".tar.xz") || n.endsWith(".txz") ->
-                XZInputStream(BufferedInputStream(archive.inputStream())).use { extractTar(it, rootfs(c)) }
-            n.endsWith(".tar") -> BufferedInputStream(archive.inputStream()).use { extractTar(it, rootfs(c)) }
-            else -> throw IllegalStateException("rootfs tar.gz, tar.xz ou tar attendu / tar.gz, tar.xz or tar rootfs expected")
+    private class CountingStream(private val inner: InputStream, private val onRead: (Long) -> Unit) : InputStream() {
+        private var count = 0L
+        private fun tick(n: Long) {
+            count += n
+            onRead(count)
         }
-        finish(c)
+        override fun read(): Int {
+            val b = inner.read()
+            if (b >= 0) tick(1)
+            return b
+        }
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = inner.read(b, off, len)
+            if (n > 0) tick(n.toLong())
+            return n
+        }
+        override fun close() = inner.close()
     }
 
     private fun finish(c: Context) {
         val etc = File(rootfs(c), "etc").apply { mkdirs() }
         val resolv = File(etc, "resolv.conf")
         if (!resolv.exists()) resolv.writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+        else runCatching { if (resolv.length() == 0L) resolv.writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n") }
         home(c)
         tmp(c)
     }
@@ -133,7 +259,7 @@ object LinuxEngine {
         return File(root, parts.joinToString("/"))
     }
 
-    internal fun extractTar(input: InputStream, root: File) {
+    internal fun extractTar(input: InputStream, root: File, cancelled: () -> Boolean = { false }) {
         root.mkdirs()
         val header = ByteArray(512)
         var longName: String? = null
@@ -157,6 +283,7 @@ object LinuxEngine {
             var left = n
             val buf = ByteArray(8192)
             while (left > 0) {
+                if (cancelled()) throw CancellationException("cancelled")
                 val r = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
                 if (r < 0) break
                 left -= r
@@ -174,6 +301,7 @@ object LinuxEngine {
         }
 
         while (readHeader()) {
+            if (cancelled()) throw CancellationException("cancelled")
             var any = false
             for (b in header) if (b != 0.toByte()) { any = true; break }
             if (!any) break
@@ -210,13 +338,15 @@ object LinuxEngine {
                                 FileOutputStream(dest).use { out ->
                                     val buf = ByteArray(65536)
                                     while (left > 0) {
+                                        if (cancelled()) throw CancellationException("cancelled")
                                         val r = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
                                         if (r < 0) break
                                         out.write(buf, 0, r)
                                         left -= r
                                     }
                                 }
-                                runCatching { Os.chmod(dest.path, if (mode and 0b001001001 != 0) 0b111101101 else 0b110100100) }
+                                val bits = if (mode and 0b001001001 != 0) 0b111101101 else 0b110100100
+                                runCatching { Os.chmod(dest.path, bits) }
                             }
                             '2' -> {
                                 dest.parentFile?.mkdirs()
