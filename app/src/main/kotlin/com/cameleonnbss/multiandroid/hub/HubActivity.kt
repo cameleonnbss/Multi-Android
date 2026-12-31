@@ -138,8 +138,8 @@ private val PLATFORMS = listOf(
     ),
     PlatformInfo(
         "windows", "Windows", "W", R.drawable.ic_laptop_mac,
-        "Module Windows (Wine / Box64) : applications et jeux Windows dans l'app. Windows complet : Incompatible.",
-        "Windows module (Wine / Box64): Windows applications and games in the app. Full Windows: Incompatible.",
+        "Module Windows (Wine / Box64) : applications et jeux Windows dans l'app. Windows complet : en développement.",
+        "Windows module (Wine / Box64): Windows applications and games in the app. Full Windows: in development.",
         emptyList(), Brand.Accent,
     ),
 )
@@ -722,20 +722,19 @@ private fun PlatformScreen(
         if (info.id == "windows") {
             item {
                 val wf = Catalog.windowsFull
-                val wv = Compat.windowsFull()
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(if (fr) "Windows complet" else "Full Windows", fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), modifier = Modifier.weight(1f))
-                            Badge(wv.label)
+                            Badge("En développement")
                         }
                         Text(if (fr) wf.descFr else wf.descEn, color = Color(0xFF9AA8C7), fontSize = 12.sp)
                         Text(
-                            if (fr) "Les applications et jeux Windows se lancent vraiment dans le module Windows ci-dessus (Wine + Box64). Windows complet (noyau, bureau, services) demande un noyau Windows et reste Incompatible sur un téléphone Android non modifié."
-                            else "Windows applications and games really start in the Windows module above (Wine + Box64). Full Windows (kernel, desktop, services) needs a Windows kernel and stays Incompatible on a stock Android phone.",
+                            if (fr) "Les applications et jeux Windows se lancent dans le module Windows ci-dessus (Wine + Box64). Windows complet (noyau, bureau, services) demande un noyau Windows : il est en développement."
+                            else "Windows applications and games start in the Windows module above (Wine + Box64). Full Windows (kernel, desktop, services) needs a Windows kernel: it is in development.",
                             color = Color(0xFF9AA8C7), fontSize = 12.sp,
                         )
-                        Button(onClick = { }, enabled = false) { Text("Incompatible") }
+                        Button(onClick = { }, enabled = false) { Text("En développement") }
                     }
                 }
             }
