@@ -126,8 +126,8 @@ private val PLATFORMS = listOf(
     ),
     PlatformInfo(
         "android", "Android", "A", R.drawable.ic_apps,
-        "Module Android (AEmulator), ROMs personnalisées, GSI AOSP et firmwares constructeur.",
-        "Android module (AEmulator), custom ROMs, AOSP GSI and OEM firmware.",
+        "Module Android (AEmulator) : appareils virtuels, images système, ROMs personnalisées et firmwares constructeur.",
+        "Android module (AEmulator): virtual devices, system images, custom ROMs and OEM firmware.",
         listOf("custom_roms", "stock"), Brand.Accent,
     ),
     PlatformInfo(
@@ -148,6 +148,7 @@ private data class Entry(val source: Source, val item: FirmwareItem)
 
 private sealed interface Screen {
     data object Home : Screen
+    data object Aemu : Screen
     data class Platform(val id: String) : Screen
     data class Source(val id: String) : Screen
     data object Downloads : Screen
@@ -266,7 +267,7 @@ private fun App(c: Context) {
                 when (val screen = stack.last()) {
                     is Screen.Home -> HomeScreen(
                         c = c, fr = fr, phone = phone, catalogue = catalogue, tick = permTick,
-                        onOpen = { id -> push(Screen.Platform(id)) },
+                        onOpen = { id -> if (id == "android") push(Screen.Aemu) else push(Screen.Platform(id)) },
                         onPermissions = { forcePermissions = true },
                         onLicenses = { push(Screen.Licenses) },
                         onAbout = { push(Screen.About) },
@@ -277,6 +278,12 @@ private fun App(c: Context) {
                                 res.onFailure { toast = if (fr) "Catalogue local conservé." else "Local catalogue kept." }
                             }
                         },
+                    )
+                    is Screen.Aemu -> AemuPageScreen(
+                        fr = fr, lang = lang, phone = phone, catalogue = catalogue,
+                        onBack = { pop() },
+                        onOpenCatalogue = { push(Screen.Platform("android")) },
+                        onToast = { toast = it },
                     )
                     is Screen.Platform -> {
                         val info = PLATFORMS.firstOrNull { it.id == screen.id }
@@ -291,7 +298,7 @@ private fun App(c: Context) {
                                 onDownloads = { push(Screen.Downloads) },
                                 onDownload = { startDownload(it) },
                                 onLaunchTask = { _, task -> push(Screen.Engine(info.id, task.id)) },
-                                onOpenEngine = { push(Screen.Engine(info.id)) },
+                                onOpenEngine = { if (info.id == "android") push(Screen.Aemu) else push(Screen.Engine(info.id)) },
                                 onOpenHarmony = { Installer.open(c, c.packageName, Catalog.OWN_ENGINE_ACTIVITY) },
                             )
                         }
@@ -548,7 +555,7 @@ private fun HomeScreen(
 private fun platformVerdict(p: PlatformInfo, phone: Phone): Verdict = when (p.id) {
     "harmony" -> Compat.harmony(phone)
     "ios" -> Compat.idroid(phone)
-    "android" -> Compat.firmwareCatalogue(phone)
+    "android" -> Compat.aemulator(phone)
     "linux" -> Compat.linux(phone)
     else -> Compat.windowsApps(phone)
 }
