@@ -46,6 +46,8 @@
     <!-- Firmware catalogue (merged Emulator / Firmwares section). -->
     <activity android:name=".emulator.FirmwareActivity" android:exported="false" android:launchMode="singleTask" android:theme="@style/Theme.Emulator" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"/>
     <service android:name=".emulator.DownloadService" android:exported="false" android:foregroundServiceType="dataSync"/>
+    <!-- Linux rootfs download and extraction, continues while the user leaves the page. -->
+    <service android:name=".hub.LinuxService" android:exported="false" android:foregroundServiceType="dataSync"/>
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths"/>
     </provider>
