@@ -81,7 +81,7 @@ object WindowsEngine {
         val virtualDesktop: Boolean = true,
         val created: Long = System.currentTimeMillis(),
     ) {
-        val resolution: String get() = "${width}x${height}"
+        val resolution: String get() = "${width}x$height"
     }
 
     data class InstalledApp(val name: String, val file: File, val shortcut: Boolean, val folder: String)
@@ -766,7 +766,7 @@ object WindowsNotify {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
             if (nm.getNotificationChannel(CHANNEL) == null) {
-                nm.createNotificationChannel(CHANNEL, NotificationChannel(CHANNEL, "Windows", NotificationManager.IMPORTANCE_DEFAULT))
+                nm.createNotificationChannel(NotificationChannel(CHANNEL, "Windows", NotificationManager.IMPORTANCE_DEFAULT))
             }
         }
     }
