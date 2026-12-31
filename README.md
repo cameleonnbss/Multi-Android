@@ -24,9 +24,9 @@
 Multi-Android is one Android app for every system, with the package `com.cameleonnbss.multiandroid` and one APK. **Everything is built into the app:** no separate emulator app, no module APK download, no Play Store or GitHub redirect to get an engine, and no root.
 
 - **HarmonyOS:** built-in engine. It creates a container, downloads HarmonyOS firmware from HUAWEI servers and starts the system inside the app.
-- **iOS:** built-in iDroid engine (`:idroid` module). Import an IPSW and start iOS inside the app.
-- **Android:** built-in AEmulator engine (`:aemu` module), plus the official firmware catalogue (LineageOS, GrapheneOS, /e/OS, Samsung, Xiaomi, Google Pixel, AOSP GSI and more).
-- **Linux:** built-in proot, Talloc, libandroid-shmem, Alpine rootfs and terminal. Download Alpine, Debian, Ubuntu Base, Arch Linux ARM or Kali with SHA-256 checks.
+- **iOS:** built-in iDroid v0.14.1 engine (`:idroid` module). Import an IPSW and start iOS inside the app.
+- **Android:** built-in AEmulator 0.0.0.3 engine (`:aemu` module), plus the official firmware catalogue (LineageOS, GrapheneOS, /e/OS, Samsung, Xiaomi, Google Pixel, AOSP GSI and more).
+- **Linux:** built-in proot 5.1.107.107, Talloc 2.6.0, libandroid-shmem 0.7, Alpine 3.25.1 rootfs and terminal. Download Alpine, Debian, Ubuntu Base, Arch Linux ARM or Kali with SHA-256 checks.
 - **Windows:** built-in Wine 10.10 + Box64 0.4.4 + Xvfb. Open an `.exe`, `.msi`, `.bat`, `.cmd` or `.com` and its window appears inside the app.
 
 The app opens on a clear home screen: one card per platform with a simple icon and its compatibility status. Permissions, licenses, About and catalogue refresh live in the menu at the top right.
@@ -44,9 +44,9 @@ Compatibility has exactly three labels: **Compatible**, **Peut fonctionner** or 
 | Platform | Engine inside the APK | License | Status |
 |---|---|---|---|
 | **HarmonyOS** | Built-in container engine, firmware from HUAWEI servers (7 GB phone, 12 GB desktop) | AGPL-3.0 | Compatible on supported Adreno / Mali GPUs, kernel 4.19+ |
-| **iOS** | iDroid (`:idroid`): native runtime, kernel, GPU host, IPSW import | GPL-3.0 (tiann/iDroid) | Compatible on arm64 phones; about 13 GB free needed |
-| **Android** | AEmulator (`:aemu`): patched QEMU, arm64 guest engines, firmware importers, official catalogue | GPL-3.0 (uxazu/AEmulator) | Compatible on arm64 phones; 1–3 GB free per firmware |
-| **Linux** | proot, Talloc, libandroid-shmem, Alpine mini rootfs, PTY terminal | GPL-2.0 / LGPL-3.0 / MIT and others | Compatible on arm64 phones |
+| **iOS** | iDroid v0.14.1 (`:idroid`): native runtime, kernel, GPU host, IPSW import | GPL-3.0 (tiann/iDroid) | Compatible on arm64 phones; about 13 GB free needed |
+| **Android** | AEmulator 0.0.0.3 (`:aemu`): patched QEMU, arm64 guest engines, firmware importers, official catalogue | GPL-3.0 (uxazu/AEmulator) | Compatible on arm64 phones; 1–3 GB free per firmware |
+| **Linux** | proot 5.1.107.107, Talloc 2.6.0, libandroid-shmem 0.7, Alpine 3.25.1 mini rootfs, PTY terminal | GPL-2.0 / LGPL-3.0 / MIT and others | Compatible on arm64 phones |
 | **Windows apps and games** | Wine 10.10, Box64 0.4.4, Xvfb, xdotool | LGPL-2.1 / MIT | Peut fonctionner on compatible phones; 8 GB free recommended |
 | Windows (full system) | Needs a Windows kernel | — | Incompatible on a stock Android phone |
 
@@ -61,7 +61,7 @@ Compatibility has exactly three labels: **Compatible**, **Peut fonctionner** or 
 
 ## Installation
 
-1. Open the [latest release](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.6.0) and install the single APK: **[`Multi-Android-0.6.0.apk`](https://github.com/cameleonnbss/Multi-Android/releases/download/v0.6.0/Multi-Android-0.6.0.apk)**. Its SHA-256 is in `SHA256SUMS` on the same release.
+1. Open the [latest release](https://github.com/cameleonnbss/Multi-Android/releases/tag/v0.7.0) and install the single APK: **[`Multi-Android-0.7.0.apk`](https://github.com/cameleonnbss/Multi-Android/releases/download/v0.7.0/Multi-Android-0.7.0.apk)**. Its SHA-256 is in `SHA256SUMS` on the same release.
 2. Required: Android 12 or newer on an arm64 phone.
 3. Open **Multi-Android**, read the permission explanations and allow notifications and storage.
 4. Pick a platform on the home screen, open the module or tap **Download** for a firmware, then tap **Launch** when the file is ready.
@@ -79,14 +79,14 @@ Multi-Android is released under the [GNU Affero General Public License v3.0](LIC
 | Component | Author / project | License |
 |---|---|---|
 | Multi-Android app, icon and banner | cameleonnbss | AGPL-3.0 |
-| HarmonyOS engine | Multi-Android, fork of Droidmony (NarYuki); Mali port by adamk324, Mesa Turnip and PanVK | AGPL-3.0 |
-| AEmulator | uxazu | GPL-3.0 |
-| iDroid | tiann | GPL-3.0 |
-| proot | Termux / proot-me | GPL-2.0 |
-| Talloc / libandroid-shmem | Samba / Termux | LGPL-3.0 / MIT |
-| Alpine Linux mini rootfs | Alpine Linux | MIT and others |
-| Wine | WineHQ | LGPL-2.1 |
-| Box64 | ptitSeb | MIT |
+| HarmonyOS engine | Multi-Android, fork of Droidmony (NarYuki); Mali port by adamk324, Mesa Turnip 27.0.0-devel and PanVK 26.3.0-devel | AGPL-3.0 |
+| AEmulator 0.0.0.3 | uxazu | GPL-3.0 |
+| iDroid v0.14.1 | tiann | GPL-3.0 |
+| proot 5.1.107.107 | Termux / proot-me | GPL-2.0 |
+| Talloc 2.6.0 / libandroid-shmem 0.7 | Samba / Termux | LGPL-3.0 / MIT |
+| Alpine Linux 3.25.1 mini rootfs | Alpine Linux | MIT and others |
+| Wine 10.10 | WineHQ | LGPL-2.1 |
+| Box64 0.4.4 | ptitSeb | MIT |
 | Xvfb, xdotool | X.Org / Jordan Sissel | MIT |
 | Mesa, OpenHarmony drivers, Material Symbols, AndroidX | Mesa, Huawei, Google, AOSP | MIT / Apache-2.0 and others |
 

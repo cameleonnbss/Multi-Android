@@ -104,9 +104,9 @@ object Engines {
             "windows", "W",
             "Module Windows · Wine / Box64", "Windows module · Wine / Box64",
             "Wine 10.10 (LGPL-2.1) · Box64 0.4.4 (MIT) · Xvfb (MIT) · xdotool (MIT)",
-            "Le moteur est dans l'APK : Wine 10.10 (x86_64) exécuté par Box64 0.4.4 sur un rootfs glibc aarch64, avec le serveur X11 Xvfb et xdotool. Choisissez un .exe : il tourne dans une vraie bottle (WINEPREFIX) et sa fenêtre s'affiche dans l'application. Windows complet (noyau et bureau) reste Incompatible sur un téléphone Android non modifié.",
-            "The engine is inside the APK: Wine 10.10 (x86_64) run by Box64 0.4.4 on an aarch64 glibc rootfs, with the Xvfb X11 server and xdotool. Choose an .exe: it runs in a real bottle (WINEPREFIX) and its window is shown inside the app. Full Windows (kernel and desktop) stays Incompatible on a stock Android phone.",
-            true, listOf(".exe", ".msi", ".bat", ".cmd", ".com"),
+            "Le moteur est dans l'APK : Wine 10.10 (x86_64) exécuté par Box64 0.4.4 sur un rootfs glibc aarch64, avec le serveur X11 Xvfb et xdotool. Choisissez un .exe ou un raccourci : il tourne dans une vraie bottle (WINEPREFIX) et sa fenêtre s'affiche dans l'application. Windows complet (noyau et bureau) est en développement.",
+            "The engine is inside the APK: Wine 10.10 (x86_64) run by Box64 0.4.4 on an aarch64 glibc rootfs, with the Xvfb X11 server and xdotool. Choose an .exe or a shortcut: it runs in a real bottle (WINEPREFIX) and its window is shown inside the app. Full Windows (kernel and desktop) is in development.",
+            true, listOf(".exe", ".msi", ".bat", ".cmd", ".com", ".lnk", ".url"),
         ),
     )
 
