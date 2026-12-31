@@ -766,7 +766,8 @@ object WindowsNotify {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
             if (nm.getNotificationChannel(CHANNEL) == null) {
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, "Windows", NotificationManager.IMPORTANCE_DEFAULT))
+                val ch = NotificationChannel(CHANNEL, "Windows", NotificationManager.IMPORTANCE_DEFAULT)
+                nm.createNotificationChannel(ch)
             }
         }
     }
