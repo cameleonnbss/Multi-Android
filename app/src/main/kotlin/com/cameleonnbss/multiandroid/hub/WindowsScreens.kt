@@ -1,14 +1,19 @@
 package com.cameleonnbss.multiandroid.hub
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,20 +24,26 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +57,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -53,6 +65,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cameleonnbss.multiandroid.emulator.formatBytes
@@ -63,14 +76,25 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 private fun stepLabel(fr: Boolean, step: String): String = when (step) {
     "box64" -> if (fr) "Extraction de Box64…" else "Extracting Box64…"
     "wine" -> if (fr) "Extraction du runtime Wine et du rootfs (≈ 650 Mo)…" else "Extracting the Wine runtime and rootfs (≈ 650 MB)…"
     "xserver" -> if (fr) "Extraction de l'affichage X11 (Xvfb, xdotool)…" else "Extracting the X11 display (Xvfb, xdotool)…"
-    "finish" -> if (fr) "Préparation de la bottle…" else "Preparing the bottle…"
+    "check" -> if (fr) "Vérification des chemins du rootfs…" else "Checking the rootfs paths…"
+    "finish" -> if (fr) "Préparation des conteneurs…" else "Preparing the containers…"
     else -> if (fr) "Terminé." else "Done."
 }
+
+private fun presetLabel(fr: Boolean, preset: String): String = when (preset) {
+    "stable" -> if (fr) "Stable" else "Stable"
+    "fast" -> if (fr) "Rapide" else "Fast"
+    else -> if (fr) "Par défaut" else "Default"
+}
+
+private fun sizeLabel(w: Int, h: Int): String = "${w}x$h"
 
 @Composable
 fun WindowsModuleScreen(
@@ -84,25 +108,66 @@ fun WindowsModuleScreen(
     val scope = rememberCoroutineScope()
     val main = remember { Handler(Looper.getMainLooper()) }
     val verdict = remember { Compat.windowsApps(Phone.of(c)) }
+    val module = remember { Engines.of("windows") }
     var runtimeReady by remember { mutableStateOf(WindowsEngine.ready(c)) }
+    var missing by remember { mutableStateOf(WindowsEngine.missingPaths(c)) }
     var installing by remember { mutableStateOf(false) }
     var installProgress by remember { mutableStateOf<Float?>(null) }
     var installStep by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var apps by remember { mutableStateOf(WindowsEngine.apps(c)) }
     var busy by remember { mutableStateOf(false) }
+    var containers by remember { mutableStateOf(WindowsEngine.ensureContainers(c)) }
+    var active by remember { mutableStateOf(WindowsEngine.activeContainer(c)) }
+    var installed by remember { mutableStateOf<List<WindowsEngine.InstalledApp>>(emptyList()) }
+    var scanning by remember { mutableStateOf(false) }
     var sessionFile by remember { mutableStateOf<File?>(null) }
     var pendingLaunch by remember { mutableStateOf<File?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<WindowsEngine.WineContainer?>(null) }
+    var createOpen by remember { mutableStateOf(false) }
+    var editContainer by remember { mutableStateOf<WindowsEngine.WineContainer?>(null) }
+    var askNotif by remember { mutableStateOf(false) }
+    var pendingInstallAfter by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var scanTick by remember { mutableStateOf(0) }
 
-    fun refreshApps() { apps = WindowsEngine.apps(c) }
+    fun refreshContainers() {
+        containers = WindowsEngine.ensureContainers(c)
+        active = WindowsEngine.activeContainer(c)
+    }
 
-    fun install(after: (() -> Unit)? = null) {
+    fun refreshRuntime() {
+        runtimeReady = WindowsEngine.ready(c)
+        missing = WindowsEngine.missingPaths(c)
+    }
+
+    fun refreshApps() {
+        apps = WindowsEngine.apps(c)
+    }
+
+    fun scanInstalled() {
+        val cont = active
+        if (cont == null || !WindowsEngine.ready(c) || !WindowsEngine.bottleReady(c, cont)) {
+            installed = emptyList()
+            scanning = false
+            return
+        }
+        scanning = true
+        val id = cont.id
+        scope.launch {
+            val list = withContext(Dispatchers.IO) { runCatching { WindowsEngine.installedApps(c, cont) }.getOrDefault(emptyList()) }
+            if (WindowsEngine.activeContainer(c)?.id == id) installed = list
+            scanning = false
+        }
+    }
+
+    fun installNow(after: (() -> Unit)? = null) {
         if (installing) return
         scope.launch {
             installing = true
             error = null
             installProgress = 0f
+            installStep = "box64"
             val res = runCatching {
                 withContext(Dispatchers.IO) {
                     WindowsEngine.install(c) { p, step ->
@@ -112,17 +177,73 @@ fun WindowsModuleScreen(
             }
             installing = false
             runtimeReady = WindowsEngine.ready(c)
+            missing = WindowsEngine.missingPaths(c)
             installProgress = null
+            refreshContainers()
             res.onSuccess {
-                onToast(if (fr) "Runtime Windows installé. La bottle est prête." else "Windows runtime installed. The bottle is ready.")
+                WindowsNotify.done(c, fr, true)
+                onToast(if (fr) "Runtime Windows installé. Le conteneur est prêt." else "Windows runtime installed. The container is ready.")
                 after?.invoke()
+                scanInstalled()
             }
             res.onFailure {
-                error = it.message ?: it.javaClass.simpleName
+                val msg = it.message ?: it.javaClass.simpleName
+                error = msg
                 pendingLaunch = null
-                onToast((if (fr) "Installation du runtime impossible : " else "Runtime install failed: ") + error)
+                WindowsNotify.done(c, fr, false)
+                onToast((if (fr) "Installation du runtime impossible : " else "Runtime install failed: ") + msg)
             }
         }
+    }
+
+    fun requestInstall(after: (() -> Unit)? = null) {
+        if (installing || blocked) return
+        if (!WindowsNotify.granted(c) && Build.VERSION.SDK_INT >= 33) {
+            pendingInstallAfter = after
+            askNotif = true
+        } else {
+            installNow(after)
+        }
+    }
+
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        val after = pendingInstallAfter
+        pendingInstallAfter = null
+        installNow(after)
+    }
+
+    fun launchFile(file: File) {
+        if (blocked) {
+            onToast(if (fr) "Module Windows Incompatible avec ce téléphone." else "Windows module Incompatible with this phone.")
+            return
+        }
+        if (!WindowsEngine.ready(c)) {
+            pendingLaunch = file
+            requestInstall {
+                pendingLaunch?.let { f ->
+                    pendingLaunch = null
+                    sessionFile = f
+                }
+            }
+            return
+        }
+        val miss = WindowsEngine.missingPaths(c)
+        if (miss.isNotEmpty()) {
+            missing = miss
+            runtimeReady = false
+            error = (if (fr) "Rootfs incomplet, chemins manquants : " else "Incomplete rootfs, missing paths: ") + miss.joinToString(", ")
+            return
+        }
+        val cont = active ?: WindowsEngine.ensureContainers(c).firstOrNull()?.also {
+            active = it
+            containers = WindowsEngine.containers(c)
+        }
+        if (cont == null) {
+            error = if (fr) "Créez un conteneur avant de lancer un programme." else "Create a container before starting a program."
+            return
+        }
+        error = null
+        sessionFile = file
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -132,37 +253,33 @@ fun WindowsModuleScreen(
                 val res = runCatching { WindowsEngine.importApp(c, uri) }
                 busy = false
                 res.onSuccess { f ->
-                    val n = f.name.lowercase()
-                    if (!(n.endsWith(".exe") || n.endsWith(".msi") || n.endsWith(".bat") || n.endsWith(".cmd") || n.endsWith(".com"))) {
-                        f.delete()
-                        refreshApps()
-                        onToast(if (fr) "Choisissez un programme Windows (.exe, .msi, .bat, .cmd)." else "Choose a Windows program (.exe, .msi, .bat, .cmd).")
-                        return@launch
-                    }
                     refreshApps()
-                    if (!WindowsEngine.ready(c)) {
-                        pendingLaunch = f
-                        install { pendingLaunch?.let { sessionFile = it; pendingLaunch = null } }
-                    } else {
-                        sessionFile = f
-                    }
+                    launchFile(f)
                 }
-                res.onFailure { onToast((if (fr) "Import impossible : " else "Import failed: ") + (it.message ?: "?")) }
+                res.onFailure {
+                    onToast((if (fr) "Import impossible : " else "Import failed: ") + (it.message ?: "?"))
+                }
             }
         }
     }
 
+    LaunchedEffect(active?.id, runtimeReady, scanTick) {
+        scanInstalled()
+    }
+
     val running = sessionFile
     if (running != null) {
-        WindowsSessionScreen(exe = running, fr = fr, onClose = {
+        val cont = active ?: WindowsEngine.ensureContainers(c).first()
+        WindowsSessionScreen(exe = running, container = cont, fr = fr, onClose = {
             sessionFile = null
-            runtimeReady = WindowsEngine.ready(c)
+            refreshRuntime()
+            refreshContainers()
             refreshApps()
+            scanInstalled()
         })
         return
     }
 
-    val module = remember { Engines.of("windows") }
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -188,8 +305,8 @@ fun WindowsModuleScreen(
                         EngineStatusBadge(verdict.label)
                     }
                     Text(
-                        if (fr) "Le moteur est dans l'APK : Wine 10.10 (x86_64) exécuté par Box64 0.4.4, rootfs glibc aarch64, serveur X11 Xvfb 21.1.7 et xdotool. Box64 traduit le code x86_64 vers arm64 et Wine fournit les API Windows sur le noyau Linux d'Android, sans root ni noyau modifié. Chaque programme tourne dans une vraie bottle (WINEPREFIX) et sa fenêtre s'affiche dans l'application."
-                        else "The engine is inside the APK: Wine 10.10 (x86_64) run by Box64 0.4.4, an aarch64 glibc rootfs, the Xvfb 21.1.7 X11 server and xdotool. Box64 translates x86_64 code to arm64 and Wine provides the Windows APIs on Android's Linux kernel, with no root and no custom kernel. Each program runs in a real bottle (WINEPREFIX) and its window is shown inside the app.",
+                        if (fr) "Le moteur est dans l'APK : Wine 10.10 (x86_64) exécuté par Box64 0.4.4, rootfs glibc aarch64, serveur X11 Xvfb et xdotool. Chaque programme tourne dans une vraie bottle (WINEPREFIX) et sa fenêtre s'affiche dans l'application."
+                        else "The engine is inside the APK: Wine 10.10 (x86_64) run by Box64 0.4.4, an aarch64 glibc rootfs, the Xvfb X11 server and xdotool. Each program runs in a real bottle (WINEPREFIX) and its window is shown inside the app.",
                         color = Color(0xFF9AA8C7), fontSize = 12.sp,
                     )
                 }
@@ -201,8 +318,8 @@ fun WindowsModuleScreen(
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(if (fr) "Incompatible avec ce téléphone" else "Incompatible with this phone", fontWeight = FontWeight.SemiBold, color = Color(0xFFF87171))
                         Text(
-                            if (fr) "Le module Windows ne peut pas démarrer sur ce téléphone : arm64, Android 12+, GPU Adreno ou Mali et 8 Go libres sont requis."
-                            else "The Windows module cannot start on this phone: arm64, Android 12+, an Adreno or Mali GPU and 8 GB free are required.",
+                            if (fr) "Le module Windows ne peut pas démarrer sur ce téléphone : arm64, Android 12+, GPU Adreno ou Mali et 8 Go libres sont requis. Les téléchargements et le lancement sont désactivés."
+                            else "The Windows module cannot start on this phone: arm64, Android 12+, an Adreno or Mali GPU and 8 GB free are required. Downloads and launching are disabled.",
                             color = Color(0xFF9AA8C7), fontSize = 12.sp,
                         )
                     }
@@ -222,13 +339,21 @@ fun WindowsModuleScreen(
                     }
                     if (runtimeReady) {
                         Text(
-                            (if (fr) "Bottle : " else "Bottle: ") + WindowsEngine.bottle(c).path
-                                + (if (WindowsEngine.bottleReady(c)) (if (fr) " · initialisée" else " · initialized") else (if (fr) " · créée au premier lancement" else " · created on first start")),
-                            color = Color(0xFF9AA8C7), fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                            if (missing.isEmpty()) (if (fr) "Chemins du rootfs vérifiés : Wine, Box64, loader, Xvfb, xdotool et bibliothèques." else "Rootfs paths checked: Wine, Box64, loader, Xvfb, xdotool and libraries.")
+                            else (if (fr) "Chemins manquants : " else "Missing paths: ") + missing.joinToString(", "),
+                            color = if (missing.isEmpty()) Color(0xFF4ADE80) else Color(0xFFF87171), fontSize = 12.sp,
                         )
                         Text(
-                            (if (fr) "Espace utilisé par le runtime : " else "Runtime disk use: ") + formatBytes(WindowsEngine.usedBytes(c)),
+                            (if (fr) "Conteneurs : " else "Containers: ") + containers.size + " · " +
+                                (if (fr) "runtime " else "runtime ") + formatBytes(WindowsEngine.usedBytes(c)) + " · " +
+                                (if (fr) "bottles " else "bottles ") + formatBytes(WindowsEngine.containersBytes(c)),
                             color = Color(0xFF6B7280), fontSize = 11.sp,
+                        )
+                    } else {
+                        Text(
+                            if (fr) "L'installation extrait Wine 10.10, Box64 0.4.4 et le serveur X11 dans l'espace privé de Multi-Android (≈ 690 Mo). Aucune application externe n'est nécessaire."
+                            else "Installation extracts Wine 10.10, Box64 0.4.4 and the X11 server into Multi-Android's private storage (≈ 690 MB). No external app is needed.",
+                            color = Color(0xFF9AA8C7), fontSize = 12.sp,
                         )
                     }
                     if (installing) {
@@ -241,19 +366,23 @@ fun WindowsModuleScreen(
                         )
                     }
                     error?.let { Text(it, color = Color(0xFFF87171), fontSize = 12.sp) }
-                    if (!runtimeReady) {
-                        Button(onClick = { install() }, enabled = !installing && !blocked) {
-                            Text(if (fr) "Installer le runtime Windows (≈ 690 Mo)" else "Install the Windows runtime (≈ 690 MB)")
-                        }
-                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy && !installing && !blocked) {
-                            Text(if (fr) "Choisir un .exe et lancer" else "Choose an .exe and start")
-                        }
-                        if (runtimeReady) {
+                        if (!runtimeReady) {
+                            Button(onClick = { requestInstall() }, enabled = !installing && !blocked) {
+                                Text(if (fr) "Installer le runtime Windows (≈ 690 Mo)" else "Install the Windows runtime (≈ 690 MB)")
+                            }
+                        } else {
+                            Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy && !installing && !blocked) {
+                                Text(if (fr) "Choisir un .exe ou un raccourci" else "Choose an .exe or a shortcut")
+                            }
                             TextButton(onClick = { confirmReset = true }, enabled = !installing) {
                                 Text(if (fr) "Réinitialiser le runtime" else "Reset the runtime")
                             }
+                        }
+                    }
+                    if (!runtimeReady && missing.isNotEmpty() && WindowsEngine.rootfs(c).exists()) {
+                        TextButton(onClick = { confirmReset = true }, enabled = !installing) {
+                            Text(if (fr) "Réinitialiser le rootfs" else "Reset the rootfs")
                         }
                     }
                     if (busy) {
@@ -263,45 +392,148 @@ fun WindowsModuleScreen(
                         }
                     }
                     Text(
-                        if (fr) "Vous pouvez aussi installer le runtime d'abord, puis choisir votre .exe. Le programme est copié dans l'espace privé de Multi-Android, puis Wine le lance. Sans X11 actif, Wine affiche « cannot open display » : le message réel est montré dans l'écran du programme."
-                        else "You can also install the runtime first, then choose your .exe. The program is copied into Multi-Android's private storage, then Wine starts it. If X11 is not running, Wine prints “cannot open display”: the real message is shown on the program screen.",
+                        if (fr) "Formats acceptés : .exe, .msi, .bat, .cmd, .com et raccourcis .lnk ou .url. L'import passe par le sélecteur Android (SAF) : aucune permission de stockage n'est demandée pour les programmes Windows. Les fichiers sont copiés dans l'espace privé de l'application."
+                        else "Accepted formats: .exe, .msi, .bat, .cmd, .com and .lnk or .url shortcuts. Import goes through Android's file picker (SAF): no storage permission is requested for Windows programs. Files are copied into the app's private storage.",
                         color = Color(0xFF6B7280), fontSize = 11.sp,
                     )
                 }
             }
         }
-        item {
-            Text(if (fr) "Programmes Windows" else "Windows programs", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9))
-        }
-        if (apps.isEmpty()) {
+        if (runtimeReady) {
             item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (fr) "Conteneurs Windows (bottles)" else "Windows containers (bottles)", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9), modifier = Modifier.weight(1f))
+                    TextButton(onClick = { createOpen = true }, enabled = !blocked && !installing) {
+                        Text(if (fr) "Nouveau" else "New")
+                    }
+                }
+            }
+            if (containers.isEmpty()) {
+                item {
+                    Text(
+                        if (fr) "Aucun conteneur. Touchez « Nouveau » pour créer une bottle." else "No container. Tap “New” to create a bottle.",
+                        color = Color(0xFF9AA8C7), fontSize = 13.sp,
+                    )
+                }
+            } else {
+                items(containers, key = { it.id }) { cont ->
+                    val isActive = active?.id == cont.id
+                    val bottle = WindowsEngine.bottleReady(c, cont)
+                    Card(colors = CardDefaults.cardColors(containerColor = if (isActive) Color(0xFF17233F) else Color(0xFF121A30))) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(cont.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                if (isActive) EngineStatusBadge("Actif")
+                            }
+                            Text(
+                                (if (fr) "Résolution : " else "Resolution: ") + cont.resolution + " · " +
+                                    (if (fr) "Box64 : " else "Box64: ") + presetLabel(fr, cont.preset) + " · " +
+                                    (if (cont.virtualDesktop) (if (fr) "bureau virtuel" else "virtual desktop") else (if (fr) "fenêtres natives" else "native windows")),
+                                color = Color(0xFF9AA8C7), fontSize = 12.sp,
+                            )
+                            Text(
+                                if (bottle) (if (fr) "Bottle initialisée" else "Bottle initialized") else (if (fr) "Bottle créée au premier lancement" else "Bottle created on first start"),
+                                color = Color(0xFF6B7280), fontSize = 11.sp,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (!isActive) {
+                                    Button(
+                                        onClick = {
+                                            WindowsEngine.selectContainer(c, cont.id)
+                                            active = cont
+                                            scanTick++
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    ) { Text(if (fr) "Utiliser" else "Use") }
+                                }
+                                OutlinedButton(onClick = { editContainer = cont }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                                    Text(if (fr) "Réglages" else "Settings")
+                                }
+                                TextButton(onClick = { confirmDelete = cont }) {
+                                    Text(if (fr) "Supprimer" else "Delete")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Text(if (fr) "Programmes et raccourcis importés" else "Imported programs and shortcuts", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9))
+            }
+            if (apps.isEmpty()) {
+                item {
+                    Text(
+                        if (fr) "Aucun programme importé. Touchez « Choisir un .exe ou un raccourci » : le fichier est copié ici et démarre dans le conteneur actif."
+                        else "No program imported yet. Tap “Choose an .exe or a shortcut”: the file is copied here and starts in the active container.",
+                        color = Color(0xFF9AA8C7), fontSize = 13.sp,
+                    )
+                }
+            } else {
+                items(apps, key = { it.absolutePath }) { file ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(file.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                                EngineStatusBadge("Compatible")
+                            }
+                            Text(formatBytes(file.length()), color = Color(0xFF9AA8C7), fontSize = 11.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Button(
+                                    onClick = { launchFile(file) },
+                                    enabled = !blocked && !installing,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                ) { Text(if (fr) "Démarrer" else "Start") }
+                                TextButton(onClick = { if (WindowsEngine.removeApp(file)) refreshApps() }) {
+                                    Text(if (fr) "Supprimer" else "Remove")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (fr) "Applications installées dans le conteneur" else "Applications installed in the container", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8EEF9), modifier = Modifier.weight(1f))
+                    TextButton(onClick = { scanTick++ }, enabled = active != null && !scanning) {
+                        Text(if (fr) "Actualiser" else "Refresh")
+                    }
+                }
+            }
+            item {
+                val cont = active
                 Text(
-                    if (fr) "Aucun programme importé. Touchez « Choisir un .exe et lancer » : il est copié ici et démarre tout de suite."
-                    else "No program imported yet. Tap “Choose an .exe and start”: it is copied here and starts at once.",
-                    color = Color(0xFF9AA8C7), fontSize = 13.sp,
+                    when {
+                        cont == null -> if (fr) "Aucun conteneur actif." else "No active container."
+                        !WindowsEngine.bottleReady(c, cont) -> if (fr) "La bottle de « ${cont.name} » n'est pas encore initialisée. Lancez un programme : Wine la crée au premier démarrage." else "The bottle of “${cont.name}” is not initialized yet. Start a program: Wine creates it on first start."
+                        scanning -> if (fr) "Recherche des applications installées…" else "Looking for installed applications…"
+                        installed.isEmpty() -> if (fr) "Aucune application installée trouvée dans « ${cont.name} » (menu Démarrer et Program Files)." else "No installed application found in “${cont.name}” (Start menu and Program Files)."
+                        else -> (if (fr) installed.size.toString() + " application(s) trouvée(s) dans « " else installed.size.toString() + " application(s) found in “") + cont.name + "”."
+                    },
+                    color = Color(0xFF9AA8C7), fontSize = 12.sp,
                 )
             }
-        } else {
-            items(apps, key = { it.absolutePath }) { file ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(file.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                            EngineStatusBadge("Compatible")
-                        }
-                        Text(formatBytes(file.length()), color = Color(0xFF9AA8C7), fontSize = 11.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Button(
-                                onClick = {
-                                    if (!WindowsEngine.ready(c)) {
-                                        pendingLaunch = file
-                                        install { pendingLaunch?.let { sessionFile = it; pendingLaunch = null } }
-                                    } else sessionFile = file
-                                },
-                                enabled = !blocked && !installing,
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                            ) { Text(if (fr) "Démarrer" else "Start") }
-                            TextButton(onClick = { if (file.delete()) refreshApps() }) { Text(if (fr) "Supprimer" else "Remove") }
+            if (scanning) {
+                item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            } else {
+                items(installed, key = { it.file.absolutePath }) { app ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(app.name, fontWeight = FontWeight.SemiBold, color = Color(0xFFE8EEF9), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                EngineStatusBadge("Compatible")
+                            }
+                            Text(
+                                (if (app.shortcut) (if (fr) "Raccourci du menu Démarrer" else "Start menu shortcut") else (if (fr) "Programme" else "Program")) +
+                                    if (app.folder.isNotBlank()) " · " + app.folder else "",
+                                color = Color(0xFF9AA8C7), fontSize = 11.sp,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Button(
+                                    onClick = { launchFile(app.file) },
+                                    enabled = !blocked && !installing && active != null,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                ) { Text(if (fr) "Démarrer" else "Start") }
+                            }
                         }
                     }
                 }
@@ -310,14 +542,70 @@ fun WindowsModuleScreen(
         item { Spacer(Modifier.height(24.dp)) }
     }
 
+    if (createOpen) {
+        ContainerDialog(
+            fr = fr, accent = accent, initial = null,
+            onDismiss = { createOpen = false },
+            onSave = { name, w, h, preset, vd ->
+                createOpen = false
+                scope.launch {
+                    val created = withContext(Dispatchers.IO) { WindowsEngine.createContainer(c, name, w, h, preset, vd) }
+                    refreshContainers()
+                    active = created
+                    scanTick++
+                }
+            },
+        )
+    }
+    editContainer?.let { cont ->
+        ContainerDialog(
+            fr = fr, accent = accent, initial = cont,
+            onDismiss = { editContainer = null },
+            onSave = { name, w, h, preset, vd ->
+                editContainer = null
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        WindowsEngine.updateContainer(c, cont.copy(name = name, width = w, height = h, preset = preset, virtualDesktop = vd))
+                    }
+                    refreshContainers()
+                    scanTick++
+                }
+            },
+        )
+    }
+    confirmDelete?.let { cont ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text(if (fr) "Supprimer le conteneur « ${cont.name} » ?" else "Delete the container “${cont.name}”?") },
+            text = {
+                Text(
+                    if (fr) "La bottle (WINEPREFIX) de ce conteneur est supprimée de l'espace privé, avec les programmes installés dedans. Les fichiers .exe et raccourcis importés sont conservés."
+                    else "This container's bottle (WINEPREFIX) is removed from private storage, with the programs installed inside. Imported .exe files and shortcuts are kept.",
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    confirmDelete = null
+                    scope.launch {
+                        withContext(Dispatchers.IO) { WindowsEngine.deleteContainer(c, cont.id) }
+                        if (active?.id == cont.id) installed = emptyList()
+                        refreshContainers()
+                        onToast(if (fr) "Conteneur supprimé." else "Container deleted.")
+                        scanTick++
+                    }
+                }) { Text(if (fr) "Supprimer" else "Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(if (fr) "Annuler" else "Cancel") } },
+        )
+    }
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(if (fr) "Réinitialiser le runtime Windows ?" else "Reset the Windows runtime?") },
             text = {
                 Text(
-                    if (fr) "Le rootfs Wine, la bottle et le serveur X11 sont supprimés de l'espace privé. Les .exe importés sont conservés."
-                    else "The Wine rootfs, the bottle and the X11 server are removed from private storage. Imported .exe files are kept.",
+                    if (fr) "Le rootfs Wine/Box64 et le serveur X11 sont supprimés de l'espace privé. Les fichiers .exe importés et les conteneurs (bottles) sont conservés ; le runtime est à réinstaller."
+                    else "The Wine/Box64 rootfs and the X11 server are removed from private storage. Imported .exe files and containers (bottles) are kept; the runtime must be installed again.",
                 )
             },
             confirmButton = {
@@ -325,7 +613,8 @@ fun WindowsModuleScreen(
                     confirmReset = false
                     scope.launch {
                         withContext(Dispatchers.IO) { WindowsEngine.reset(c) }
-                        runtimeReady = WindowsEngine.ready(c)
+                        refreshRuntime()
+                        installed = emptyList()
                         onToast(if (fr) "Runtime Windows réinitialisé." else "Windows runtime reset.")
                     }
                 }) { Text(if (fr) "Réinitialiser" else "Reset") }
@@ -333,12 +622,137 @@ fun WindowsModuleScreen(
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(if (fr) "Annuler" else "Cancel") } },
         )
     }
+    if (askNotif) {
+        AlertDialog(
+            onDismissRequest = {
+                askNotif = false
+                val after = pendingInstallAfter
+                pendingInstallAfter = null
+                installNow(after)
+            },
+            title = { Text(if (fr) "Notifications" else "Notifications") },
+            text = {
+                Text(
+                    if (fr) "Multi-Android peut vous prévenir à la fin de l'installation du runtime Windows. Sans cette autorisation, l'installation se fait de la même façon et la progression reste affichée dans l'application."
+                    else "Multi-Android can tell you when the Windows runtime installation is done. Without this permission, the installation works the same and progress stays visible inside the app.",
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    askNotif = false
+                    notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }) { Text(if (fr) "Autoriser" else "Allow") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    askNotif = false
+                    val after = pendingInstallAfter
+                    pendingInstallAfter = null
+                    installNow(after)
+                }) { Text(if (fr) "Sans notifications" else "Without notifications") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ContainerDialog(
+    fr: Boolean,
+    accent: Color,
+    initial: WindowsEngine.WineContainer?,
+    onDismiss: () -> Unit,
+    onSave: (String, Int, Int, String, Boolean) -> Unit,
+) {
+    var name by remember(initial?.id) { mutableStateOf(initial?.name ?: "") }
+    var width by remember(initial?.id) { mutableStateOf(initial?.width ?: 1024) }
+    var height by remember(initial?.id) { mutableStateOf(initial?.height ?: 768) }
+    var preset by remember(initial?.id) { mutableStateOf(initial?.preset ?: "default") }
+    var virtualDesktop by remember(initial?.id) { mutableStateOf(initial?.virtualDesktop ?: true) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) (if (fr) "Nouveau conteneur Windows" else "New Windows container") else (if (fr) "Réglages du conteneur" else "Container settings")) },
+        text = {
+            Column(
+                Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(48) },
+                    label = { Text(if (fr) "Nom du conteneur" else "Container name") },
+                    placeholder = { Text(if (fr) "Mes applications Windows" else "My Windows applications") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(if (fr) "Résolution de l'écran" else "Screen resolution", color = Color(0xFF9AA8C7), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                for (row in WindowsEngine.RESOLUTIONS.chunked(3)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        for (r in row) {
+                            val selected = r.width == width && r.height == height
+                            if (selected) {
+                                Button(onClick = { width = r.width; height = r.height }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                                    Text(r.text, fontSize = 12.sp)
+                                }
+                            } else {
+                                OutlinedButton(onClick = { width = r.width; height = r.height }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                                    Text(r.text, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(if (fr) "Profil Box64" else "Box64 profile", color = Color(0xFF9AA8C7), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    for (p in WindowsEngine.PRESETS) {
+                        if (p == preset) {
+                            Button(onClick = { preset = p }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(presetLabel(fr, p), fontSize = 12.sp) }
+                        } else {
+                            OutlinedButton(onClick = { preset = p }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(presetLabel(fr, p), fontSize = 12.sp) }
+                        }
+                    }
+                }
+                Text(
+                    when (preset) {
+                        "stable" -> if (fr) "Stable : traductions Box64 prudentes, pour les programmes qui plantent avec les réglages rapides." else "Stable: cautious Box64 translations, for programs that crash with fast settings."
+                        "fast" -> if (fr) "Rapide : traductions Box64 agressives, plus rapides sur les jeux et les gros programmes." else "Fast: aggressive Box64 translations, faster on games and large programs."
+                        else -> if (fr) "Par défaut : réglages Box64 de Winlator (fichier box64.box64rc)." else "Default: Winlator's Box64 settings (box64.box64rc file)."
+                    },
+                    color = Color(0xFF6B7280), fontSize = 11.sp,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (fr) "Bureau virtuel Wine" else "Wine virtual desktop", color = Color(0xFF9AA8C7), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (virtualDesktop) {
+                        Button(onClick = { virtualDesktop = false }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(if (fr) "Activé" else "Enabled", fontSize = 12.sp) }
+                    } else {
+                        OutlinedButton(onClick = { virtualDesktop = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(if (fr) "Désactivé" else "Disabled", fontSize = 12.sp) }
+                    }
+                }
+                Text(
+                    if (virtualDesktop) (if (fr) "Les programmes s'affichent dans un bureau Wine à la résolution choisie : les jeux plein écran restent dans l'écran de l'application." else "Programs open in a Wine desktop at the chosen resolution: fullscreen games stay inside the app screen.")
+                    else (if (fr) "Chaque programme ouvre ses propres fenêtres à la taille de l'écran X11." else "Each program opens its own windows at the size of the X11 screen."),
+                    color = Color(0xFF6B7280), fontSize = 11.sp,
+                )
+                Text(
+                    if (fr) "L'identifiant du conteneur et sa bottle sont dans l'espace privé de Multi-Android."
+                    else "The container id and its bottle live in Multi-Android's private storage.",
+                    color = Color(0xFF6B7280), fontSize = 11.sp,
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(name, width, height, preset, virtualDesktop) }) {
+                Text(if (initial == null) (if (fr) "Créer" else "Create") else (if (fr) "Enregistrer" else "Save"))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (fr) "Annuler" else "Cancel") } },
+    )
 }
 
 @Composable
 private fun EngineStatusBadge(text: String) {
     val color = when (text) {
-        "Compatible" -> Color(0xFF4ADE80)
+        "Compatible", "Actif" -> Color(0xFF4ADE80)
         "Peut fonctionner" -> Color(0xFFFBBF24)
         "Incompatible" -> Color(0xFFF87171)
         else -> Color(0xFF818CF8)
@@ -346,312 +760,4 @@ private fun EngineStatusBadge(text: String) {
     Surface(color = color.copy(alpha = 0.16f), shape = RoundedCornerShape(6.dp)) {
         Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
     }
-}
-
-/** Shows the Xvfb framebuffer of the Wine session, sends taps as clicks and shows Wine's real output and errors. */
-@Composable
-fun WindowsSessionScreen(exe: File, fr: Boolean, onClose: () -> Unit) {
-    val c = LocalContext.current
-    val main = remember { Handler(Looper.getMainLooper()) }
-    var attempt by remember { mutableStateOf(0) }
-    var running by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var status by remember { mutableStateOf(if (fr) "Démarrage de l'affichage X11…" else "Starting the X11 display…") }
-    var log by remember { mutableStateOf("") }
-    var frame by remember { mutableStateOf<Bitmap?>(null) }
-    var showLog by remember { mutableStateOf(false) }
-    var ended by remember { mutableStateOf(false) }
-    val logBuf = remember { StringBuilder() }
-    val procRef = remember { mutableStateOf<Process?>(null) }
-
-    fun append(line: String) {
-        synchronized(logBuf) {
-            logBuf.append(line).append('\n')
-            if (logBuf.length > 14000) logBuf.delete(0, logBuf.length - 14000)
-            val text = logBuf.toString()
-            main.post { log = text }
-        }
-    }
-
-    fun runProcess(cmd: List<String>, env: Map<String, String>, timeoutMs: Long = 0L): Int {
-        val pb = ProcessBuilder(cmd).directory(WindowsEngine.rootfs(c))
-        pb.environment().putAll(env)
-        pb.redirectErrorStream(true)
-        val p = pb.start()
-        procRef.value = p
-        val reader = Thread {
-            runCatching {
-                p.inputStream.bufferedReader().use { br ->
-                    while (true) {
-                        val line = br.readLine() ?: break
-                        append(line)
-                    }
-                }
-            }
-        }
-        reader.isDaemon = true
-        reader.start()
-        if (timeoutMs > 0) {
-            if (!p.waitFor(timeoutMs, TimeUnit.MILLISECONDS)) {
-                p.destroyForcibly()
-                append(if (fr) "[Multi-Android] délai dépassé pour : ${cmd.lastOrNull() ?: ""}" else "[Multi-Android] timed out: ${cmd.lastOrNull() ?: ""}")
-                reader.join(500)
-                return -1
-            }
-        } else {
-            p.waitFor()
-        }
-        reader.join(500)
-        return runCatching { p.exitValue() }.getOrDefault(-1)
-    }
-
-    fun stopAll() {
-        runCatching { procRef.value?.destroy() }
-        runCatching { procRef.value?.destroyForcibly() }
-        XvfbRunner.stop()
-    }
-
-    LaunchedEffect(exe.absolutePath, attempt) {
-        withContext(Dispatchers.IO) {
-            synchronized(logBuf) { logBuf.setLength(0) }
-            main.post {
-                running = true
-                ended = false
-                error = null
-                log = ""
-                frame = null
-                status = if (fr) "Démarrage de l'affichage X11…" else "Starting the X11 display…"
-            }
-
-            // 1. Real X11 display: Xvfb in the glibc rootfs, through proot.
-            XvfbRunner.start(c) { line -> append("[X11] $line") }
-            val fb = WindowsEngine.framebuffer(c)
-            var waited = 0
-            while (waited < 150 && !XvfbRunner.running()) {
-                Thread.sleep(100); waited++
-            }
-            var ready = false
-            val start = System.currentTimeMillis()
-            while (System.currentTimeMillis() - start < 30000) {
-                if (!XvfbRunner.running()) break
-                if (fb.exists() && fb.length() > 100) { ready = true; break }
-                Thread.sleep(200)
-            }
-            if (!ready) {
-                val tail = synchronized(logBuf) { logBuf.toString().trim().takeLast(1800) }
-                val reason = if (XvfbRunner.running()) {
-                    if (fr) "Le serveur X11 (Xvfb) n'a pas créé son écran dans le temps prévu." else "The X11 server (Xvfb) did not create its screen in time."
-                } else {
-                    if (fr) "Le serveur X11 (Xvfb) s'est arrêté. Wine ne peut pas ouvrir de fenêtre sans affichage X11." else "The X11 server (Xvfb) stopped. Wine cannot open a window without an X11 display."
-                }
-                main.post {
-                    error = reason + if (tail.isBlank()) "" else "\n\n$tail"
-                    running = false
-                }
-                XvfbRunner.stop()
-                return@withContext
-            }
-
-            // 2. Real bottle: Wine creates the prefix once.
-            if (!WindowsEngine.bottleReady(c)) {
-                main.post { status = if (fr) "Création de la bottle Windows (wineboot)…" else "Creating the Windows bottle (wineboot)…" }
-                append("[Multi-Android] " + (if (fr) "wineboot -u (première initialisation de la bottle)" else "wineboot -u (first bottle initialization)"))
-                runProcess(WindowsEngine.winebootCommand(c), WindowsEngine.wineEnv(c), 240_000L)
-            }
-
-            // 3. The Windows program itself.
-            main.post { status = if (fr) "Lancement de ${exe.name}…" else "Starting ${exe.name}…" }
-            append("[Multi-Android] " + (if (fr) "Commande : " else "Command: ") + WindowsEngine.wineAppCommand(c, exe).joinToString(" "))
-            val code = try {
-                runProcess(WindowsEngine.wineAppCommand(c, exe), WindowsEngine.wineEnv(c), 0L)
-            } catch (e: Throwable) {
-                val tail = synchronized(logBuf) { logBuf.toString().trim().takeLast(1500) }
-                val msg = (e.message ?: e.javaClass.simpleName + " (errno)") + "\n" + (if (fr) "Wine n'a pas pu être lancé par Box64." else "Wine could not be started by Box64.")
-                main.post { error = msg + if (tail.isBlank()) "" else "\n\n$tail"; running = false }
-                XvfbRunner.stop()
-                return@withContext
-            }
-            append("[Multi-Android] " + (if (fr) "Le programme s'est terminé avec le code $code." else "The program ended with code $code."))
-            main.post {
-                ended = true
-                running = false
-                status = if (fr) "Le programme s'est terminé (code $code)." else "The program ended (code $code)."
-                if (code != 0) {
-                    val tail = synchronized(logBuf) { logBuf.toString().trim().takeLast(1800) }
-                    error = if (tail.isBlank()) {
-                        if (fr) "Wine a quitté avec le code $code sans message. Vérifiez que le fichier est un programme Windows valide (x86/x86_64)."
-                        else "Wine exited with code $code and no message. Check that the file is a valid Windows program (x86/x86_64)."
-                    } else tail
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(exe.absolutePath, attempt) {
-        while (running) {
-            val bmp = withContext(Dispatchers.IO) { readXwd(WindowsEngine.framebuffer(c)) }
-            if (bmp != null) frame = bmp
-            delay(200)
-        }
-    }
-
-    DisposableEffect(Unit) { onDispose { stopAll() } }
-
-    Column(
-        Modifier.fillMaxSize().background(Color(0xFF070B18))
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .windowInsetsPadding(WindowInsets.navigationBars),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = { stopAll(); onClose() }, contentPadding = PaddingValues(4.dp)) {
-                Text("← " + (if (fr) "Module Windows" else "Windows module"), fontSize = 14.sp)
-            }
-            Column(Modifier.weight(1f)) {
-                Text(exe.name, color = Color(0xFFE8EEF9), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                Text(status, color = Color(0xFF9AA8C7), fontSize = 11.sp)
-            }
-            TextButton(onClick = { showLog = !showLog }, contentPadding = PaddingValues(4.dp)) {
-                Text(if (fr) (if (showLog) "Écran" else "Console") else (if (showLog) "Screen" else "Console"), fontSize = 13.sp)
-            }
-        }
-        val err = error
-        if (err != null && !ended) {
-            Column(
-                Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(if (fr) "Le programme n'a pas pu démarrer" else "The program could not start", color = Color(0xFFF87171), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
-                    Text(err, color = Color(0xFFE8EEF9), fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { attempt++; }) { Text(if (fr) "Réessayer" else "Try again") }
-                    TextButton(onClick = { stopAll(); onClose() }) { Text(if (fr) "Retour" else "Back") }
-                }
-            }
-        } else {
-            Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black)) {
-                val f = frame
-                if (f != null && !showLog) {
-                    Image(
-                        bitmap = f.asImageBitmap(),
-                        contentDescription = "Wine",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize().pointerInput(f) {
-                            detectTapGestures { off ->
-                                val vw = size.width.toFloat()
-                                val vh = size.height.toFloat()
-                                val bw = f.width.toFloat()
-                                val bh = f.height.toFloat()
-                                if (vw > 0 && vh > 0 && bw > 0 && bh > 0) {
-                                    val scale = minOf(vw / bw, vh / bh)
-                                    val ox = (vw - bw * scale) / 2f
-                                    val oy = (vh - bh * scale) / 2f
-                                    val sx = ((off.x - ox) / scale).toInt().coerceIn(0, f.width - 1)
-                                    val sy = ((off.y - oy) / scale).toInt().coerceIn(0, f.height - 1)
-                                    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { WindowsEngine.click(c, sx, sy) }
-                                }
-                            }
-                        },
-                    )
-                } else {
-                    Column(
-                        Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        if (showLog || f == null) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                LinearProgressIndicator(Modifier.weight(1f))
-                                Text(status, color = Color(0xFF9AA8C7), fontSize = 12.sp)
-                            }
-                        }
-                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF121A30))) {
-                            Text(
-                                if (log.isBlank()) (if (fr) "En attente de la sortie de Wine…" else "Waiting for Wine output…") else log,
-                                color = Color(0xFFE8EEF9), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp),
-                            )
-                        }
-                    }
-                }
-            }
-            if (showLog && frame != null) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF070B18)), shape = RoundedCornerShape(0.dp), modifier = Modifier.fillMaxWidth().height(220.dp)) {
-                    Text(
-                        if (log.isBlank()) (if (fr) "Aucune sortie de Wine." else "No Wine output.") else log,
-                        color = Color(0xFF9AA8C7), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(10.dp),
-                    )
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    if (fr) "Touchez l'écran : le clic est envoyé à Wine. Le clic est un clic gauche à la position touchée."
-                    else "Touch the screen: the click is sent to Wine as a left click at that position.",
-                    color = Color(0xFF6B7280), fontSize = 11.sp, modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { stopAll(); onClose() }) { Text(if (fr) "Fermer" else "Close") }
-            }
-        }
-    }
-}
-
-/** Reads the XWD framebuffer that Xvfb keeps up to date in its -fbdir directory. */
-private fun readXwd(file: File): Bitmap? {
-    if (!file.exists() || file.length() < 100) return null
-    return runCatching {
-        RandomAccessFile(file, "r").use { f ->
-            val h = ByteArray(100)
-            f.readFully(h)
-            fun u32(o: Int): Long =
-                ((h[o].toLong() and 0xFF) shl 24) or ((h[o + 1].toLong() and 0xFF) shl 16) or
-                    ((h[o + 2].toLong() and 0xFF) shl 8) or (h[o + 3].toLong() and 0xFF)
-            val headerSize = u32(0).toInt()
-            val w = u32(16).toInt()
-            val hgt = u32(20).toInt()
-            val byteOrder = u32(28).toInt()
-            val bpp = u32(44).toInt()
-            val bpl = u32(48).toInt()
-            val rmask = u32(56).toInt()
-            val gmask = u32(60).toInt()
-            val bmask = u32(64).toInt()
-            if (w <= 0 || hgt <= 0 || w > 4096 || hgt > 4096 || bpp != 32 || bpl < w * 4) return null
-            val need = headerSize.toLong() + bpl.toLong() * hgt
-            if (file.length() < need) return null
-            f.seek(headerSize.toLong())
-            val row = ByteArray(bpl)
-            val pixels = IntArray(w * hgt)
-            val rsh = Integer.numberOfTrailingZeros(rmask).coerceAtMost(31)
-            val gsh = Integer.numberOfTrailingZeros(gmask).coerceAtMost(31)
-            val bsh = Integer.numberOfTrailingZeros(bmask).coerceAtMost(31)
-            val rmax = (rmask ushr rsh).coerceAtLeast(1)
-            val gmax = (gmask ushr gsh).coerceAtLeast(1)
-            val bmax = (bmask ushr bsh).coerceAtLeast(1)
-            for (y in 0 until hgt) {
-                f.readFully(row, 0, bpl)
-                val base = y * w
-                for (x in 0 until w) {
-                    val o = x * 4
-                    val p = if (byteOrder == 0) {
-                        (row[o].toInt() and 0xFF) or ((row[o + 1].toInt() and 0xFF) shl 8) or
-                            ((row[o + 2].toInt() and 0xFF) shl 16) or ((row[o + 3].toInt() and 0xFF) shl 24)
-                    } else {
-                        ((row[o].toInt() and 0xFF) shl 24) or ((row[o + 1].toInt() and 0xFF) shl 16) or
-                            ((row[o + 2].toInt() and 0xFF) shl 8) or (row[o + 3].toInt() and 0xFF)
-                    }
-                    val r = (((p ushr rsh) and rmax) * 255) / rmax
-                    val g = (((p ushr gsh) and gmax) * 255) / gmax
-                    val b = (((p ushr bsh) and bmax) * 255) / bmax
-                    pixels[base + x] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
-                }
-            }
-            Bitmap.createBitmap(pixels, w, hgt, Bitmap.Config.ARGB_8888)
-        }
-    }.getOrNull()
 }
